@@ -1,0 +1,24 @@
+{
+  "operation": {
+    "rows": 100,
+    "estimate": true,
+    "name": "Fireline synthetic scenario proposals",
+    "domains": [
+      "science"
+    ],
+    "subdomains": [
+      "science.environmental_science"
+    ],
+    "training_type": "instruction_dataset",
+    "dataset_prompt": "Generate supplementary synthetic wildfire simulation stress scenarios, not real observations or operational advice. Each completion must be a JSON object with name, seed (nonnegative integer), ignitions (1-4 row/col pairs in 0..63), horizon_steps (20..60), units (0..8), budget_per_unit (0..20), weather (temperature_c -10..50, relative_humidity_pct 0..100, wind_speed_m_s 0..20, wind_from_degrees 0..359). Grid is 64x64, 100m cells and 600 second steps. Vary difficult combinations of weather, multiple ignitions and scarce resources. All outputs require local schema validation and numerical simulation; supply no fabricated accuracy claims or observed labels."
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"estimate\":true,\"rows\":100,\"name\":\"Fireline synthetic scenario proposals\",\"training_type\":\"instruction_dataset\",\"domains\":[\"science\"],\"subdomains\":[\"science.environmental_science\"],\"id\":null,\"status\":null,\"created_at\":null,\"dataset_description\":null,\"constraints\":null,\"constraints_status\":null,\"estimated_credits\":10,\"available_credits\":1250,\"next_action\":null}"
+      }
+    ]
+  },
+  "launched": false
+}

@@ -1,20 +1,25 @@
-# Fireline backend
+# Fireline computational backend
 
-Phase 0 and the missing-data Phase 1 fallback only. No real data, model, wildfire simulator or API server is included yet.
+Executable synthetic-development backend: physics-informed CA, isolated forecasts, finite-resource agents, allocation, adaptive replanning, benchmarks and FastAPI/WebSocket integration. No real-world prediction accuracy is claimed. Mandatory core data and observed labels remain unavailable.
 
-From the repository root, using Python 3.13 (tested):
+Run from the repository root using Python 3.13 (tested):
 
 ```powershell
 python -m pip install -r backend/requirements.txt
-python -m backend.data.fixtures.generate
-python -m backend.preprocessing --data backend/data/fixtures/synthetic_grid.csv --spec backend/data/fixtures/synthetic_grid.spec.json --report reports/synthetic/dataset_audit.json
 python -m pytest backend/tests -q
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-The inspected environment already contains these dependencies; installation is optional there. Fixture generation, audit and tests run offline. Installation in a clean environment requires cached packages or network access.
+Open http://127.0.0.1:8000/docs for executable OpenAPI documentation.
+Use one Uvicorn worker: the service has one in-memory simulation session. Data is not persisted across server restarts.
 
-Audit CLI exit codes: 0 valid, 1 invalid dataset with JSON report, 2 bad arguments/contract or unreadable input. Numeric types and timezone-aware timestamps are parsed; no imputation, unit conversion, reprojection, training or feature computation is performed.
+```powershell
+python -m backend.evaluation.smoke
+python -m backend.evaluation.benchmark --steps 20 --seeds 1 2 3 --scenarios steady wind_reversal wind_increase drying unit_failure depletion multiple_ignitions high_moisture_low_fuel rapid_expansion unsafe_routes insufficient_resources
+```
 
-Read [phase status](docs/phase_status.md), [dataset audit](docs/dataset_audit.md), [requirements traceability](docs/requirements_traceability.md), [architecture](docs/architecture.md), [implementation plan](docs/implementation_plan.md), [API draft](docs/api_contract.md) and [assumptions](docs/assumptions.md).
+The benchmark writes reports/benchmark/results.json and results.csv. Live HTTP smoke captures actual API responses in reports/api/ and stops its temporary server. These commands need no external service; package installation may require cached wheels or internet.
 
-Provide the official competition statement and mandatory datasets/metadata before real-data preprocessing. Approval is required before Phase 2 under the supplied instructions.
+See [runtime details](docs/runtime.md), [current delivery status](docs/runtime_delivery.md), [Adaption proposal](docs/adaption_integration.md) and [data audit](docs/dataset_audit.md). Earlier Phase 0/1 documents describe the historical starting point.
+
+No official datasets are bundled. The fixture is explicitly synthetic. No Adaption job has been launched; the estimate for 100 supplementary synthetic scenario proposals is 10 credits and awaits approval.

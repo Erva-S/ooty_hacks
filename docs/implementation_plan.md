@@ -1,3 +1,5 @@
+> Updated runtime: see [runtime delivery](runtime_delivery.md) and [executable API guidance](runtime.md). Phase 0/1 implementation-status claims below are historical; current executable schemas are available at /docs.
+
 # Implementation plan
 
 | Phase | Deliverable and exit gate | Current state |
@@ -10,7 +12,7 @@
 | 4 | Finite-resource agent FSM, terrain paths, movement and suppression constraints | Not started |
 | 5 | Nearest-target baseline and forecast-informed feasible constrained assignment | Not started |
 | 6 | Adaptive controller, hysteresis, event history and outcome feedback; guarded optional online updates | Not started |
-| 7 | A?D paired benchmarks, stress scenarios, uncertainty and JSON/CSV exports | Not started |
+| 7 | A-D paired benchmarks, stress scenarios, uncertainty and JSON/CSV exports | Not started |
 | 8 | FastAPI, schemas, WebSocket and teammate examples | Contract drafted only |
 | 9 | Offline evaluation runner, full tests, final traceability and documentation | Not started |
 
@@ -32,3 +34,7 @@ python -m backend.preprocessing --data backend/data/fixtures/synthetic_grid.csv 
 python -m pytest backend/tests -q
 
 These verify current infrastructure, not simulation performance. A single complete-project evaluation command will be supplied in Phase 9; no placeholder command claims that capability now.
+
+## Additional mandatory Adaption Labs work
+
+Continue current Phase 1: real-data audit, suitability gate, frozen splits and approval for a concrete training-only pilot. Extend Phase 3 with paired original/processed training on untouched validation; Phase 7 with separate data-variant and A-D adaptation ablations; Phase 9 with lineage and disconnected-runtime checks. See [integration methodology](adaption_integration.md). Connection verified; no remote datasets or jobs; estimates blocked on eligible data. Existing phase gates remain.
