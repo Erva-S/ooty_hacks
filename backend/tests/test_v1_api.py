@@ -1,0 +1,61 @@
+"""Integration tests for the /api/v1 frontend compatibility router."""
+
+from fastapi.testclient import TestClient
+
+from backend.main import app
+
+
+def test_v1_endpoints_and_state_mapping():
+    with TestClient(app) as client:
+        health = client.get("/api/v1/health")
+        assert health.status_code == 200
+        h = health.json()
+        assert h["gridSize"] == 64 and h["cellResolutionM"] == 100 and h["intervalMinutes"] == 10
+
+        grid = client.get("/api/v1/gis/grid")
+        assert grid.status_code == 200
+        g = grid.json()
+        assert len(g["elevation"]) == 4096 and len(g["fuelLabels"]) == 4096
+
+        ds = client.get("/api/v1/datasets").json()
+        assert len(ds) >= 3
+        assert any("UCI #547" in d["name"] for d in ds)
+
+        # In-distribution weather should return valid simulation & evaluation
+        run = client.post(
+            "/api/v1/simulations/run",
+            json={
+                "temperatureC": 32,
+                "humidityPct": 50,
+                "windKph": 15,
+                "windDirection": "SW",
+                "ignitionRow": 32,
+                "ignitionCol": 32,
+                "steps": 10,
+            },
+        )
+        assert run.status_code == 200
+        body = run.json()
+        assert len(body["prediction"]["riskGrid"]) == 4096
+        assert len(body["evaluation"]["timeline"]) == 11
+        assert len(body["evaluation"]["baselineFinalStateGrid"]) == 4096
+        assert len(body["evaluation"]["optimizedFinalStateGrid"]) == 4096
+
+        # Cell query matches grid geometry and returns valid label
+        cell = client.get("/api/v1/gis/cell/32/32?scenario=optimized&frame=0")
+        assert cell.status_code == 200
+        assert cell.json()["state"] in ("UNBURNED", "BURNING", "CONTAINED", "BURNED")
+
+        # Out-of-bounds cell rejected
+        assert client.get("/api/v1/gis/cell/64/0").status_code == 422
+
+        # Resources match frame count
+        res = client.get("/api/v1/resources?scenario=optimized&frame=0")
+        assert res.status_code == 200 and len(res.json()) == 4
+
+        # CORS allows 127.0.0.1:5173
+        cors = client.options(
+            "/api/v1/health",
+            headers={"Origin": "http://127.0.0.1:5173", "Access-Control-Request-Method": "GET"},
+        )
+        assert cors.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
