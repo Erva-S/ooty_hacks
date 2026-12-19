@@ -1,0 +1,340 @@
+{
+  "generated_at_utc": "2026-12-19T17:50:10.938735+00:00",
+  "preprocessing": {
+    "algerian_forest_fires": {
+      "source_file": "backend/data/raw/external/uci_algerian_forest_fires/Algerian_forest_fires_dataset_UPDATE.csv",
+      "source_sha256": "3be9ea1575c093cf6bfa7b56110cedc827aa8ca7953bf571530f8cd9990e0a0c",
+      "processed_file": "backend/data/processed/external/algerian_forest_fires_clean.csv",
+      "rows_clean": 243,
+      "rows_skipped_malformed": 1,
+      "duplicates_removed": 0,
+      "unit_conversions": [
+        "wind_speed: km/h -> m/s"
+      ],
+      "class_distribution": {
+        "fire_1": 137,
+        "not_fire_0": 106
+      },
+      "regions": {
+        "bejaia": 122,
+        "sidi_bel_abbes": 121
+      },
+      "date_range": {
+        "min": "2012-06-01",
+        "max": "2012-09-30"
+      }
+    },
+    "uci_forest_fires": {
+      "source_file": "backend/data/raw/external/uci_forest_fires/forestfires.csv",
+      "source_sha256": "0d6586a1fa52f55bef48578aef14eb97273f1e9330e1a53423df497a77065253",
+      "processed_file": "backend/data/processed/external/forestfires_clean.csv",
+      "rows_clean": 513,
+      "duplicates_removed": 4,
+      "unit_conversions": [
+        "wind_speed: km/h -> m/s",
+        "target: log1p(area_ha)"
+      ],
+      "target_distribution_ha": {
+        "min": 0.0,
+        "median": 0.54,
+        "mean": 12.891598440545808,
+        "max": 1090.84,
+        "zero_area_fraction": 0.4756335282651072
+      }
+    }
+  },
+  "models_trained": {
+    "algerian_ignition_full_logreg": {
+      "features": [
+        "temperature_c",
+        "relative_humidity_pct",
+        "wind_speed_m_s",
+        "rain_mm",
+        "ffmc",
+        "dmc",
+        "dc",
+        "isi",
+        "bui",
+        "fwi"
+      ],
+      "split": "chronological_70_15_15",
+      "validation": {
+        "task_type": "classification",
+        "n": 36,
+        "prevalence": 0.4166666666666667,
+        "threshold": 0.5,
+        "precision": 0.8333333333333334,
+        "recall": 0.6666666666666666,
+        "f1": 0.7407407407407408,
+        "roc_auc": 0.9650793650793651,
+        "pr_auc": 0.94909381468205,
+        "brier_score": 0.09198043258850971,
+        "confusion_matrix": {
+          "tp": 10,
+          "fp": 2,
+          "tn": 19,
+          "fn": 5
+        }
+      },
+      "internal_test": {
+        "task_type": "classification",
+        "n": 37,
+        "prevalence": 0.4864864864864865,
+        "threshold": 0.5,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "f1": 0.972972972972973,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.031679588580369004,
+        "confusion_matrix": {
+          "tp": 18,
+          "fp": 1,
+          "tn": 18,
+          "fn": 0
+        }
+      },
+      "feature_importance": {
+        "temperature_c": 0.04773810225994186,
+        "relative_humidity_pct": 0.010646783325389902,
+        "wind_speed_m_s": 0.0040082376126979865,
+        "rain_mm": 0.017096670476788506,
+        "ffmc": 0.3206623506939935,
+        "dmc": 0.05007058158692102,
+        "dc": 0.03939705560858005,
+        "isi": 0.2536445929316942,
+        "bui": 0.045102061907223635,
+        "fwi": 0.21163356359676927
+      }
+    },
+    "algerian_ignition_full_logreg_platt": {
+      "features": [
+        "temperature_c",
+        "relative_humidity_pct",
+        "wind_speed_m_s",
+        "rain_mm",
+        "ffmc",
+        "dmc",
+        "dc",
+        "isi",
+        "bui",
+        "fwi"
+      ],
+      "split": "chronological_70_15_15",
+      "validation": {
+        "task_type": "classification",
+        "n": 36,
+        "prevalence": 0.4166666666666667,
+        "threshold": 0.5,
+        "precision": 0.8571428571428571,
+        "recall": 0.8,
+        "f1": 0.8275862068965518,
+        "roc_auc": 0.9650793650793651,
+        "pr_auc": 0.94909381468205,
+        "brier_score": 0.07863466514322692,
+        "confusion_matrix": {
+          "tp": 12,
+          "fp": 2,
+          "tn": 19,
+          "fn": 3
+        }
+      },
+      "internal_test": {
+        "task_type": "classification",
+        "n": 37,
+        "prevalence": 0.4864864864864865,
+        "threshold": 0.5,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "f1": 0.972972972972973,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.03954152981536643,
+        "confusion_matrix": {
+          "tp": 18,
+          "fp": 1,
+          "tn": 18,
+          "fn": 0
+        }
+      },
+      "feature_importance": {
+        "temperature_c": 0.04773810225994186,
+        "relative_humidity_pct": 0.010646783325389902,
+        "wind_speed_m_s": 0.0040082376126979865,
+        "rain_mm": 0.017096670476788506,
+        "ffmc": 0.3206623506939935,
+        "dmc": 0.05007058158692102,
+        "dc": 0.03939705560858005,
+        "isi": 0.2536445929316942,
+        "bui": 0.045102061907223635,
+        "fwi": 0.21163356359676927
+      }
+    },
+    "algerian_ignition_weather_logreg": {
+      "features": [
+        "temperature_c",
+        "relative_humidity_pct",
+        "wind_speed_m_s",
+        "rain_mm"
+      ],
+      "split": "chronological_70_15_15",
+      "validation": {
+        "task_type": "classification",
+        "n": 36,
+        "prevalence": 0.4166666666666667,
+        "threshold": 0.5,
+        "precision": 0.8181818181818182,
+        "recall": 0.6,
+        "f1": 0.6923076923076923,
+        "roc_auc": 0.8761904761904762,
+        "pr_auc": 0.868993228993229,
+        "brier_score": 0.14325109463473953,
+        "confusion_matrix": {
+          "tp": 9,
+          "fp": 2,
+          "tn": 19,
+          "fn": 6
+        }
+      },
+      "internal_test": {
+        "task_type": "classification",
+        "n": 37,
+        "prevalence": 0.4864864864864865,
+        "threshold": 0.5,
+        "precision": 0.8181818181818182,
+        "recall": 0.5,
+        "f1": 0.6206896551724137,
+        "roc_auc": 0.8114035087719298,
+        "pr_auc": 0.8126171137520243,
+        "brier_score": 0.19309445673123596,
+        "confusion_matrix": {
+          "tp": 9,
+          "fp": 2,
+          "tn": 17,
+          "fn": 9
+        }
+      },
+      "spatial_cross_region_test": {
+        "bejaia_to_sba": {
+          "task_type": "classification",
+          "n": 121,
+          "prevalence": 0.6446280991735537,
+          "threshold": 0.5,
+          "precision": 0.8831168831168831,
+          "recall": 0.8717948717948718,
+          "f1": 0.8774193548387098,
+          "roc_auc": 0.9010137149672034,
+          "pr_auc": 0.9314916473638281,
+          "brier_score": 0.12120788148272625,
+          "confusion_matrix": {
+            "tp": 68,
+            "fp": 9,
+            "tn": 34,
+            "fn": 10
+          }
+        },
+        "sba_to_bejaia": {
+          "task_type": "classification",
+          "n": 122,
+          "prevalence": 0.48360655737704916,
+          "threshold": 0.5,
+          "precision": 0.7321428571428571,
+          "recall": 0.6949152542372882,
+          "f1": 0.7130434782608696,
+          "roc_auc": 0.839924670433145,
+          "pr_auc": 0.8190499633318994,
+          "brier_score": 0.1643831355831206,
+          "confusion_matrix": {
+            "tp": 41,
+            "fp": 15,
+            "tn": 48,
+            "fn": 18
+          }
+        }
+      },
+      "feature_importance": {
+        "temperature_c": 0.28827671089854984,
+        "relative_humidity_pct": 0.1591245052919701,
+        "wind_speed_m_s": 0.11913537297992945,
+        "rain_mm": 0.43346341082955053
+      },
+      "selected_for_fireline_hybrid": true,
+      "selection_reason": "Uses only directly observable weather features compatible with the Fireline simulation engine without requiring FWI indices."
+    },
+    "portugal_burned_area_ridge": {
+      "features": [
+        "temperature_c",
+        "relative_humidity_pct",
+        "wind_speed_m_s",
+        "rain_mm",
+        "ffmc",
+        "dmc",
+        "dc",
+        "isi"
+      ],
+      "target": "log1p(area_ha)",
+      "split": "spatial_holdout_grid_x_ge_7",
+      "train_n": 379,
+      "test_n": 134,
+      "spatial_test": {
+        "task_type": "regression",
+        "n": 134,
+        "mae": 1.2062322082659374,
+        "rmse": 1.5400363158026906,
+        "r2": -0.04593059277024536
+      },
+      "naive_mean_baseline": {
+        "task_type": "regression",
+        "n": 134,
+        "mae": 1.1983984115317785,
+        "rmse": 1.5158415442918358,
+        "r2": -0.01332452259707817
+      },
+      "feature_importance": {
+        "temperature_c": 0.08895755826061479,
+        "relative_humidity_pct": 0.19542523891548652,
+        "wind_speed_m_s": 0.1647903784770769,
+        "rain_mm": 0.029976768893579822,
+        "ffmc": 0.04203443934955568,
+        "dmc": 0.2404623452060308,
+        "dc": 0.11096279756856292,
+        "isi": 0.1273904733290925
+      }
+    }
+  },
+  "hybrid_simulation_ablation": {
+    "physics_only": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "mean_burned_area_ha": 1.0,
+      "mean_resource_consumption": 1.0,
+      "mean_travel_distance_m": 300.0,
+      "contained_runs": 3
+    },
+    "hybrid_ml_weight_0_3": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "mean_burned_area_ha": 1.0,
+      "mean_resource_consumption": 1.0,
+      "mean_travel_distance_m": 300.0,
+      "contained_runs": 3
+    }
+  },
+  "registered_models": [
+    "algerian_ignition_weather_logreg",
+    "algerian_ignition_full_logreg_platt",
+    "portugal_burned_area_ridge"
+  ],
+  "scientific_caveats": [
+    "UCI Algerian Forest Fires is daily point-region data (2 regions, 2012), NOT 100 m / 10-minute gridded wildfire spread.",
+    "Spatialization in WeatherIgnitionEstimator multiplies the scalar weather ignition probability by local fuel*(1-moisture); it is a scale-compatibility bridge, not a trained spatial CNN.",
+    "UCI Forest Fires burned area is notoriously noisy and heavily zero-inflated; reported MAE/RMSE/R2 reflect actual measured weak predictive signal.",
+    "Google Research Next Day Wildfire Spread (64x64, 1 km, daily) remains recommended for true spatial propagation learning once Kaggle credentials are provided."
+  ]
+}

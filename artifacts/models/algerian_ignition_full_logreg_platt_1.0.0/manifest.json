@@ -1,0 +1,60 @@
+{
+  "model_id": "algerian_ignition_full_logreg_platt",
+  "version": "1.0.0",
+  "task": "ignition_probability",
+  "task_type": "classification",
+  "algorithm": "logistic_regression",
+  "prediction_source": "trained_ml",
+  "dataset_sha256": "3be9ea1575c093cf6bfa7b56110cedc827aa8ca7953bf571530f8cd9990e0a0c",
+  "feature_names": [
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_m_s",
+    "rain_mm",
+    "ffmc",
+    "dmc",
+    "dc",
+    "isi",
+    "bui",
+    "fwi"
+  ],
+  "training_config": {
+    "algorithm": "logistic_regression",
+    "seed": 2026,
+    "calibrate": "platt"
+  },
+  "validation_metrics": {
+    "task_type": "classification",
+    "n": 36,
+    "prevalence": 0.4166666666666667,
+    "threshold": 0.5,
+    "precision": 0.8571428571428571,
+    "recall": 0.8,
+    "f1": 0.8275862068965518,
+    "roc_auc": 0.9650793650793651,
+    "pr_auc": 0.94909381468205,
+    "brier_score": 0.07863466514322692,
+    "confusion_matrix": {
+      "tp": 12,
+      "fp": 2,
+      "tn": 19,
+      "fn": 3
+    }
+  },
+  "artifact_file": "algerian_ignition_full_logreg_platt_1.0.0/weights.npz",
+  "artifact_sha256": "e35f8dad0918efc7a6909fdb08fc533a9b635dab3504135d003a352b80386735",
+  "trained_at_utc": "2026-12-19T17:50:10.697831+00:00",
+  "provenance": "observed",
+  "feature_importance": {
+    "temperature_c": 0.04773810225994186,
+    "relative_humidity_pct": 0.010646783325389902,
+    "wind_speed_m_s": 0.0040082376126979865,
+    "rain_mm": 0.017096670476788506,
+    "ffmc": 0.3206623506939935,
+    "dmc": 0.05007058158692102,
+    "dc": 0.03939705560858005,
+    "isi": 0.2536445929316942,
+    "bui": 0.045102061907223635,
+    "fwi": 0.21163356359676927
+  }
+}
