@@ -29,6 +29,7 @@ class Engine:
         self.seed=seed
         self.physics=physics or Physics()
         self.input_metadata=grid.metadata()
+        self.traversable=grid.traversable.copy()
         self.elevation=grid.elevation_m.copy()
         self.fuel=grid.fuel_fraction.copy()
         self.moisture=grid.moisture_fraction.copy()

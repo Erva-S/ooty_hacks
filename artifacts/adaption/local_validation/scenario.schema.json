@@ -1,0 +1,376 @@
+{
+  "$defs": {
+    "AgentSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "speed_m_s": {
+          "default": 1.0,
+          "maximum": 5,
+          "minimum": 0.2,
+          "title": "Speed M S",
+          "type": "number"
+        },
+        "capability": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Capability",
+          "type": "number"
+        },
+        "cooldown_steps": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Cooldown Steps",
+          "type": "integer"
+        }
+      },
+      "title": "AgentSettings",
+      "type": "object"
+    },
+    "Cell": {
+      "additionalProperties": false,
+      "properties": {
+        "row": {
+          "maximum": 63,
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "maximum": 63,
+          "minimum": 0,
+          "title": "Col",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "row",
+        "col"
+      ],
+      "title": "Cell",
+      "type": "object"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "fuel_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Fraction"
+        },
+        "moisture_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Moisture Fraction"
+        },
+        "vegetation_factor": {
+          "default": 1.0,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Vegetation Factor",
+          "type": "number"
+        },
+        "spread_rate_m_s": {
+          "default": 0.06,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Spread Rate M S",
+          "type": "number"
+        },
+        "blocked_cells": {
+          "items": {
+            "$ref": "#/$defs/Cell"
+          },
+          "maxItems": 4096,
+          "title": "Blocked Cells",
+          "type": "array"
+        }
+      },
+      "title": "Environment",
+      "type": "object"
+    },
+    "FailureEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "timestep": {
+          "minimum": 0,
+          "title": "Timestep",
+          "type": "integer"
+        },
+        "agent_id": {
+          "minimum": 0,
+          "title": "Agent Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timestep",
+        "agent_id"
+      ],
+      "title": "FailureEvent",
+      "type": "object"
+    },
+    "ScenarioWeather": {
+      "additionalProperties": false,
+      "properties": {
+        "temperature_c": {
+          "maximum": 70,
+          "minimum": -50,
+          "title": "Temperature C",
+          "type": "number"
+        },
+        "relative_humidity_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Relative Humidity Pct",
+          "type": "number"
+        },
+        "wind_speed_m_s": {
+          "maximum": 60,
+          "minimum": 0,
+          "title": "Wind Speed M S",
+          "type": "number"
+        },
+        "wind_from_degrees": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Wind From Degrees",
+          "type": "number"
+        }
+      },
+      "required": [
+        "temperature_c",
+        "relative_humidity_pct",
+        "wind_speed_m_s",
+        "wind_from_degrees"
+      ],
+      "title": "ScenarioWeather",
+      "type": "object"
+    },
+    "Units": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "const": "m",
+          "default": "m",
+          "title": "Distance",
+          "type": "string"
+        },
+        "time": {
+          "const": "s",
+          "default": "s",
+          "title": "Time",
+          "type": "string"
+        },
+        "temperature": {
+          "const": "degC",
+          "default": "degC",
+          "title": "Temperature",
+          "type": "string"
+        },
+        "wind_speed": {
+          "const": "m/s",
+          "default": "m/s",
+          "title": "Wind Speed",
+          "type": "string"
+        },
+        "humidity": {
+          "const": "percent",
+          "default": "percent",
+          "title": "Humidity",
+          "type": "string"
+        },
+        "moisture": {
+          "const": "fraction",
+          "default": "fraction",
+          "title": "Moisture",
+          "type": "string"
+        },
+        "fuel": {
+          "const": "fraction",
+          "default": "fraction",
+          "title": "Fuel",
+          "type": "string"
+        }
+      },
+      "title": "Units",
+      "type": "object"
+    },
+    "WeatherEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "timestep": {
+          "minimum": 0,
+          "title": "Timestep",
+          "type": "integer"
+        },
+        "weather": {
+          "$ref": "#/$defs/ScenarioWeather"
+        }
+      },
+      "required": [
+        "timestep",
+        "weather"
+      ],
+      "title": "WeatherEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9_-]{1,80}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scenario Id"
+    },
+    "category": {
+      "default": "combined",
+      "enum": [
+        "wind_reversal",
+        "extreme_wind",
+        "humidity_drop",
+        "dense_vegetation",
+        "dry_fuel",
+        "multiple_ignitions",
+        "limited_resources",
+        "unit_failure",
+        "resource_depletion",
+        "inaccessible_terrain",
+        "rapid_expansion",
+        "combined"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "measurement_units": {
+      "$ref": "#/$defs/Units"
+    },
+    "environment": {
+      "$ref": "#/$defs/Environment"
+    },
+    "agent_settings": {
+      "$ref": "#/$defs/AgentSettings"
+    },
+    "expected_invariants": {
+      "items": {
+        "enum": [
+          "finite_grid",
+          "resource_bounds",
+          "movement_limit",
+          "unique_targets",
+          "safe_traversal",
+          "fuel_nonnegative"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Expected Invariants",
+      "type": "array"
+    },
+    "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "seed": {
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "origin": {
+      "enum": [
+        "local_authored_synthetic",
+        "adaption_invent_synthetic"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "ignitions": {
+      "items": {
+        "$ref": "#/$defs/Cell"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Ignitions",
+      "type": "array"
+    },
+    "horizon_steps": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Horizon Steps",
+      "type": "integer"
+    },
+    "units": {
+      "maximum": 8,
+      "minimum": 0,
+      "title": "Units",
+      "type": "integer"
+    },
+    "budget_per_unit": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Budget Per Unit",
+      "type": "number"
+    },
+    "weather": {
+      "$ref": "#/$defs/ScenarioWeather"
+    },
+    "weather_events": {
+      "items": {
+        "$ref": "#/$defs/WeatherEvent"
+      },
+      "maxItems": 20,
+      "title": "Weather Events",
+      "type": "array"
+    },
+    "failures": {
+      "items": {
+        "$ref": "#/$defs/FailureEvent"
+      },
+      "maxItems": 8,
+      "title": "Failures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "seed",
+    "origin",
+    "ignitions",
+    "horizon_steps",
+    "units",
+    "budget_per_unit",
+    "weather"
+  ],
+  "title": "SyntheticScenario",
+  "type": "object"
+}

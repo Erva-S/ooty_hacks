@@ -25,3 +25,13 @@ See [runtime details](docs/runtime.md), [current delivery status](docs/runtime_d
 No official datasets are bundled. The fixture is explicitly synthetic. No Adaption job has been launched; the estimate for 100 supplementary synthetic scenario proposals is 10 credits and awaits approval.
 
 See [modular input and scenario delivery](docs/input_and_scenario_delivery.md) for the latest implementation, commands and measured results.
+
+## Adaption pilot and offline stress API
+
+See [implemented workflow](docs/adaption_integration.md). Current regression: 64 tests passed. A 50-row Invent pilot is estimated at 5 credits and awaits approval. The default stress catalog has twelve locally authored synthetic cases.
+
+```powershell
+python -m backend.evaluation.generated_scenarios --input backend/data/fixtures/stress_catalog.json --output artifacts/adaption/local_validation --run
+```
+
+New routes: GET /api/stress/scenarios, POST /api/stress/scenarios/{scenario_id}/load, POST /api/stress/benchmarks, GET /api/stress/benchmarks/{benchmark_id}. Existing simulation and WebSocket routes remain available.

@@ -6,6 +6,9 @@ from fastapi import FastAPI,HTTPException,WebSocket,WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.schemas import Start,Revision,Step,WeatherUpdate,Resources,Adaptation,Comparison,Snapshot
 from backend.runtime import Session
+from backend.api.schemas import ScenarioLoad,StressRun
+from backend.evaluation.stress import ScenarioSession,identity
+from backend.evaluation import catalog as stress_catalog
 from backend.simulation.engine import Weather
 from backend.evaluation.benchmark import compare,SCENARIOS
 
@@ -14,6 +17,7 @@ app.add_middleware(CORSMiddleware,allow_origins=os.getenv("FIRELINE_CORS_ORIGINS
 session=Session()
 lock=asyncio.Lock()
 clients=set()
+stress_lock=asyncio.Lock()
 def check(request):
     if request.expected_revision is not None and request.expected_revision!=session.revision:
         raise HTTPException(409,"Revision conflict")
@@ -59,6 +63,8 @@ async def step(request:Step):
     async with lock:
         check(request)
         if session.status!="running":raise HTTPException(409,"Simulation must be running")
+        if isinstance(session,ScenarioSession) and session.engine.timestep+request.steps>session.scenario.horizon_steps:
+            raise HTTPException(409,"Requested steps exceed scenario horizon")
         for _ in range(request.steps):session.step()
         return publish()
 @app.post("/api/simulation/pause",response_model=Snapshot)
@@ -80,7 +86,7 @@ async def reset(request:Revision):
     global session
     async with lock:
         check(request);rev=session.revision+1
-        session=Session(**session.initial);session.revision=rev
+        session=ScenarioSession(session.scenario,session.strategy_code) if isinstance(session,ScenarioSession) else Session(**session.initial);session.revision=rev
         return publish()
 @app.post("/api/weather",response_model=Snapshot)
 async def weather(request:WeatherUpdate):
@@ -131,3 +137,48 @@ async def websocket(ws:WebSocket):
         for t in tasks:t.cancel()
         with suppress(asyncio.CancelledError):
             await asyncio.gather(*tasks,return_exceptions=True)
+
+
+def available_scenarios():
+    try:return stress_catalog.catalog()
+    except (OSError,ValueError) as exc:raise HTTPException(503,str(exc))
+
+@app.get("/api/stress/scenarios")
+async def stress_scenarios():
+    return {"scenarios":[{"scenario_id":sid,**s.model_dump(exclude={"scenario_id"})} for sid,s in available_scenarios().items()]}
+
+@app.get("/api/stress/scenarios/{scenario_id}")
+async def stress_scenario(scenario_id:str):
+    scenario=available_scenarios().get(scenario_id)
+    if scenario is None:raise HTTPException(404,"Unknown scenario")
+    return {"scenario_id":scenario_id,**scenario.model_dump(exclude={"scenario_id"})}
+
+@app.post("/api/stress/scenarios/{scenario_id}/load",response_model=Snapshot)
+async def load_stress(scenario_id:str,request:ScenarioLoad):
+    global session
+    scenario=available_scenarios().get(scenario_id)
+    if scenario is None:raise HTTPException(404,"Unknown scenario")
+    async with lock:
+        check(request)
+        if session.status=="running":raise HTTPException(409,"Pause or reset before loading a scenario")
+        rev=session.revision+1
+        session=ScenarioSession(scenario,request.strategy);session.revision=rev;session.status="running"
+        return publish()
+
+@app.post("/api/stress/benchmarks")
+async def stress_benchmark(request:StressRun):
+    catalog=available_scenarios()
+    if len(set(request.scenario_ids))!=len(request.scenario_ids):raise HTTPException(422,"Duplicate scenario IDs")
+    if any(sid not in catalog for sid in request.scenario_ids):raise HTTPException(404,"Unknown scenario")
+    async with stress_lock:
+        return await asyncio.to_thread(stress_catalog.execute,[catalog[sid] for sid in request.scenario_ids])
+
+@app.get("/api/stress/benchmarks")
+async def stress_results():
+    root=stress_catalog.output_root()
+    return {"local_benchmark_ids":sorted(p.parent.name for p in root.glob("*/results.json"))}
+
+@app.get("/api/stress/benchmarks/{benchmark_id}")
+async def stress_result(benchmark_id:str):
+    try:return stress_catalog.read_result(benchmark_id)
+    except FileNotFoundError:raise HTTPException(404,"Unknown local benchmark")

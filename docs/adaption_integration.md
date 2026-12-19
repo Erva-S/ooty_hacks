@@ -1,109 +1,91 @@
-> Updated runtime: see [runtime delivery](runtime_delivery.md) and [executable API guidance](runtime.md). Phase 0/1 implementation-status claims below are historical; current executable schemas are available at /docs.
+# Adaption Invent stress-test integration (implemented local workflow)
 
-# Adaption Labs integration
+## Current status
 
-Status: design and read-only verification complete; processing integration not implemented. Continue the existing Phase 1 fallback. Actual Adaption Labs participation is mandatory and distinct from runtime adaptive intelligence.
+The simulation, agents, constrained allocation, adaptive controller and API are executable on canonical synthetic inputs. Initial regression: 54 passed. Final regression: 64 passed in 5.03s. Live Uvicorn smoke, including the new scenario and benchmark endpoints, passed. An installed Starlette/HTTPX TestClient deprecation warning remains.
 
-## Current status and actual evidence
+Independent gaps fixed here: inaccessible terrain is represented by a separate traversability mask (it does not stop fire); agents avoid blocked cells and become unavailable if overrun; full front positions trigger change detection; generated-scenario schedules run identically in CLI and interactive API; benchmark invariant violations and execution failures are retained. Allocation remains an order-dependent constrained greedy heuristic, and its quality remains a known limitation.
 
-Phase 0 documentation and the Phase 1 loader/validation/synthetic-fixture fallback exist. Real-data Phase 1 and Phases 2-9 are blocked or unimplemented. No executable simulator, model, adaptive controller or agent coordinator exists yet; retain those planned responsibilities.
+## Actual platform evidence and proposed pilot
 
-Inspection found only README.md in backend/data/raw/. The available fixture contains 4096 invented rows with row, col, elevation_m, fuel_fraction and moisture_fraction. It lacks observed labels, timestamps and CRS. It is not suitable for real wildfire training or evidence of mandatory dataset use.
+Actual mcp__adaption list_datasets returned an empty list. search_docs returned current Invent capabilities. generate_dataset with estimate=true, rows=50 returned estimated_credits=5 and available_credits=1250. IDs/status were null. No generation, upload, training or credit-consuming operation was launched.
 
-On 2026-12-19, actual configured mcp__adaption calls succeeded:
-- list_datasets({}): {"datasets":[],"next_cursor":null}.
-- list_training_models({}): 17 entries; Gemma, GPT-OSS, Llama, Mixtral, Nemotron and Qwen families, with model-specific method and training-type support.
-- search_docs: documentation results on column selection and AutoScientist.
-Exact arguments and responses are in adaption_connection_evidence.json. Earlier plugin connectivity was also verified; this check used the configured MCP namespace directly.
-No imports, uploads, adaptations, augmentation, generation, training or estimates were invoked. No project remote dataset/experiment IDs or model results exist.
+Non-sensitive evidence is in artifacts/adaption/pilot50/evidence.json. It contains the exact request/estimate, connection result, documentation references and explicitly null dataset/job IDs. Exports remain absent until an approved operation completes; artifacts/adaption/exports/README.md explains this. Local fixture benchmarks are labelled separately under local_validation and local_benchmarks.
 
-Regression verification: python -m pytest backend/tests -q returned 26 passed in 0.98s.
+Proposed operation: generate_dataset, instruction_dataset, 50 rows, science/environmental_science, no translation/localization. Request roughly four scenarios per each of twelve categories plus two combined cases. Actual count and coverage must be inspected; prompting does not guarantee category quotas or valid JSON. Approval requested for the quoted 5-credit pilot; re-estimate if configuration or price changes.
 
-## Capabilities and suitability
+## Supported output, not assumed arbitrary tables
 
-| Actual exposed tools | Capability | Recommendation |
-|---|---|---|
-| import_dataset; create_dataset_upload; complete_dataset_upload | Import URLs or local tabular files, raw/adapt modes | After approval, upload only an eligible training subset; import can initiate processing |
-| run_dataset_adaptation | Prompt/completion/context/image/chat mappings, deduplication/rephrasing recipes and output controls | Conditional pilot for suitable actual data; not a substitute for numerical/geospatial cleaning |
-| augment_dataset; expand_dataset | Curated domain/general rows, generated similar rows, translation/localization | Optional separate arm with synthetic provenance, not invented observations |
-| generate_dataset; list_invent_domains | Invent instruction/preference data from descriptions or taxonomy | Potential supplementary narrative scenarios or explanation examples, never ground-truth fire labels |
-| recommend_autoscientist_hyperparameters; create_autoscientist_run | Instruction/alignment/decision training, model-specific LoRA/full, iterations and warm starts | Auxiliary task only if actual data justifies it; retain conventional numerical ML for primary risk |
-| get_dataset/status/evaluation; download/export tools; get_autoscientist_run | Inspect and retrieve outputs | Record real IDs/results and verify downloaded artifacts after approval |
+Invent produces instruction prompt/completion examples, with documented export columns enhanced_prompt and enhanced_completion. JSON is requested INSIDE the completion. There is no dedicated strict JSON Schema parameter in the exposed generate_dataset tool. The parser therefore treats completions as untrusted text and rejects invalid data.
 
-Decision-model support does not itself establish numerical wildfire suitability. Do not serialize numerical features into prose merely to force LLM use. The current documentation does not guarantee preservation of measured values or labels. No exposed general-purpose Random Forest/XGBoost training tool was identified.
+Downloads support CSV, JSON, JSONL and a tar.gz archive containing Parquet. This local parser supports CSV, JSON and JSONL, preferring enhanced_completion and accepting legacy completion or an explicit --completion-column. Parquet archives are not directly supported. No archive extraction is performed.
 
-Sources returned through MCP:
-- https://docs.adaptionlabs.ai/adaptive-data/select-columns/
-- https://docs.adaptionlabs.ai/autoscientist/overview/
-- https://docs.adaptionlabs.ai/runbooks/train-with-autoscientist/
+The documented minimum is one row; 50 is below the published Free tier maximum of 5000. Estimate calls do not themselves validate plan launch caps. Documentation differs on whether final row count can exceed the request, so always inspect actual row_count; do not promise exactly 50.
 
-Prefer current tool schemas/documentation over older skill examples: current alignment documentation describes DPO by default with an optional SFT/DPO split.
+Sources inspected through MCP:
+https://docs.adaptionlabs.ai/adaptive-data/invent-a-dataset/
+https://docs.adaptionlabs.ai/api/resources/datasets/methods/invent/
 
-## Proposed meaningful contribution
+## Structured completion and validation
 
-With only the current fixture, no scientific processing job is justified. Once mandatory real data arrives:
-1. Audit features, labels, prediction-time availability, units, CRS and timestamps.
-2. For numerical tables/rasters, use deterministic preprocessing and baseline/RF/XGBoost. Only pilot an Adaption transformation with a verifiable compatible output and scientific benefit. If none is suitable, report the mandatory platform requirement as unresolved instead of fabricating compliance.
-3. If incident narratives or annotations exist, assess training-only text normalization or a supervised auxiliary text task. Preserve observations and labels. Any text-derived predictor needs a fixed local inference transformation using only available inputs; otherwise keep it outside the core risk pipeline.
-4. Invent may propose narrative stress cases, later converted into reviewed, bounded scenario parameters. Generated scenarios cannot validate real wildfire accuracy.
-5. AutoScientist is conditional on an evidenced auxiliary need and local inference feasibility; checkpoint downloads alone do not establish CPU suitability.
+Fields: scenario_id, name, category, origin=adaption_invent_synthetic, seed, ignitions, horizon_steps, units, budget_per_unit, measurement_units, weather, weather_events, failures, environment, agent_settings, expected_invariants.
 
-Adaption runs only during preparation. Accepted artifacts are downloaded, validated and consumed locally. No platform calls enter simulation steps, prediction, suppression, agent coordination or feedback.
+Categories: wind_reversal, extreme_wind, humidity_drop, dense_vegetation, dry_fuel, multiple_ignitions, limited_resources, unit_failure, resource_depletion, inaccessible_terrain, rapid_expansion, combined.
 
-## Provenance and validation safeguards
+Units explicitly declare metres, seconds, degC, m/s, percent relative humidity and fraction moisture/fuel. Coordinates are integer 0..63; timestep is integer and events must occur before horizon (1..100 steps). Environmental bounds are conservative simulation envelopes, not a claim of geographic realism. Fuel/moisture are [0,1], vegetation factor [0,5], wind [0,60] m/s; the pilot asks narrower temperature/wind limits. No expected performance values are accepted.
 
-Preserve mandatory originals and their hashes in existing raw storage. Split before any cloud operation; never upload held-out validation/test data or labels. Export only an approved training derivative.
+Validation checks strict types, finite numbers, units, bounds, duplicate ignitions, forbidden agent-start overlap, unique time-ordered weather events, existing agent IDs, duplicate failures and blocked cells. IDs/names/configuration duplicates are rejected; configuration fingerprints canonicalize cell order and ignore seed to detect renamed repeats. Missing category coverage is reported.
 
-Future run manifests must contain source hashes, stable source row IDs, parent lineage, origin (observed/generated), transformation, units/CRS/times, split hash, exact recipes/tool arguments, actual dataset/experiment IDs, approval/budget reference, returned costs, artifact hashes, timestamps, versions and rejection counts. Exclude secrets and expiring signed URLs.
+All rows receive acceptance/rejection accounting and row-indexed reasons. Default behavior refuses execution of any invalid batch. --allow-partial explicitly allows execution of accepted rows while retaining rejection records. JSON is parsed, never executed. A schema is exported from Pydantic. Numerical admissibility is not scientific validation.
 
-Use a companion row-level lineage manifest: the existing real/synthetic contract alone cannot describe mixed derivatives. Check protected measurements, labels, location, units and time against originals; reject unauthorized changes or untraceable rows. Never join by output row position. Record every exclusion. Keep variants in distinct files under existing data/processed/; generated observations must never be marked real.
+## Offline execution and evidence
 
-## Quantitative original-versus-processed comparison
+Each accepted scenario creates fresh A/B/C/D sessions with identical arrays, weather/failure schedules, ignition locations, resources and indexed seed/time/cell randomness. Initial fingerprints are recorded to verify equality. C disables adaptive replanning only; physical changes and safety checks remain active.
 
-Define observed target, forecast horizon and spatial/event/time grouping first. Freeze an observed validation set V and final test T; record hashes. Group related events and derived rows together and apply appropriate temporal/spatial separation. V remains untouched by adaptation, augmentation, calibration and tuning; T stays sealed until final selection.
+Metrics include unique burned hectares/km2, containment (null if uncontained), peak intensity, resource use, travel, execution time, paired absolute/percentage changes versus B, and counted constraint violations. Scheduled weather/failure response latency is measured from event timestep to logged adaptive decision; absent responses remain null and are counted. Zero baseline denominators yield null improvements. Uncontained runs, constraint failures and exceptions are explicitly reported.
 
-Use inner grouped/temporal folds within training R for tuning, threshold choice and calibration. Process only each inner training fold, not full R before cross-validation. After settings are fixed, construct full-R variants:
-- O: original training records with necessary deterministic cleaning.
-- P: accepted Adaption-processed training records.
-- G, optional: P plus explicitly generated rows, including a size-matched control to isolate extra volume.
+Constraint checks run each step: finite grid, nonnegative fuel, resource bounds, travel limit, unique targets, safe traversal and no suppression during cooldown/failure. Expected invariants contain only rule names, never generated numerical results.
 
-For the primary O/P comparison, hold numerical features, estimator/hyperparameters, seeds and training budget fixed. Evaluate identical V rows with the same inner-selected threshold. Do not regenerate observed labels. If text is involved, require a predeclared leakage-free common feature/inference interface; otherwise the numerical comparison remains blocked.
+After approved generation: record returned IDs/configuration; poll status; download original JSONL under artifacts/adaption/exports; preserve bytes/checksum; validate to a separate output directory; inspect actual accepted/rejected/category counts; then run A-D offline. No official competition dataset is involved or uploaded. Generated scenarios never become observed wildfire labels.
 
-Primary metric: PR-AUC with prevalence. Also precision, recall, F1, ROC-AUC, Brier score, confusion matrix, latency, training time, rejection rates and actual credits. Undefined one-class metrics are null with reasons. Report seeds 1-5 individually and mean/std, paired differences and 95% event/spatial-block bootstrap intervals. Define useful improvement and acceptable calibration/runtime regressions before viewing V; thresholds depend on actual data. Report failures and negative results. Do not tune recipes repeatedly on V.
+## Commands
 
-Machine-readable JSON/CSV results must include split/artifact hashes, variant, estimator/configuration, seed, provenance and metrics. Platform quality scores or AutoScientist win rate are not substitutes for held-out wildfire metrics.
+python -m pytest backend/tests -q
+python -m backend.evaluation.smoke
+python -m backend.evaluation.generated_scenarios --input backend/data/fixtures/stress_catalog.json --output artifacts/adaption/local_validation --run
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
-Later, cross O/P risk models with existing planned A-D firefighting strategies. Keep initial states, ignition/weather schedules, budgets and indexed random inputs identical. This separates platform-data benefit from runtime-adaptation benefit. Measure area, containment censoring, resources, travel and adaptation latency.
+For future downloaded output:
+python -m backend.evaluation.generated_scenarios --input artifacts/adaption/exports/pilot50.jsonl --output artifacts/adaption/pilot50/validation
+Add --run only after inspecting validation; --allow-partial explicitly permits accepted subsets.
 
-## Module impact and implementation sequence
+Outputs: validation.json, accepted.json, rejected.json, scenario.schema.json; execution adds results.json/results.csv with individual runs and aggregate mean/sample SD. All reports are synthetic-labelled and fingerprinted.
 
-| Area | Planned changes |
-|---|---|
-| Existing config, fixture generator, audit CLI and tests | Remain unchanged |
-| Existing contracts.py/audit.py | Later add companion lineage validation/protected-field checks, maintaining compatibility |
-| Proposed preprocessing/adaption_io.py | Training-only export and verified local result import; no automatic paid jobs |
-| Planned integrate.py/features.py | Stable-ID joins, explicit data variants and train-fitted transforms |
-| Planned models/train.py, validate.py | Paired O/P experiments, shared splits, leakage checks and result exports |
-| Planned models/predict.py | Local artifacts only |
-| Planned evaluation/benchmark.py | Separate dataset comparison from A-D runtime ablation |
-| Planned simulation, agents, adaptation modules | Retain physics, resource constraints and adaptive coordination |
-| Frontend/API | No frontend changes; later backend metadata may expose artifact provenance |
+## Frontend API additions (existing routes preserved)
 
-Continue Phase 1 with actual data audit, suitability assessment and frozen splits. Present a concrete training-only pilot, row count, operations, protected fields, estimate and budget for approval before import or processing. Extend Phase 3 with O/P experiments, Phase 7 with crossed ablations, and Phase 9 with lineage and disconnected execution checks. Phase 2's prior approval gate remains; this task authorizes inspection/planning.
+GET /api/stress/scenarios: validated scenario catalog.
+GET /api/stress/scenarios/{scenario_id}: complete selected configuration.
+POST /api/stress/scenarios/{scenario_id}/load with {"strategy":"D"}: load and start scenario after pause/reset; optional expected_revision. Existing step/WebSocket routes execute its schedule. Horizon overrun returns 409; reset restores scenario inputs and schedules.
+POST /api/stress/benchmarks with {"scenario_ids":["local-wind_reversal"]}: isolated A-D evaluation, returns results and local_benchmark_id.
+GET /api/stress/benchmarks: persisted local benchmark IDs.
+GET /api/stress/benchmarks/{local_benchmark_id}: persisted results.
 
-## Credits, manual inputs and blockers
+Local benchmark IDs are local UUIDs, never Adaption job IDs; platform_job_id is null. Single-worker/in-memory interactive-session constraints remain. One benchmark request executes at a time. For expensive runs clients must allow an adequate HTTP timeout; there is no background-job API.
 
-No project-specific estimate is available because no eligible data, remote ID or row selection exists. The live adaptation description quotes 1 credit per 100 rows per expansion block; this is a component rate, not a full job quote. Base charges, rounding, Invent/training cost and account limits remain unknown. No credit-consuming operation was invoked.
+FIRELINE_SCENARIO_FILE selects an accepted local JSON/JSONL/CSV catalog; default is the twelve locally authored cases. FIRELINE_BENCHMARK_DIR selects persisted benchmark storage (default artifacts/adaption/local_benchmarks). No frontend code changes were made. Frontend clients only need to consume these added endpoints.
 
-Required inputs: official statement, mandatory datasets/data dictionary, units/CRS/time/label semantics, permission to transfer a selected training subset, and a spending cap for a concrete approved pilot. MCP configuration changes are not currently needed.
+## Actual local results, not Invent outputs
 
-## Verification steps
+12 locally authored scenarios, all twelve categories, 48 A-D runs; 12 accepted, 0 rejected. No execution failures or detected constraint violations.
+Mean burned hectares across this deliberately heterogeneous catalog:
+A 256.75; B 46.4167; C 210.9167; D 209.5.
+Uncontained runs: A 12/12; B 4/12; C 9/12; D 9/12.
 
-Already verified: live read-only MCP responses and 26 existing tests.
-Run: python -m pytest backend/tests -q
+The current optimized heuristic is substantially worse than nearest-target allocation here. This is retained as a real negative result, not hidden or interpreted as improvement. One seed per case means these pooled summaries are diagnostic, not a controlled statistical efficacy claim. The existing multi-seed benchmark remains available separately.
 
-Future tests: held-out hash preservation and export exclusion, split disjointness including parent lineage, protected-value equality, stable-ID joins, rejection of missing lineage, explicit generated origin, identical O/P configurations/evaluation rows, artifact schema/hash verification and runtime with network disabled. Mock tests verify interfaces only. Completion requires an approved real run, returned IDs, downloaded artifacts and measured results; none is claimed now.
+## Changed files and remaining work
 
-## Executed estimate update
+New: evaluation/stress.py, evaluation/catalog.py, tests/test_stress_workflow.py, data/fixtures/make_stress_catalog.py and stress_catalog.json; artifacts/adaption evidence/reports.
+Modified: evaluation/scenario_schema.py, generated_scenarios.py, smoke.py; simulation/inputs.py and engine.py; agents/units.py; runtime.py; main.py; api/schemas.py; documentation.
 
-Actual generate_dataset estimate-only call for 100 supplementary synthetic wildfire scenario proposals returned estimated_credits=10. No launch occurred. Exact request/response: adaption_invent_estimate.json. Numerical acceptance gate: backend/evaluation/scenario_schema.py. Proposed benefit: broaden locally simulated stress cases; generated cases are never observed wildfire labels. Approval is required before generation.
+No manual changes are needed for local fixtures. Only Invent generation approval is pending for this pilot. Official-data preprocessing, real features, supervised training, scientific calibration and actual Adaption processing results remain unavailable. Algorithm-quality improvement, richer agent movement and production service hardening remain further engineering work; this is a functional experimental backend, not final scientific validation.

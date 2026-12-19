@@ -22,7 +22,7 @@ class Session:
         self.prediction_errors=[]
         self.hysteresis=.2
         self.previous_operational=[(a.failed,a.resources) for a in self.agents]
-        self.previous_front=int((self.engine.state==BURNING).sum())
+        self.previous_front=(self.engine.state==BURNING).copy()
         self.previous_moisture=float(self.engine.moisture.mean())
     def predict_risk(self):
         result=self.estimator.predict(self.engine)
@@ -62,6 +62,7 @@ class Session:
         return old,{a.id:a.target for a in self.agents}
     def step(self):
         started=perf_counter(); e=self.engine
+        observed_front=(e.state==BURNING).copy()
         previous=self.last_weather; current=asdict(e.weather)
         risk=self.predict_risk(); old={a.id:a.target for a in self.agents}
         changed=current!=previous
@@ -73,7 +74,7 @@ class Session:
         if any(now[0] and not old[0] for now,old in zip(operational,self.previous_operational)):triggers.append("agent_failure")
         if any(now[1]<=0<old[1] for now,old in zip(operational,self.previous_operational)):triggers.append("resource_depletion")
         if any(any(e.state[tuple(p)]==BURNING for p in a.path) for a in self.agents):triggers.append("unsafe_route")
-        if int((e.state==BURNING).sum())!=self.previous_front:triggers.append("fire_front_change")
+        if not np.array_equal(e.state==BURNING,self.previous_front):triggers.append("fire_front_change")
         if float(e.moisture.mean())!=self.previous_moisture:triggers.append("fuel_moisture_change")
         if self.strategy!="none":
             if self.strategy=="nearest" or e.timestep==0 or self.adaptation:
@@ -92,11 +93,14 @@ class Session:
                 affected_predictions="physics forecast",rationale=f"Receding horizon with {self.hysteresis:.0%} incumbent preference",
                 measured_outcome=int(outcome.sum()),outcome_provenance="simulated_outcome",input_provenance=e.input_metadata,response_latency_steps=0))
         self.previous_operational=operational
-        self.previous_front=int((e.state==BURNING).sum())
+        self.previous_front=observed_front
         self.previous_moisture=float(e.moisture.mean())
         self.last_weather=current; self.last_risk=self.predict_risk()
         if np.any(e.state==BURNING):self.containment=None
         elif self.containment is None:self.containment=e.timestep*600
+        for agent in self.agents:
+            if e.state[agent.position]==BURNING:
+                agent.failed=True;agent.status="unavailable";agent.target=None;agent.path=[]
         self.elapsed+=perf_counter()-started; self.revision+=1
     def metrics(self):
         area=int(self.engine.history.sum())
@@ -112,6 +116,6 @@ class Session:
         e=self.engine
         return dict(revision=self.revision,timestep=e.timestep,simulation_time_s=e.timestep*600,status=self.status,
             provenance="synthetic_development" if self.engine.input_metadata["origin"]=="synthetic" else "simulation_from_observed_inputs",input_metadata=e.input_metadata,grid=dict(states=e.state.tolist(),intensity=e.intensity.tolist(),fuel=e.fuel.tolist(),
-            elevation_m=e.elevation.tolist(),moisture=e.moisture.tolist(),suppression=e.suppression.tolist()),
+            elevation_m=e.elevation.tolist(),moisture=e.moisture.tolist(),suppression=e.suppression.tolist(),traversable=e.traversable.tolist()),
             risk=dict(**self.risk_metadata,values=self.last_risk.tolist()),weather=asdict(e.weather),
             agents=[asdict(a) for a in self.agents],metrics=self.metrics())

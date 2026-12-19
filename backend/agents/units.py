@@ -5,7 +5,7 @@ import numpy as np
 from backend.simulation.engine import BURNING,N
 
 def pathfind(engine,start,goal):
-    if engine.state[goal]==BURNING: return None
+    if engine.state[goal]==BURNING or not engine.traversable[goal]: return None
     queue=[(0,start)]
     cost={start:0.}; previous={}
     while queue:
@@ -17,7 +17,7 @@ def pathfind(engine,start,goal):
             return path[::-1]
         for dr,dc in ((1,0),(-1,0),(0,1),(0,-1)):
             nxt=(cell[0]+dr,cell[1]+dc)
-            if not (0<=nxt[0]<N and 0<=nxt[1]<N) or engine.state[nxt]==BURNING: continue
+            if not (0<=nxt[0]<N and 0<=nxt[1]<N) or engine.state[nxt]==BURNING or not engine.traversable[nxt]: continue
             edge=100*(1+abs(engine.elevation[nxt]-engine.elevation[cell])/100)
             candidate=cost[cell]+edge
             if candidate<cost.get(nxt,float("inf")):

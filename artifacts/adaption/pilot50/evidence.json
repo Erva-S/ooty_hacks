@@ -1,0 +1,51 @@
+{
+  "connection": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"datasets\":[],\"next_cursor\":null}"
+        }
+      ]
+    }
+  },
+  "capabilities": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"search_results\": [{\"title\": \"Invent a dataset | Adaption\", \"url\": \"https://docs.adaptionlabs.ai/adaptive-data/invent-a-dataset/\", \"summary\": \"Adaption?s `datasets.invent` generates synthetic training data in either `instruction_dataset` format (the default, with prompt?completion examples) or `preference_pairs` format (chosen and rejected completions). Set the requested size with the required `rows` parameter; the documentation gives plan-based **maximums**, not a minimum. The final dataset may contain fewer rows than requested, so check `row_count` after generation succeeds. Download rows as CSV (default), JSON, JSONL, or a gzipped tar archive of Parquet files. The supplied excerpt does not specify the exact output columns for `instruction_dataset` or a separate structured-output option.\"}, {\"title\": \"Invent a Dataset | Adaption\", \"url\": \"https://docs.adaptionlabs.ai/runbooks/invent-a-dataset/\", \"summary\": \"Adaption?s dataset invention workflow uses `client.datasets.invent()` with a name, dataset prompt, row count, and `training_type=\\\"instruction_dataset\\\"` to generate prompt?completion pairs. The example requests 100 rows. To retrieve them, call `client.datasets.download(dataset_id, file_format=\\\"jsonl\\\")` and save the result; the JSONL file can then be loaded with pandas. The provided content doesn?t specify a minimum row count or JSON-structured output settings.\"}, {\"title\": \"Generate a dataset from scratch | Adaption\", \"url\": \"https://docs.adaptionlabs.ai/api/resources/datasets/methods/invent/\", \"summary\": \"The dataset-invention endpoint accepts a `rows` target of **at least 1** and defaults to `training_type: \\\"instruction_dataset\\\"`, which generates prompt/completion rows. Describe the data with `dataset_prompt` and/or explicit `domains` or `subdomains`; explicit taxonomy is authoritative. You can include prompt and completion rules in the description, and the returned `constraints` reports the language and rules detected. The request returns immediately: poll `GET /datasets/{id}` and, once it succeeds, download via `GET /datasets/{id}/download`. The provided documentation excerpt does not specify the download file format.\"}]}"
+        }
+      ]
+    }
+  },
+  "request": {
+    "rows": 50,
+    "estimate": true,
+    "name": "Fireline containment stress pilot 50",
+    "domains": [
+      "science"
+    ],
+    "subdomains": [
+      "science.environmental_science"
+    ],
+    "training_type": "instruction_dataset",
+    "dataset_prompt": "Produce approximately 50 diverse SYNTHETIC wildfire containment stress cases as instruction_dataset rows. Prompt is a brief case description. Completion must be exactly one valid JSON object, no markdown and no extra fields. This is scenario input, NOT expected numerical performance, historical observations or labels. Aim for 4 cases in each of twelve categories and 2 additional combined cases; actual coverage will be audited.\nRequired fields: scenario_id unique string using letters digits underscore hyphen; name unique short string; category one of wind_reversal,extreme_wind,humidity_drop,dense_vegetation,dry_fuel,multiple_ignitions,limited_resources,unit_failure,resource_depletion,inaccessible_terrain,rapid_expansion,combined; origin=\"adaption_invent_synthetic\"; seed integer 0..4294967295; ignitions unique list 1..8 {row:int0..63,col:int0..63}; horizon_steps integer12..40; units integer0..8; budget_per_unit number0..20.\nmeasurement_units exactly {\"distance\":\"m\",\"time\":\"s\",\"temperature\":\"degC\",\"wind_speed\":\"m/s\",\"humidity\":\"percent\",\"moisture\":\"fraction\",\"fuel\":\"fraction\"}.\nweather object temperature_c number-20..50,relative_humidity_pct number0..100,wind_speed_m_s number0..40,wind_from_degrees number0..<360.\nweather_events list of {timestep:int,weather:complete weather object}, strictly ordered distinct timestep>=0 and <horizon_steps.\nfailures list {timestep:int>=0 and <horizon_steps,agent_id:int>=0 and <units}, each agent at most once.\nenvironment object fuel_fraction number>0..1, moisture_fraction number0..1, vegetation_factor number0..5, spread_rate_m_s number0..0.8 (explicit uncalibrated synthetic coefficient), blocked_cells unique list of {row,col} defining inaccessible walking terrain only, not a firebreak.\nagent_settings object speed_m_s number0.2..3, capability number>0..1, cooldown_steps integer0..5.\nexpected_invariants must be [\"finite_grid\",\"resource_bounds\",\"movement_limit\",\"unique_targets\",\"safe_traversal\",\"fuel_nonnegative\"], never numerical outcomes.\nFixed grid64x64,100m cells,600s steps. Initial agent i is at row30,col28+i: no ignition or blocked cell may overlap these starts. No duplicate configurations under different IDs. Include wind reversals, wind extremes, rapid humidity reductions, dense vegetation, dry fuels, multiple ignitions, scarce resources, unit failures, depletion, disconnected walking terrain, rapid expansion, combined hazards. JSON is locally validated and actual A-D performance is computed by numerical simulation. Do not claim a strategy will win."
+  },
+  "estimate_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"estimate\":true,\"rows\":50,\"name\":\"Fireline containment stress pilot 50\",\"training_type\":\"instruction_dataset\",\"domains\":[\"science\"],\"subdomains\":[\"science.environmental_science\"],\"id\":null,\"status\":null,\"created_at\":null,\"dataset_description\":null,\"constraints\":null,\"constraints_status\":null,\"estimated_credits\":5,\"available_credits\":1250,\"next_action\":null}"
+      }
+    ]
+  },
+  "dataset_id": null,
+  "generation_job_id": null,
+  "generation_launched": false,
+  "exported_platform_rows": 0,
+  "platform_accepted_count": null,
+  "platform_rejected_count": null
+}

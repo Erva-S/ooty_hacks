@@ -1,0 +1,1 @@
+Actual read-only Adaption evidence: pilot50/evidence.json. Dataset/job IDs are null because generation has not launched. local_validation/ contains real simulations of LOCAL-AUTHORED synthetic fixtures, not Adaption-generated data. local_benchmarks/ contains actual local API benchmark outputs; their UUIDs are not platform IDs. No credentials or signed download URLs are stored.

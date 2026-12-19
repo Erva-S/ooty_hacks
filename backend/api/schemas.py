@@ -55,3 +55,8 @@ class Snapshot(BaseModel):
     weather:dict
     agents:list[dict]
     metrics:dict
+
+class ScenarioLoad(Revision):
+    strategy:Literal["A","B","C","D"]="D"
+class StressRun(Strict):
+    scenario_ids:list[str]=Field(min_length=1,max_length=50)
