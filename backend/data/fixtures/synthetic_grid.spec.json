@@ -1,0 +1,64 @@
+{
+  "dataset_id": "synthetic_development_grid_v1",
+  "provenance": "synthetic",
+  "source": "Invented deterministic fixture, seed=2026",
+  "purpose": "Validate loading and grid coverage only; no wildfire labels or training use",
+  "format": "csv",
+  "encoding": "utf-8-sig",
+  "columns": [
+    {
+      "name": "row",
+      "kind": "integer",
+      "unit": "index",
+      "nullable": false,
+      "minimum": 0.0,
+      "maximum": 63.0
+    },
+    {
+      "name": "col",
+      "kind": "integer",
+      "unit": "index",
+      "nullable": false,
+      "minimum": 0.0,
+      "maximum": 63.0
+    },
+    {
+      "name": "elevation_m",
+      "kind": "number",
+      "unit": "m",
+      "nullable": false,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    {
+      "name": "fuel_fraction",
+      "kind": "number",
+      "unit": "1",
+      "nullable": false,
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    {
+      "name": "moisture_fraction",
+      "kind": "number",
+      "unit": "1",
+      "nullable": false,
+      "minimum": 0.0,
+      "maximum": 1.0
+    }
+  ],
+  "primary_key": [
+    "row",
+    "col"
+  ],
+  "spatial_mode": "grid",
+  "crs": null,
+  "coordinate_columns": [],
+  "row_column": "row",
+  "col_column": "col",
+  "timestamp_column": null,
+  "require_complete_grid": true,
+  "missing_tokens": [
+    ""
+  ]
+}

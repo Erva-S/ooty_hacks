@@ -1,0 +1,1 @@
+Place provided original datasets here without editing them. No core datasets were available during inspection. Do not infer source schemas from development fixtures. Raw files are ignored by Git by default; arrange data distribution separately.

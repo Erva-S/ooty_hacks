@@ -1,0 +1,3 @@
+# Phase 0/1 only. Versions verified in the inspected environment.
+pydantic==2.13.5
+pytest==9.1.1
