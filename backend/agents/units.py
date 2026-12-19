@@ -65,7 +65,7 @@ class Agent:
         if self.target is None:
             self.status="idle"; return
         if engine.state[self.target]!=BURNING and engine.risk()[self.target]<=.01:
-            self.status="idle"; self.path=[]; return
+            self.status="idle"; self.target=None; self.path=[]; return
         prepared=getattr(self,"_prepared_route",None)
         if prepared and prepared[0]==engine.timestep and prepared[1]==self.target and all(engine.state[p]!=BURNING and engine.traversable[p] for p in prepared[2][1]):
             route=prepared[2];self.route_reason="Reuse current-step shortest-path tree"

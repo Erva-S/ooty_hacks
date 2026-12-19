@@ -90,7 +90,11 @@ def allocate(session,risk):
                 benefit_proxy=benefit,utility=float(score),incumbent_bonus=session.hysteresis if t==a.target else 0.)
     selected=assign(scores)
     decisions=[]
-    for a in session.agents:a.target=None;a._prepared_route=None
+    for a in session.agents:
+        a.target=None;a.path=[];a._prepared_route=None
+        if a.failed or a.resources<=0:a.status="unavailable"
+        elif a.cooldown>0:a.status="cooldown"
+        else:a.status="idle"
     for i,a in enumerate(active):
         if i in selected:
             j=selected[i];target=targets[j];a.target=target;a.status="assigned"

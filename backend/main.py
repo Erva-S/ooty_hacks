@@ -24,9 +24,10 @@ def check(request):
         raise HTTPException(409,"Revision conflict")
 def publish():
     snapshot=session.snapshot()
-    for q in clients:
-        if q.full():q.get_nowait()
-        q.put_nowait(snapshot)
+    for q in list(clients):
+        if q.full():
+            with suppress(asyncio.QueueEmpty):q.get_nowait()
+        with suppress(asyncio.QueueFull):q.put_nowait(snapshot)
     return snapshot
 @app.get("/health")
 def health():return {"status":"ok","data":session.engine.input_metadata["origin"],"trained_model_ready":False}
@@ -106,6 +107,10 @@ async def resources(request:Resources):
             if request.resources>agent.capacity:raise HTTPException(422,"Resources exceed capacity")
             agent.resources=request.resources
         if request.failed is not None:agent.failed=request.failed
+        if agent.failed or agent.resources<=0:
+            agent.status="unavailable";agent.target=None;agent.path=[]
+        elif agent.status=="unavailable":
+            agent.status="cooldown" if agent.cooldown>0 else "idle"
         for field in ("speed_m_s","capability","cooldown_steps"):
             value=getattr(request,field)
             if value is not None:setattr(agent,field,value)

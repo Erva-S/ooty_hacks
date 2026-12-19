@@ -1,0 +1,418 @@
+{
+  "provenance": "synthetic_development_not_real_world_validation",
+  "scenarios": [
+    {
+      "scenario_id": "local-wind_reversal",
+      "category": "wind_reversal",
+      "measurement_units": {
+        "distance": "m",
+        "time": "s",
+        "temperature": "degC",
+        "wind_speed": "m/s",
+        "humidity": "percent",
+        "moisture": "fraction",
+        "fuel": "fraction"
+      },
+      "environment": {
+        "fuel_fraction": 0.8,
+        "moisture_fraction": 0.15,
+        "vegetation_factor": 1.0,
+        "spread_rate_m_s": 0.1,
+        "blocked_cells": []
+      },
+      "agent_settings": {
+        "speed_m_s": 1.0,
+        "capability": 0.9,
+        "cooldown_steps": 1
+      },
+      "expected_invariants": [
+        "finite_grid",
+        "resource_bounds",
+        "movement_limit",
+        "unique_targets",
+        "safe_traversal",
+        "fuel_nonnegative"
+      ],
+      "name": "Local wind_reversal",
+      "seed": 100,
+      "origin": "local_authored_synthetic",
+      "ignitions": [
+        {
+          "row": 32,
+          "col": 32
+        }
+      ],
+      "horizon_steps": 12,
+      "units": 3,
+      "budget_per_unit": 5.0,
+      "weather": {
+        "temperature_c": 35.0,
+        "relative_humidity_pct": 25.0,
+        "wind_speed_m_s": 7.0,
+        "wind_from_degrees": 270.0
+      },
+      "weather_events": [
+        {
+          "timestep": 2,
+          "weather": {
+            "temperature_c": 35.0,
+            "relative_humidity_pct": 25.0,
+            "wind_speed_m_s": 7.0,
+            "wind_from_degrees": 90.0
+          }
+        }
+      ],
+      "failures": []
+    }
+  ],
+  "runs": [
+    {
+      "scenario": "Local wind_reversal",
+      "scenario_id": "local-wind_reversal",
+      "category": "wind_reversal",
+      "strategy": "A",
+      "seed": 100,
+      "scenario_origin": "local_authored_synthetic",
+      "initial_fingerprint": "70ca78ffb53b90156bf174791e26ce23a30b57c947e7d07210de895f15582f40",
+      "scenario_fingerprint": "7dd91a4fcfb3b6be38561abb33ad3d509a117f22f01f7ab00dab22e7746a143f",
+      "constraint_violations": [],
+      "constraint_violation_count": 0,
+      "run_status": "uncontained",
+      "error": null,
+      "burned_area_ha": 163,
+      "burned_area_km2": 1.6300000000000001,
+      "containment_time_s": null,
+      "contained": false,
+      "active_burning_cells": 153,
+      "region_counts": {
+        "unburned": 3933,
+        "burning": 153,
+        "burned": 10,
+        "suppressed": 0,
+        "nonburnable": 0
+      },
+      "peak_fire_intensity": 0.8,
+      "resource_consumption": 0.0,
+      "travel_distance_m": 0.0,
+      "reassignments": 0,
+      "adaptation_response_latency_steps": null,
+      "execution_time_s": 0.039949399993929546,
+      "simulated_prediction_brier": 0.0017777191402444964,
+      "provenance": "synthetic_development",
+      "unanswered_scheduled_changes": 1,
+      "failed_units": 3,
+      "burned_area_ha_difference_vs_B": 162,
+      "burned_area_ha_improvement_pct_vs_B": -16200.0,
+      "containment_time_s_difference_vs_B": null,
+      "containment_time_s_improvement_pct_vs_B": null,
+      "resource_consumption_difference_vs_B": -1.0,
+      "resource_consumption_improvement_pct_vs_B": 100.0,
+      "travel_distance_m_difference_vs_B": -500.0,
+      "travel_distance_m_improvement_pct_vs_B": 100.0
+    },
+    {
+      "scenario": "Local wind_reversal",
+      "scenario_id": "local-wind_reversal",
+      "category": "wind_reversal",
+      "strategy": "B",
+      "seed": 100,
+      "scenario_origin": "local_authored_synthetic",
+      "initial_fingerprint": "70ca78ffb53b90156bf174791e26ce23a30b57c947e7d07210de895f15582f40",
+      "scenario_fingerprint": "7dd91a4fcfb3b6be38561abb33ad3d509a117f22f01f7ab00dab22e7746a143f",
+      "constraint_violations": [],
+      "constraint_violation_count": 0,
+      "run_status": "contained",
+      "error": null,
+      "burned_area_ha": 1,
+      "burned_area_km2": 0.01,
+      "containment_time_s": 600,
+      "contained": true,
+      "active_burning_cells": 0,
+      "region_counts": {
+        "unburned": 4095,
+        "burning": 0,
+        "burned": 0,
+        "suppressed": 1,
+        "nonburnable": 0
+      },
+      "peak_fire_intensity": 0.8,
+      "resource_consumption": 1.0,
+      "travel_distance_m": 500.0,
+      "reassignments": 1,
+      "adaptation_response_latency_steps": null,
+      "execution_time_s": 0.03544630001852056,
+      "simulated_prediction_brier": 0.0,
+      "provenance": "synthetic_development",
+      "unanswered_scheduled_changes": 1,
+      "failed_units": 0,
+      "burned_area_ha_difference_vs_B": 0,
+      "burned_area_ha_improvement_pct_vs_B": 0.0,
+      "containment_time_s_difference_vs_B": 0,
+      "containment_time_s_improvement_pct_vs_B": 0.0,
+      "resource_consumption_difference_vs_B": 0.0,
+      "resource_consumption_improvement_pct_vs_B": 0.0,
+      "travel_distance_m_difference_vs_B": 0.0,
+      "travel_distance_m_improvement_pct_vs_B": 0.0
+    },
+    {
+      "scenario": "Local wind_reversal",
+      "scenario_id": "local-wind_reversal",
+      "category": "wind_reversal",
+      "strategy": "C",
+      "seed": 100,
+      "scenario_origin": "local_authored_synthetic",
+      "initial_fingerprint": "70ca78ffb53b90156bf174791e26ce23a30b57c947e7d07210de895f15582f40",
+      "scenario_fingerprint": "7dd91a4fcfb3b6be38561abb33ad3d509a117f22f01f7ab00dab22e7746a143f",
+      "constraint_violations": [],
+      "constraint_violation_count": 0,
+      "run_status": "contained",
+      "error": null,
+      "burned_area_ha": 1,
+      "burned_area_km2": 0.01,
+      "containment_time_s": 600,
+      "contained": true,
+      "active_burning_cells": 0,
+      "region_counts": {
+        "unburned": 4095,
+        "burning": 0,
+        "burned": 0,
+        "suppressed": 1,
+        "nonburnable": 0
+      },
+      "peak_fire_intensity": 0.8,
+      "resource_consumption": 1.0,
+      "travel_distance_m": 300.0,
+      "reassignments": 0,
+      "adaptation_response_latency_steps": null,
+      "execution_time_s": 0.016762900002504466,
+      "simulated_prediction_brier": 0.0,
+      "provenance": "synthetic_development",
+      "unanswered_scheduled_changes": 1,
+      "failed_units": 0,
+      "burned_area_ha_difference_vs_B": 0,
+      "burned_area_ha_improvement_pct_vs_B": 0.0,
+      "containment_time_s_difference_vs_B": 0,
+      "containment_time_s_improvement_pct_vs_B": 0.0,
+      "resource_consumption_difference_vs_B": 0.0,
+      "resource_consumption_improvement_pct_vs_B": 0.0,
+      "travel_distance_m_difference_vs_B": -200.0,
+      "travel_distance_m_improvement_pct_vs_B": 40.0
+    },
+    {
+      "scenario": "Local wind_reversal",
+      "scenario_id": "local-wind_reversal",
+      "category": "wind_reversal",
+      "strategy": "D",
+      "seed": 100,
+      "scenario_origin": "local_authored_synthetic",
+      "initial_fingerprint": "70ca78ffb53b90156bf174791e26ce23a30b57c947e7d07210de895f15582f40",
+      "scenario_fingerprint": "7dd91a4fcfb3b6be38561abb33ad3d509a117f22f01f7ab00dab22e7746a143f",
+      "constraint_violations": [],
+      "constraint_violation_count": 0,
+      "run_status": "contained",
+      "error": null,
+      "burned_area_ha": 1,
+      "burned_area_km2": 0.01,
+      "containment_time_s": 600,
+      "contained": true,
+      "active_burning_cells": 0,
+      "region_counts": {
+        "unburned": 4095,
+        "burning": 0,
+        "burned": 0,
+        "suppressed": 1,
+        "nonburnable": 0
+      },
+      "peak_fire_intensity": 0.8,
+      "resource_consumption": 1.0,
+      "travel_distance_m": 300.0,
+      "reassignments": 1,
+      "adaptation_response_latency_steps": 0.0,
+      "execution_time_s": 0.017021300009218976,
+      "simulated_prediction_brier": 0.0,
+      "provenance": "synthetic_development",
+      "unanswered_scheduled_changes": 0,
+      "failed_units": 0,
+      "burned_area_ha_difference_vs_B": 0,
+      "burned_area_ha_improvement_pct_vs_B": 0.0,
+      "containment_time_s_difference_vs_B": 0,
+      "containment_time_s_improvement_pct_vs_B": 0.0,
+      "resource_consumption_difference_vs_B": 0.0,
+      "resource_consumption_improvement_pct_vs_B": 0.0,
+      "travel_distance_m_difference_vs_B": -200.0,
+      "travel_distance_m_improvement_pct_vs_B": 40.0
+    }
+  ],
+  "aggregates": [
+    {
+      "strategy": "A",
+      "metrics": {
+        "burned_area_ha": {
+          "mean": 163.0,
+          "std": null,
+          "n": 1
+        },
+        "containment_time_s": {
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        "resource_consumption": {
+          "mean": 0.0,
+          "std": null,
+          "n": 1
+        },
+        "travel_distance_m": {
+          "mean": 0.0,
+          "std": null,
+          "n": 1
+        },
+        "peak_fire_intensity": {
+          "mean": 0.8,
+          "std": null,
+          "n": 1
+        },
+        "adaptation_response_latency_steps": {
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        "execution_time_s": {
+          "mean": 0.039949399993929546,
+          "std": null,
+          "n": 1
+        }
+      },
+      "failures": 0,
+      "uncontained": 1
+    },
+    {
+      "strategy": "B",
+      "metrics": {
+        "burned_area_ha": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "containment_time_s": {
+          "mean": 600.0,
+          "std": null,
+          "n": 1
+        },
+        "resource_consumption": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "travel_distance_m": {
+          "mean": 500.0,
+          "std": null,
+          "n": 1
+        },
+        "peak_fire_intensity": {
+          "mean": 0.8,
+          "std": null,
+          "n": 1
+        },
+        "adaptation_response_latency_steps": {
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        "execution_time_s": {
+          "mean": 0.03544630001852056,
+          "std": null,
+          "n": 1
+        }
+      },
+      "failures": 0,
+      "uncontained": 0
+    },
+    {
+      "strategy": "C",
+      "metrics": {
+        "burned_area_ha": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "containment_time_s": {
+          "mean": 600.0,
+          "std": null,
+          "n": 1
+        },
+        "resource_consumption": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "travel_distance_m": {
+          "mean": 300.0,
+          "std": null,
+          "n": 1
+        },
+        "peak_fire_intensity": {
+          "mean": 0.8,
+          "std": null,
+          "n": 1
+        },
+        "adaptation_response_latency_steps": {
+          "mean": null,
+          "std": null,
+          "n": 0
+        },
+        "execution_time_s": {
+          "mean": 0.016762900002504466,
+          "std": null,
+          "n": 1
+        }
+      },
+      "failures": 0,
+      "uncontained": 0
+    },
+    {
+      "strategy": "D",
+      "metrics": {
+        "burned_area_ha": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "containment_time_s": {
+          "mean": 600.0,
+          "std": null,
+          "n": 1
+        },
+        "resource_consumption": {
+          "mean": 1.0,
+          "std": null,
+          "n": 1
+        },
+        "travel_distance_m": {
+          "mean": 300.0,
+          "std": null,
+          "n": 1
+        },
+        "peak_fire_intensity": {
+          "mean": 0.8,
+          "std": null,
+          "n": 1
+        },
+        "adaptation_response_latency_steps": {
+          "mean": 0.0,
+          "std": null,
+          "n": 1
+        },
+        "execution_time_s": {
+          "mean": 0.017021300009218976,
+          "std": null,
+          "n": 1
+        }
+      },
+      "failures": 0,
+      "uncontained": 0
+    }
+  ],
+  "local_benchmark_id": "2c64fc42e27640bc9cc3d2d4126e6da5",
+  "platform_job_id": null
+}
