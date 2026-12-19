@@ -53,6 +53,7 @@ Calling `start` or `load` while `running` returns `409`. Calling `step` while no
 | `GET` | `/api/adaptation/events?after_id=-1&limit=100` | Ordered adaptation events (`1 <= limit <= 1000`) with `next_cursor`. |
 | `GET` | `/api/explanations/risk/{row}/{col}` | Numerical factor breakdown for a cell's one-step and forecast risk scores. |
 | `GET` | `/api/explanations/decisions` | Current planner config, per-agent utility assignments, routes/reasons, last 20 adaptation events, operational diagnostics. |
+| `GET` | `/api/ml/status` | ML model availability, `fallback_active`, `prediction_source`, `model_id`/`version`, `confidence_summary`, status of all 4 predictive tasks (`ignition_probability`, `propagation_risk`, `regional_vulnerability`, `fire_front_forecast`), `available_algorithms`, and registered models count. |
 | `GET` | `/api/stress/scenarios` | Validated offline stress-scenario catalog. |
 | `GET` | `/api/stress/scenarios/{scenario_id}` | Full configuration for one stress scenario. |
 | `GET` | `/api/stress/benchmarks` | List of persisted local benchmark IDs. |

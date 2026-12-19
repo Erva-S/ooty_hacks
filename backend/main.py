@@ -12,6 +12,7 @@ from backend.evaluation.stress import ScenarioSession,identity
 from backend.evaluation import catalog as stress_catalog
 from backend.simulation.engine import Weather
 from backend.evaluation.benchmark import compare,SCENARIOS
+from backend.models.predict import task_capabilities
 
 app=FastAPI(title="Fireline",version="0.2")
 app.add_middleware(CORSMiddleware,allow_origins=os.getenv("FIRELINE_CORS_ORIGINS","http://localhost:3000,http://localhost:5173").split(","),allow_methods=["GET","POST"],allow_headers=["*"])
@@ -197,3 +198,19 @@ async def explain_risk(row:int,col:int):
 @app.get("/api/explanations/decisions")
 async def explain_decisions():
     async with lock:return decisions(session)
+
+@app.get("/api/ml/status")
+async def ml_status():
+    async with lock:
+        caps=task_capabilities()
+        risk_meta=session.risk_metadata
+        return dict(
+            revision=session.revision,
+            trained_model_ready=bool(risk_meta.get("prediction_source") in ("trained_ml","hybrid")),
+            fallback_active=bool(risk_meta.get("fallback_active",True)),
+            prediction_source=risk_meta.get("prediction_source","physics_fallback"),
+            model_id=risk_meta.get("model_id"),
+            model_version=risk_meta.get("model_version"),
+            confidence_summary=risk_meta.get("confidence"),
+            **caps,
+        )
