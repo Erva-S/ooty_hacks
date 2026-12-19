@@ -23,6 +23,15 @@ def main():
         (out/"snapshot.json").write_text(json.dumps(step,indent=2))
         (out/"openapi.json").write_text(json.dumps(call("/openapi.json"),indent=2))
         assert step["timestep"]==2 and len(step["grid"]["states"])==64
+        catalog=call("/api/stress/scenarios")
+        sid=catalog["scenarios"][0]["scenario_id"]
+        call("/api/simulation/reset",{})
+        loaded=call("/api/stress/scenarios/"+sid+"/load",{"strategy":"D"})
+        assert loaded["timestep"]==0
+        result=call("/api/stress/benchmarks",{"scenario_ids":[sid]})
+        retrieved=call("/api/stress/benchmarks/"+result["local_benchmark_id"])
+        assert len(retrieved["runs"])==4
+        (out/"stress_benchmark.json").write_text(json.dumps(retrieved,indent=2))
         print("Live HTTP smoke passed; responses saved under reports/api/")
     finally:
         process.terminate()

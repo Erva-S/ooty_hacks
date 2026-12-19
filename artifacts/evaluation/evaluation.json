@@ -1,0 +1,2446 @@
+[
+  {
+    "scenario_id": "evaluation-1-711-1",
+    "category": "extreme_wind",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-1-711-1",
+    "seed": 712,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 30.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-1-711-4",
+    "category": "extreme_wind",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-1-711-4",
+    "seed": 712,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 30.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-1-812-1",
+    "category": "extreme_wind",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-1-812-1",
+    "seed": 813,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 30.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-1-812-4",
+    "category": "extreme_wind",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-1-812-4",
+    "seed": 813,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 30.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-3-711-1",
+    "category": "dense_vegetation",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 4.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-3-711-1",
+    "seed": 714,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-3-711-4",
+    "category": "dense_vegetation",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 4.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-3-711-4",
+    "seed": 714,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-3-812-1",
+    "category": "dense_vegetation",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 4.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-3-812-1",
+    "seed": 815,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-3-812-4",
+    "category": "dense_vegetation",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 4.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-3-812-4",
+    "seed": 815,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-5-711-1",
+    "category": "multiple_ignitions",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-5-711-1",
+    "seed": 716,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 25,
+        "col": 25
+      },
+      {
+        "row": 35,
+        "col": 35
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-5-711-4",
+    "category": "multiple_ignitions",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-5-711-4",
+    "seed": 716,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 25,
+        "col": 25
+      },
+      {
+        "row": 35,
+        "col": 35
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-5-812-1",
+    "category": "multiple_ignitions",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-5-812-1",
+    "seed": 817,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 25,
+        "col": 25
+      },
+      {
+        "row": 35,
+        "col": 35
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-5-812-4",
+    "category": "multiple_ignitions",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-5-812-4",
+    "seed": 817,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 25,
+        "col": 25
+      },
+      {
+        "row": 35,
+        "col": 35
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-7-711-1",
+    "category": "unit_failure",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-7-711-1",
+    "seed": 718,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": [
+      {
+        "timestep": 1,
+        "agent_id": 0
+      },
+      {
+        "timestep": 2,
+        "agent_id": 1
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-7-711-4",
+    "category": "unit_failure",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-7-711-4",
+    "seed": 718,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": [
+      {
+        "timestep": 1,
+        "agent_id": 0
+      },
+      {
+        "timestep": 2,
+        "agent_id": 1
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-7-812-1",
+    "category": "unit_failure",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-7-812-1",
+    "seed": 819,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": [
+      {
+        "timestep": 1,
+        "agent_id": 0
+      },
+      {
+        "timestep": 2,
+        "agent_id": 1
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-7-812-4",
+    "category": "unit_failure",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-7-812-4",
+    "seed": 819,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": [
+      {
+        "timestep": 1,
+        "agent_id": 0
+      },
+      {
+        "timestep": 2,
+        "agent_id": 1
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-9-711-1",
+    "category": "inaccessible_terrain",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": [
+        {
+          "row": 31,
+          "col": 0
+        },
+        {
+          "row": 31,
+          "col": 1
+        },
+        {
+          "row": 31,
+          "col": 2
+        },
+        {
+          "row": 31,
+          "col": 3
+        },
+        {
+          "row": 31,
+          "col": 4
+        },
+        {
+          "row": 31,
+          "col": 5
+        },
+        {
+          "row": 31,
+          "col": 6
+        },
+        {
+          "row": 31,
+          "col": 7
+        },
+        {
+          "row": 31,
+          "col": 8
+        },
+        {
+          "row": 31,
+          "col": 9
+        },
+        {
+          "row": 31,
+          "col": 10
+        },
+        {
+          "row": 31,
+          "col": 11
+        },
+        {
+          "row": 31,
+          "col": 12
+        },
+        {
+          "row": 31,
+          "col": 13
+        },
+        {
+          "row": 31,
+          "col": 14
+        },
+        {
+          "row": 31,
+          "col": 15
+        },
+        {
+          "row": 31,
+          "col": 16
+        },
+        {
+          "row": 31,
+          "col": 17
+        },
+        {
+          "row": 31,
+          "col": 18
+        },
+        {
+          "row": 31,
+          "col": 19
+        },
+        {
+          "row": 31,
+          "col": 20
+        },
+        {
+          "row": 31,
+          "col": 21
+        },
+        {
+          "row": 31,
+          "col": 22
+        },
+        {
+          "row": 31,
+          "col": 23
+        },
+        {
+          "row": 31,
+          "col": 24
+        },
+        {
+          "row": 31,
+          "col": 25
+        },
+        {
+          "row": 31,
+          "col": 26
+        },
+        {
+          "row": 31,
+          "col": 27
+        },
+        {
+          "row": 31,
+          "col": 28
+        },
+        {
+          "row": 31,
+          "col": 29
+        },
+        {
+          "row": 31,
+          "col": 30
+        },
+        {
+          "row": 31,
+          "col": 31
+        },
+        {
+          "row": 31,
+          "col": 32
+        },
+        {
+          "row": 31,
+          "col": 33
+        },
+        {
+          "row": 31,
+          "col": 34
+        },
+        {
+          "row": 31,
+          "col": 35
+        },
+        {
+          "row": 31,
+          "col": 36
+        },
+        {
+          "row": 31,
+          "col": 37
+        },
+        {
+          "row": 31,
+          "col": 38
+        },
+        {
+          "row": 31,
+          "col": 39
+        },
+        {
+          "row": 31,
+          "col": 40
+        },
+        {
+          "row": 31,
+          "col": 41
+        },
+        {
+          "row": 31,
+          "col": 42
+        },
+        {
+          "row": 31,
+          "col": 43
+        },
+        {
+          "row": 31,
+          "col": 44
+        },
+        {
+          "row": 31,
+          "col": 45
+        },
+        {
+          "row": 31,
+          "col": 46
+        },
+        {
+          "row": 31,
+          "col": 47
+        },
+        {
+          "row": 31,
+          "col": 48
+        },
+        {
+          "row": 31,
+          "col": 49
+        },
+        {
+          "row": 31,
+          "col": 50
+        },
+        {
+          "row": 31,
+          "col": 51
+        },
+        {
+          "row": 31,
+          "col": 52
+        },
+        {
+          "row": 31,
+          "col": 53
+        },
+        {
+          "row": 31,
+          "col": 54
+        },
+        {
+          "row": 31,
+          "col": 55
+        },
+        {
+          "row": 31,
+          "col": 56
+        },
+        {
+          "row": 31,
+          "col": 57
+        },
+        {
+          "row": 31,
+          "col": 58
+        },
+        {
+          "row": 31,
+          "col": 59
+        },
+        {
+          "row": 31,
+          "col": 60
+        },
+        {
+          "row": 31,
+          "col": 61
+        },
+        {
+          "row": 31,
+          "col": 62
+        },
+        {
+          "row": 31,
+          "col": 63
+        }
+      ]
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-9-711-1",
+    "seed": 720,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-9-711-4",
+    "category": "inaccessible_terrain",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": [
+        {
+          "row": 31,
+          "col": 0
+        },
+        {
+          "row": 31,
+          "col": 1
+        },
+        {
+          "row": 31,
+          "col": 2
+        },
+        {
+          "row": 31,
+          "col": 3
+        },
+        {
+          "row": 31,
+          "col": 4
+        },
+        {
+          "row": 31,
+          "col": 5
+        },
+        {
+          "row": 31,
+          "col": 6
+        },
+        {
+          "row": 31,
+          "col": 7
+        },
+        {
+          "row": 31,
+          "col": 8
+        },
+        {
+          "row": 31,
+          "col": 9
+        },
+        {
+          "row": 31,
+          "col": 10
+        },
+        {
+          "row": 31,
+          "col": 11
+        },
+        {
+          "row": 31,
+          "col": 12
+        },
+        {
+          "row": 31,
+          "col": 13
+        },
+        {
+          "row": 31,
+          "col": 14
+        },
+        {
+          "row": 31,
+          "col": 15
+        },
+        {
+          "row": 31,
+          "col": 16
+        },
+        {
+          "row": 31,
+          "col": 17
+        },
+        {
+          "row": 31,
+          "col": 18
+        },
+        {
+          "row": 31,
+          "col": 19
+        },
+        {
+          "row": 31,
+          "col": 20
+        },
+        {
+          "row": 31,
+          "col": 21
+        },
+        {
+          "row": 31,
+          "col": 22
+        },
+        {
+          "row": 31,
+          "col": 23
+        },
+        {
+          "row": 31,
+          "col": 24
+        },
+        {
+          "row": 31,
+          "col": 25
+        },
+        {
+          "row": 31,
+          "col": 26
+        },
+        {
+          "row": 31,
+          "col": 27
+        },
+        {
+          "row": 31,
+          "col": 28
+        },
+        {
+          "row": 31,
+          "col": 29
+        },
+        {
+          "row": 31,
+          "col": 30
+        },
+        {
+          "row": 31,
+          "col": 31
+        },
+        {
+          "row": 31,
+          "col": 32
+        },
+        {
+          "row": 31,
+          "col": 33
+        },
+        {
+          "row": 31,
+          "col": 34
+        },
+        {
+          "row": 31,
+          "col": 35
+        },
+        {
+          "row": 31,
+          "col": 36
+        },
+        {
+          "row": 31,
+          "col": 37
+        },
+        {
+          "row": 31,
+          "col": 38
+        },
+        {
+          "row": 31,
+          "col": 39
+        },
+        {
+          "row": 31,
+          "col": 40
+        },
+        {
+          "row": 31,
+          "col": 41
+        },
+        {
+          "row": 31,
+          "col": 42
+        },
+        {
+          "row": 31,
+          "col": 43
+        },
+        {
+          "row": 31,
+          "col": 44
+        },
+        {
+          "row": 31,
+          "col": 45
+        },
+        {
+          "row": 31,
+          "col": 46
+        },
+        {
+          "row": 31,
+          "col": 47
+        },
+        {
+          "row": 31,
+          "col": 48
+        },
+        {
+          "row": 31,
+          "col": 49
+        },
+        {
+          "row": 31,
+          "col": 50
+        },
+        {
+          "row": 31,
+          "col": 51
+        },
+        {
+          "row": 31,
+          "col": 52
+        },
+        {
+          "row": 31,
+          "col": 53
+        },
+        {
+          "row": 31,
+          "col": 54
+        },
+        {
+          "row": 31,
+          "col": 55
+        },
+        {
+          "row": 31,
+          "col": 56
+        },
+        {
+          "row": 31,
+          "col": 57
+        },
+        {
+          "row": 31,
+          "col": 58
+        },
+        {
+          "row": 31,
+          "col": 59
+        },
+        {
+          "row": 31,
+          "col": 60
+        },
+        {
+          "row": 31,
+          "col": 61
+        },
+        {
+          "row": 31,
+          "col": 62
+        },
+        {
+          "row": 31,
+          "col": 63
+        }
+      ]
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-9-711-4",
+    "seed": 720,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-9-812-1",
+    "category": "inaccessible_terrain",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": [
+        {
+          "row": 31,
+          "col": 0
+        },
+        {
+          "row": 31,
+          "col": 1
+        },
+        {
+          "row": 31,
+          "col": 2
+        },
+        {
+          "row": 31,
+          "col": 3
+        },
+        {
+          "row": 31,
+          "col": 4
+        },
+        {
+          "row": 31,
+          "col": 5
+        },
+        {
+          "row": 31,
+          "col": 6
+        },
+        {
+          "row": 31,
+          "col": 7
+        },
+        {
+          "row": 31,
+          "col": 8
+        },
+        {
+          "row": 31,
+          "col": 9
+        },
+        {
+          "row": 31,
+          "col": 10
+        },
+        {
+          "row": 31,
+          "col": 11
+        },
+        {
+          "row": 31,
+          "col": 12
+        },
+        {
+          "row": 31,
+          "col": 13
+        },
+        {
+          "row": 31,
+          "col": 14
+        },
+        {
+          "row": 31,
+          "col": 15
+        },
+        {
+          "row": 31,
+          "col": 16
+        },
+        {
+          "row": 31,
+          "col": 17
+        },
+        {
+          "row": 31,
+          "col": 18
+        },
+        {
+          "row": 31,
+          "col": 19
+        },
+        {
+          "row": 31,
+          "col": 20
+        },
+        {
+          "row": 31,
+          "col": 21
+        },
+        {
+          "row": 31,
+          "col": 22
+        },
+        {
+          "row": 31,
+          "col": 23
+        },
+        {
+          "row": 31,
+          "col": 24
+        },
+        {
+          "row": 31,
+          "col": 25
+        },
+        {
+          "row": 31,
+          "col": 26
+        },
+        {
+          "row": 31,
+          "col": 27
+        },
+        {
+          "row": 31,
+          "col": 28
+        },
+        {
+          "row": 31,
+          "col": 29
+        },
+        {
+          "row": 31,
+          "col": 30
+        },
+        {
+          "row": 31,
+          "col": 31
+        },
+        {
+          "row": 31,
+          "col": 32
+        },
+        {
+          "row": 31,
+          "col": 33
+        },
+        {
+          "row": 31,
+          "col": 34
+        },
+        {
+          "row": 31,
+          "col": 35
+        },
+        {
+          "row": 31,
+          "col": 36
+        },
+        {
+          "row": 31,
+          "col": 37
+        },
+        {
+          "row": 31,
+          "col": 38
+        },
+        {
+          "row": 31,
+          "col": 39
+        },
+        {
+          "row": 31,
+          "col": 40
+        },
+        {
+          "row": 31,
+          "col": 41
+        },
+        {
+          "row": 31,
+          "col": 42
+        },
+        {
+          "row": 31,
+          "col": 43
+        },
+        {
+          "row": 31,
+          "col": 44
+        },
+        {
+          "row": 31,
+          "col": 45
+        },
+        {
+          "row": 31,
+          "col": 46
+        },
+        {
+          "row": 31,
+          "col": 47
+        },
+        {
+          "row": 31,
+          "col": 48
+        },
+        {
+          "row": 31,
+          "col": 49
+        },
+        {
+          "row": 31,
+          "col": 50
+        },
+        {
+          "row": 31,
+          "col": 51
+        },
+        {
+          "row": 31,
+          "col": 52
+        },
+        {
+          "row": 31,
+          "col": 53
+        },
+        {
+          "row": 31,
+          "col": 54
+        },
+        {
+          "row": 31,
+          "col": 55
+        },
+        {
+          "row": 31,
+          "col": 56
+        },
+        {
+          "row": 31,
+          "col": 57
+        },
+        {
+          "row": 31,
+          "col": 58
+        },
+        {
+          "row": 31,
+          "col": 59
+        },
+        {
+          "row": 31,
+          "col": 60
+        },
+        {
+          "row": 31,
+          "col": 61
+        },
+        {
+          "row": 31,
+          "col": 62
+        },
+        {
+          "row": 31,
+          "col": 63
+        }
+      ]
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-9-812-1",
+    "seed": 821,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-9-812-4",
+    "category": "inaccessible_terrain",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": [
+        {
+          "row": 31,
+          "col": 0
+        },
+        {
+          "row": 31,
+          "col": 1
+        },
+        {
+          "row": 31,
+          "col": 2
+        },
+        {
+          "row": 31,
+          "col": 3
+        },
+        {
+          "row": 31,
+          "col": 4
+        },
+        {
+          "row": 31,
+          "col": 5
+        },
+        {
+          "row": 31,
+          "col": 6
+        },
+        {
+          "row": 31,
+          "col": 7
+        },
+        {
+          "row": 31,
+          "col": 8
+        },
+        {
+          "row": 31,
+          "col": 9
+        },
+        {
+          "row": 31,
+          "col": 10
+        },
+        {
+          "row": 31,
+          "col": 11
+        },
+        {
+          "row": 31,
+          "col": 12
+        },
+        {
+          "row": 31,
+          "col": 13
+        },
+        {
+          "row": 31,
+          "col": 14
+        },
+        {
+          "row": 31,
+          "col": 15
+        },
+        {
+          "row": 31,
+          "col": 16
+        },
+        {
+          "row": 31,
+          "col": 17
+        },
+        {
+          "row": 31,
+          "col": 18
+        },
+        {
+          "row": 31,
+          "col": 19
+        },
+        {
+          "row": 31,
+          "col": 20
+        },
+        {
+          "row": 31,
+          "col": 21
+        },
+        {
+          "row": 31,
+          "col": 22
+        },
+        {
+          "row": 31,
+          "col": 23
+        },
+        {
+          "row": 31,
+          "col": 24
+        },
+        {
+          "row": 31,
+          "col": 25
+        },
+        {
+          "row": 31,
+          "col": 26
+        },
+        {
+          "row": 31,
+          "col": 27
+        },
+        {
+          "row": 31,
+          "col": 28
+        },
+        {
+          "row": 31,
+          "col": 29
+        },
+        {
+          "row": 31,
+          "col": 30
+        },
+        {
+          "row": 31,
+          "col": 31
+        },
+        {
+          "row": 31,
+          "col": 32
+        },
+        {
+          "row": 31,
+          "col": 33
+        },
+        {
+          "row": 31,
+          "col": 34
+        },
+        {
+          "row": 31,
+          "col": 35
+        },
+        {
+          "row": 31,
+          "col": 36
+        },
+        {
+          "row": 31,
+          "col": 37
+        },
+        {
+          "row": 31,
+          "col": 38
+        },
+        {
+          "row": 31,
+          "col": 39
+        },
+        {
+          "row": 31,
+          "col": 40
+        },
+        {
+          "row": 31,
+          "col": 41
+        },
+        {
+          "row": 31,
+          "col": 42
+        },
+        {
+          "row": 31,
+          "col": 43
+        },
+        {
+          "row": 31,
+          "col": 44
+        },
+        {
+          "row": 31,
+          "col": 45
+        },
+        {
+          "row": 31,
+          "col": 46
+        },
+        {
+          "row": 31,
+          "col": 47
+        },
+        {
+          "row": 31,
+          "col": 48
+        },
+        {
+          "row": 31,
+          "col": 49
+        },
+        {
+          "row": 31,
+          "col": 50
+        },
+        {
+          "row": 31,
+          "col": 51
+        },
+        {
+          "row": 31,
+          "col": 52
+        },
+        {
+          "row": 31,
+          "col": 53
+        },
+        {
+          "row": 31,
+          "col": 54
+        },
+        {
+          "row": 31,
+          "col": 55
+        },
+        {
+          "row": 31,
+          "col": 56
+        },
+        {
+          "row": 31,
+          "col": 57
+        },
+        {
+          "row": 31,
+          "col": 58
+        },
+        {
+          "row": 31,
+          "col": 59
+        },
+        {
+          "row": 31,
+          "col": 60
+        },
+        {
+          "row": 31,
+          "col": 61
+        },
+        {
+          "row": 31,
+          "col": 62
+        },
+        {
+          "row": 31,
+          "col": 63
+        }
+      ]
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-9-812-4",
+    "seed": 821,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 3,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [],
+    "failures": []
+  },
+  {
+    "scenario_id": "evaluation-11-711-1",
+    "category": "combined",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-11-711-1",
+    "seed": 722,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 2,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [
+      {
+        "timestep": 2,
+        "weather": {
+          "temperature_c": 35.0,
+          "relative_humidity_pct": 5.0,
+          "wind_speed_m_s": 25.0,
+          "wind_from_degrees": 90.0
+        }
+      }
+    ],
+    "failures": [
+      {
+        "timestep": 2,
+        "agent_id": 0
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-11-711-4",
+    "category": "combined",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-11-711-4",
+    "seed": 722,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 2,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [
+      {
+        "timestep": 2,
+        "weather": {
+          "temperature_c": 35.0,
+          "relative_humidity_pct": 5.0,
+          "wind_speed_m_s": 25.0,
+          "wind_from_degrees": 90.0
+        }
+      }
+    ],
+    "failures": [
+      {
+        "timestep": 2,
+        "agent_id": 0
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-11-812-1",
+    "category": "combined",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-11-812-1",
+    "seed": 823,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 2,
+    "budget_per_unit": 1.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [
+      {
+        "timestep": 2,
+        "weather": {
+          "temperature_c": 35.0,
+          "relative_humidity_pct": 5.0,
+          "wind_speed_m_s": 25.0,
+          "wind_from_degrees": 90.0
+        }
+      }
+    ],
+    "failures": [
+      {
+        "timestep": 2,
+        "agent_id": 0
+      }
+    ]
+  },
+  {
+    "scenario_id": "evaluation-11-812-4",
+    "category": "combined",
+    "measurement_units": {
+      "distance": "m",
+      "time": "s",
+      "temperature": "degC",
+      "wind_speed": "m/s",
+      "humidity": "percent",
+      "moisture": "fraction",
+      "fuel": "fraction"
+    },
+    "environment": {
+      "fuel_fraction": 0.8,
+      "moisture_fraction": 0.09,
+      "vegetation_factor": 1.0,
+      "spread_rate_m_s": 0.1,
+      "blocked_cells": []
+    },
+    "agent_settings": {
+      "speed_m_s": 1.0,
+      "capability": 0.9,
+      "cooldown_steps": 1
+    },
+    "expected_invariants": [
+      "finite_grid",
+      "resource_bounds",
+      "movement_limit",
+      "unique_targets",
+      "safe_traversal",
+      "fuel_nonnegative"
+    ],
+    "name": "evaluation-11-812-4",
+    "seed": 823,
+    "origin": "local_authored_synthetic",
+    "ignitions": [
+      {
+        "row": 32,
+        "col": 32
+      },
+      {
+        "row": 40,
+        "col": 40
+      }
+    ],
+    "horizon_steps": 12,
+    "units": 2,
+    "budget_per_unit": 4.0,
+    "weather": {
+      "temperature_c": 39.0,
+      "relative_humidity_pct": 18.0,
+      "wind_speed_m_s": 7.0,
+      "wind_from_degrees": 270.0
+    },
+    "weather_events": [
+      {
+        "timestep": 2,
+        "weather": {
+          "temperature_c": 35.0,
+          "relative_humidity_pct": 5.0,
+          "wind_speed_m_s": 25.0,
+          "wind_from_degrees": 90.0
+        }
+      }
+    ],
+    "failures": [
+      {
+        "timestep": 2,
+        "agent_id": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "source_sha256": "7f25a302cf273e027c87e6030758afb390095b247b25fcd395a93eb8e1e27dbe",
+  "rows": 12,
+  "valid": true,
+  "errors": [],
+  "provenance": "synthetic_scenario_validation",
+  "accepted_count": 12,
+  "rejected_count": 0,
+  "categories": {
+    "wind_reversal": 1,
+    "extreme_wind": 1,
+    "humidity_drop": 1,
+    "dense_vegetation": 1,
+    "dry_fuel": 1,
+    "multiple_ignitions": 1,
+    "limited_resources": 1,
+    "unit_failure": 1,
+    "resource_depletion": 1,
+    "inaccessible_terrain": 1,
+    "rapid_expansion": 1,
+    "combined": 1
+  },
+  "missing_categories": []
+}

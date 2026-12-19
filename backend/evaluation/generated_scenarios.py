@@ -1,69 +1,72 @@
-"""Validate JSON/JSONL Invent exports locally; optionally execute paired simulations."""
-import argparse,csv,hashlib,json
+"""Parse actual Invent exports, validate locally, and optionally run offline."""
+import argparse,csv,hashlib,json,io
 from pathlib import Path
-from pydantic import ValidationError
-from backend.evaluation.scenario_schema import SyntheticScenario
-from backend.simulation.engine import Weather
-from backend.runtime import Session
+from backend.evaluation.scenario_schema import SyntheticScenario,CATEGORIES
+from backend.evaluation.stress import run_scenario,benchmark,fingerprint,identity
 
-def load_scenarios(path:Path):
+def load_scenarios(path:Path,*,allow_partial=False,completion_column=None):
     payload=path.read_bytes()
-    if len(payload)>2_000_000:raise ValueError("Scenario input exceeds 2 MB limit")
+    if len(payload)>2_000_000:raise ValueError("Scenario input exceeds 2 MB")
     text=payload.decode("utf-8-sig")
-    raw=[json.loads(line) for line in text.splitlines() if line.strip()] if path.suffix==".jsonl" else json.loads(text)
-    if isinstance(raw,dict):raw=[raw]
+    if path.suffix.lower()==".csv":raw=list(csv.DictReader(io.StringIO(text)))
+    elif path.suffix.lower()==".jsonl":raw=[line for line in text.splitlines() if line.strip()]
+    else:
+        raw=json.loads(text)
+        if isinstance(raw,dict):raw=[raw]
     if not isinstance(raw,list) or not 1<=len(raw)<=100:raise ValueError("Expected 1..100 scenario rows")
-    accepted=[];errors=[]
+    accepted=[];errors=[];seen_ids=set();seen_configs=set();seen_names=set()
     for index,item in enumerate(raw):
         try:
-            # Adaption may export prompt/completion rows: parse JSON, never execute text.
-            if isinstance(item,dict) and "completion" in item:item=json.loads(item["completion"]) if isinstance(item["completion"],str) else item["completion"]
-            accepted.append(SyntheticScenario.model_validate(item))
-        except (ValueError,TypeError) as exc:errors.append(dict(row=index,error=str(exc)))
-    if len({x.name for x in accepted})!=len(accepted):errors.append(dict(row=None,error="Duplicate scenario names"))
+            if isinstance(item,str):item=json.loads(item)
+            if not isinstance(item,dict):raise ValueError("Expected object")
+            column=completion_column or next((k for k in ("enhanced_completion","completion") if k in item),None)
+            if column:
+                if column not in item:raise ValueError(f"Missing completion column {column}")
+                item=json.loads(item[column]) if isinstance(item[column],str) else item[column]
+            if isinstance(item,dict) and item.get("origin")=="adaption_invent_synthetic":
+                required={"scenario_id","category","measurement_units","environment","agent_settings","expected_invariants"}
+                if required-item.keys():raise ValueError("Invent scenario missing explicit fields: "+str(sorted(required-item.keys())))
+                if not item["scenario_id"]:raise ValueError("Invent scenario requires scenario_id")
+                if set(item["measurement_units"])!={"distance","time","temperature","wind_speed","humidity","moisture","fuel"}:raise ValueError("Invent scenario must declare all measurement units")
+            scenario=SyntheticScenario.model_validate(item)
+            sid=identity(scenario);config=fingerprint(scenario,include_seed=False)
+            if sid in seen_ids or config in seen_configs or scenario.name in seen_names:raise ValueError("Duplicate scenario ID, name or configuration")
+            seen_ids.add(sid);seen_configs.add(config);seen_names.add(scenario.name);accepted.append(scenario)
+        except (ValueError,TypeError,KeyError) as exc:errors.append(dict(row=index,error=str(exc)))
     report=dict(source_sha256=hashlib.sha256(payload).hexdigest(),rows=len(raw),valid=not errors,errors=errors,
-                provenance="synthetic_scenario_validation",accepted_count=len(accepted))
-    # All-or-nothing: no partial execution when a batch contains invalid rows.
-    return ([] if errors else accepted),report
+        provenance="synthetic_scenario_validation",accepted_count=len(accepted),rejected_count=len(errors),
+        categories={c:sum(s.category==c for s in accepted) for c in CATEGORIES},
+        missing_categories=[c for c in CATEGORIES if not any(s.category==c for s in accepted)])
+    return (accepted if allow_partial or not errors else []),report
 
-def run_scenario(scenario:SyntheticScenario):
-    results=[]
-    for strategy in "ABCD":
-        s=Session(seed=scenario.seed,strategy={"A":"none","B":"nearest","C":"optimized","D":"optimized"}[strategy],
-            adaptation=strategy=="D",units=scenario.units,budget=scenario.budget_per_unit,
-            ignitions=[(p.row,p.col) for p in scenario.ignitions])
-        s.engine.weather=Weather(**scenario.weather.model_dump())
-        for t in range(scenario.horizon_steps):
-            for event in scenario.weather_events:
-                if event.timestep==t:s.engine.weather=Weather(**event.weather.model_dump())
-            for event in scenario.failures:
-                if event.timestep==t:s.agents[event.agent_id].failed=True
-            s.step()
-        results.append(dict(scenario=scenario.name,strategy=strategy,seed=scenario.seed,
-            scenario_origin=scenario.origin,**s.metrics()))
-    return results
+def write_results(out,result):
+    out.mkdir(parents=True,exist_ok=True)
+    (out/"results.json").write_text(json.dumps(result,indent=2,allow_nan=False),encoding="utf-8")
+    rows=result["runs"]
+    fields=sorted(set().union(*(r.keys() for r in rows)))
+    with (out/"results.csv").open("w",newline="",encoding="utf-8") as f:
+        writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader()
+        writer.writerows({k:json.dumps(v) if isinstance(v,(dict,list)) else v for k,v in row.items()} for row in rows)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--input",type=Path,required=True)
-    p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--run",action="store_true")
-    args=p.parse_args()
-    out=args.output.resolve();source=args.input.resolve()
-    if out==source.parent or out in source.parents or {"raw","fixtures"} & {x.casefold() for x in out.parts}:
-        p.error("Output must be separate from source, raw and fixture directories")
-    try:scenarios,report=load_scenarios(source)
-    except (OSError,ValueError) as exc:p.exit(2,str(exc)+"\n")
+    p.add_argument("--input",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--run",action="store_true");p.add_argument("--allow-partial",action="store_true")
+    p.add_argument("--completion-column")
+    args=p.parse_args();out=args.output.resolve();source=args.input.resolve()
+    if out==source.parent or out in source.parents or {"raw","fixtures"} & {x.casefold() for x in out.parts}:p.error("Keep output separate from input/raw/fixtures")
     out.mkdir(parents=True,exist_ok=True)
+    try:scenarios,report=load_scenarios(source,allow_partial=args.allow_partial,completion_column=args.completion_column)
+    except (OSError,ValueError) as exc:
+        (out/"validation.json").write_text(json.dumps(dict(valid=False,error=str(exc),accepted_count=0)),encoding="utf-8")
+        p.exit(2,str(exc)+"\n")
     (out/"validation.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    (out/"accepted.json").write_text(json.dumps([s.model_dump() for s in scenarios],indent=2),encoding="utf-8")
+    (out/"rejected.json").write_text(json.dumps(report["errors"],indent=2),encoding="utf-8")
     (out/"scenario.schema.json").write_text(json.dumps(SyntheticScenario.model_json_schema(),indent=2),encoding="utf-8")
-    if not report["valid"]:p.exit(1,"Validation failed; no simulations executed\n")
+    if not scenarios:p.exit(1,"No executable scenarios; inspect validation report\n")
     if args.run:
-        rows=[row for scenario in scenarios for row in run_scenario(scenario)]
-        result=dict(provenance="synthetic_development_not_real_world_validation",source_sha256=report["source_sha256"],
-            scenarios=[x.model_dump() for x in scenarios],runs=rows)
-        (out/"results.json").write_text(json.dumps(result,indent=2,allow_nan=False),encoding="utf-8")
-        with (out/"results.csv").open("w",newline="",encoding="utf-8") as f:
-            writer=csv.DictWriter(f,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
-    print(json.dumps(dict(valid=True,scenarios=len(scenarios),executed=args.run)))
+        result=benchmark(scenarios);result["source_sha256"]=report["source_sha256"]
+        write_results(out,result)
+    print(json.dumps(dict(valid=report["valid"],accepted=len(scenarios),rejected=report["rejected_count"],executed=args.run)))
 if __name__=="__main__":main()

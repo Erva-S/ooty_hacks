@@ -1,0 +1,1 @@
+No Adaption-generated dataset has been exported yet. Generation is awaiting approval. Preserve approved future exports here unchanged; IDs and provenance must come from actual platform responses. Local fixture results live separately in ../local_validation/.

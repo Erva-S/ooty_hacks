@@ -1,0 +1,15 @@
+{
+  "partitions": {
+    "development": {
+      "file": "artifacts\\evaluation\\development.json",
+      "sha256": "1db49ff1a5fd21dc69ebeeac3cdfe743831315d068ffa86ea8758393e76ed444",
+      "count": 24
+    },
+    "evaluation": {
+      "file": "artifacts\\evaluation\\evaluation.json",
+      "sha256": "d6916bf7a37053820f0ac1895438319f5fc57672539ea38123299ef7294b69e3",
+      "count": 24
+    }
+  },
+  "policy": "Tune on development only; inspect evaluation after configuration frozen. Synthetic families previously known; no real-world generalization claim."
+}

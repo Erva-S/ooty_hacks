@@ -2,17 +2,21 @@
 from dataclasses import asdict
 from time import perf_counter
 import numpy as np
-from backend.simulation.engine import Physics,Engine,BURNING,UNBURNED,SUPPRESSED
+from backend.simulation.engine import Physics,Engine,BURNING,BURNED,UNBURNED,SUPPRESSED,NONBURNABLE
 from backend.agents.units import Agent
+from backend.agents.planner import PlannerConfig,default_config,allocate as optimized_allocate
 from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader
 from backend.models.predict import PhysicsEstimator
 
 class Session:
-    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None):
+    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None,planner_config=None):
+        self.planner_config=PlannerConfig(**planner_config) if planner_config else default_config()
+        self.decisions=[]
         grid=(loader or SyntheticFixtureLoader()).load()
         self.estimator=estimator or PhysicsEstimator()
-        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator)
+        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator,planner_config=asdict(self.planner_config))
         self.engine=Engine(seed,ignitions,Physics(**physics) if physics else None,grid=grid)
+        if strategy=="optimized" and (physics is None or "horizon" not in physics):self.engine.physics.horizon=self.planner_config.horizon
         self.agents=[Agent(i,(30,28+i),capacity=budget,resources=budget) for i in range(units)]
         self.strategy=strategy; self.adaptation=adaptation
         self.status="idle"; self.revision=0; self.events=[]
@@ -22,7 +26,7 @@ class Session:
         self.prediction_errors=[]
         self.hysteresis=.2
         self.previous_operational=[(a.failed,a.resources) for a in self.agents]
-        self.previous_front=int((self.engine.state==BURNING).sum())
+        self.previous_front=(self.engine.state==BURNING).copy()
         self.previous_moisture=float(self.engine.moisture.mean())
     def predict_risk(self):
         result=self.estimator.predict(self.engine)
@@ -32,36 +36,30 @@ class Session:
         self.risk_metadata={k:v for k,v in result.items() if k!="values"}
         return values.copy()
     def allocate(self,risk):
+        if self.strategy=="optimized":return optimized_allocate(self,risk)
         e=self.engine
         targets=[tuple(map(int,x)) for x in np.argwhere(e.state==BURNING)]
-        if self.strategy=="optimized":
-            future=[tuple(map(int,x)) for x in np.argwhere((risk>.05)&np.isin(e.state,[UNBURNED,SUPPRESSED]))]
-            targets+=sorted(future,key=lambda p:float(risk[p]),reverse=True)[:12]
-        # Bounded candidate set, deterministic constrained greedy allocation.
-        # Marginal utility includes risk, intensity, local threatened area, travel and resources.
+        # Bounded candidate set, deterministic constrained nearest-target baseline.
         targets=sorted(set(targets),key=lambda p:float(risk[p]+e.intensity[p]),reverse=True)[:24]
         used=set(); old={a.id:a.target for a in self.agents}
         for a in self.agents:
-            if a.failed or a.resources<=0: a.target=None; continue
+            if a.failed or a.resources<=0: a.target=None; a.path=[]; a.status="unavailable"; continue
             choices=[]
             for t in targets:
                 if t in used: continue
                 route=a.approach(e,t)
                 if route is None: continue
                 distance=route[0]
-                if self.strategy=="nearest": score=-distance
-                else:
-                    r,c=t
-                    threat=float(risk[max(0,r-1):r+2,max(0,c-1):c+2].sum())
-                    score=(2*float(e.intensity[t])+3*float(risk[t])+threat)*min(1,a.resources)/(1+distance/600)
-                    if t==a.target: score*=1+self.hysteresis
-                choices.append((score,t))
+                choices.append((-distance,t))
             a.target=max(choices,key=lambda x:x[0])[1] if choices else None
             if a.target: used.add(a.target); a.status="assigned"
+            else: a.path=[]; a.status="cooldown" if a.cooldown>0 else "idle"
             if old[a.id] is not None and old[a.id]!=a.target:self.reassignments+=1
+        self.decisions=[dict(agent_id=a.id,target=a.target,previous_target=old[a.id],reason="Nearest feasible approach under unchanged baseline allocation",resources=a.resources) for a in self.agents]
         return old,{a.id:a.target for a in self.agents}
     def step(self):
         started=perf_counter(); e=self.engine
+        observed_front=(e.state==BURNING).copy()
         previous=self.last_weather; current=asdict(e.weather)
         risk=self.predict_risk(); old={a.id:a.target for a in self.agents}
         changed=current!=previous
@@ -73,7 +71,7 @@ class Session:
         if any(now[0] and not old[0] for now,old in zip(operational,self.previous_operational)):triggers.append("agent_failure")
         if any(now[1]<=0<old[1] for now,old in zip(operational,self.previous_operational)):triggers.append("resource_depletion")
         if any(any(e.state[tuple(p)]==BURNING for p in a.path) for a in self.agents):triggers.append("unsafe_route")
-        if int((e.state==BURNING).sum())!=self.previous_front:triggers.append("fire_front_change")
+        if not np.array_equal(e.state==BURNING,self.previous_front):triggers.append("fire_front_change")
         if float(e.moisture.mean())!=self.previous_moisture:triggers.append("fuel_moisture_change")
         if self.strategy!="none":
             if self.strategy=="nearest" or e.timestep==0 or self.adaptation:
@@ -92,17 +90,24 @@ class Session:
                 affected_predictions="physics forecast",rationale=f"Receding horizon with {self.hysteresis:.0%} incumbent preference",
                 measured_outcome=int(outcome.sum()),outcome_provenance="simulated_outcome",input_provenance=e.input_metadata,response_latency_steps=0))
         self.previous_operational=operational
-        self.previous_front=int((e.state==BURNING).sum())
+        self.previous_front=observed_front
         self.previous_moisture=float(e.moisture.mean())
         self.last_weather=current; self.last_risk=self.predict_risk()
         if np.any(e.state==BURNING):self.containment=None
         elif self.containment is None:self.containment=e.timestep*600
+        for agent in self.agents:
+            if e.state[agent.position]==BURNING:
+                agent.failed=True;agent.status="unavailable";agent.target=None;agent.path=[]
         self.elapsed+=perf_counter()-started; self.revision+=1
     def metrics(self):
         area=int(self.engine.history.sum())
         spent=sum(a.consumed for a in self.agents)
+        st=self.engine.state
         return dict(burned_area_ha=area,burned_area_km2=area*.01,containment_time_s=self.containment,
-            contained=self.containment is not None,active_burning_cells=int((self.engine.state==BURNING).sum()),
+            contained=self.containment is not None,active_burning_cells=int((st==BURNING).sum()),
+            region_counts=dict(unburned=int((st==UNBURNED).sum()),burning=int((st==BURNING).sum()),
+                burned=int((st==BURNED).sum()),suppressed=int((st==SUPPRESSED).sum()),
+                nonburnable=int((st==NONBURNABLE).sum())),
             peak_fire_intensity=self.engine.peak,resource_consumption=spent,travel_distance_m=sum(a.travel_m for a in self.agents),
             reassignments=self.reassignments,
             adaptation_response_latency_steps=0 if self.events else None,execution_time_s=self.elapsed,
@@ -112,6 +117,6 @@ class Session:
         e=self.engine
         return dict(revision=self.revision,timestep=e.timestep,simulation_time_s=e.timestep*600,status=self.status,
             provenance="synthetic_development" if self.engine.input_metadata["origin"]=="synthetic" else "simulation_from_observed_inputs",input_metadata=e.input_metadata,grid=dict(states=e.state.tolist(),intensity=e.intensity.tolist(),fuel=e.fuel.tolist(),
-            elevation_m=e.elevation.tolist(),moisture=e.moisture.tolist(),suppression=e.suppression.tolist()),
+            elevation_m=e.elevation.tolist(),moisture=e.moisture.tolist(),suppression=e.suppression.tolist(),traversable=e.traversable.tolist()),
             risk=dict(**self.risk_metadata,values=self.last_risk.tolist()),weather=asdict(e.weather),
             agents=[asdict(a) for a in self.agents],metrics=self.metrics())

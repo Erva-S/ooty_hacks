@@ -1,0 +1,53 @@
+{
+  "policy": "Lexicographic adaptive burned area, resource use, travel on development only; no evaluation outcomes inspected.",
+  "candidates": [
+    {
+      "configuration": {
+        "risk_weight": 0.0,
+        "distance_power": 1.0,
+        "proactive_weight": 0.0,
+        "horizon": 1
+      },
+      "selection_score": [
+        24,
+        24.0,
+        8000.0
+      ],
+      "wall_time_s": 3.2636110999992525
+    },
+    {
+      "configuration": {
+        "risk_weight": 0.25,
+        "distance_power": 2.0,
+        "proactive_weight": 0.1,
+        "horizon": 2
+      },
+      "selection_score": [
+        24,
+        24.0,
+        8000.0
+      ],
+      "wall_time_s": 4.851012900002388
+    },
+    {
+      "configuration": {
+        "risk_weight": 0.5,
+        "distance_power": 1.0,
+        "proactive_weight": 0.2,
+        "horizon": 3
+      },
+      "selection_score": [
+        24,
+        24.0,
+        8000.0
+      ],
+      "wall_time_s": 5.694324299998698
+    }
+  ],
+  "selected": {
+    "risk_weight": 0.0,
+    "distance_power": 1.0,
+    "proactive_weight": 0.0,
+    "horizon": 1
+  }
+}

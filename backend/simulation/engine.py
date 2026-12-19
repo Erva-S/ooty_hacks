@@ -29,6 +29,7 @@ class Engine:
         self.seed=seed
         self.physics=physics or Physics()
         self.input_metadata=grid.metadata()
+        self.traversable=grid.traversable.copy()
         self.elevation=grid.elevation_m.copy()
         self.fuel=grid.fuel_fraction.copy()
         self.moisture=grid.moisture_fraction.copy()
@@ -77,7 +78,8 @@ class Engine:
         if self.state[r,c]==BURNING and self.intensity[r,c]<.08:
             self.state[r,c]=SUPPRESSED
     def step(self):
-        p=self.risk()
+        return self._advance(self.risk())
+    def _advance(self,p):
         old=self.state==BURNING
         # Same cell/time random field regardless of interventions or forecasts.
         u=np.random.default_rng(np.random.SeedSequence([self.seed,self.timestep])).random((N,N))
@@ -101,5 +103,5 @@ class Engine:
         for _ in range(horizon or self.physics.horizon):
             p=clone.risk()
             risk=1-(1-risk)*(1-p)
-            clone.step()
+            clone._advance(p)
         return risk

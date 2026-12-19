@@ -1,0 +1,33 @@
+         230206 function calls (214238 primitive calls) in 0.661 seconds
+
+   Ordered by: cumulative time
+   List reduced from 246 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.661    0.661 E:\OneDrive\Desktop\Ooty_hacks\backend\evaluation\stress.py:122(benchmark)
+        2    0.000    0.000    0.659    0.330 E:\OneDrive\Desktop\Ooty_hacks\backend\evaluation\stress.py:91(run_scenario)
+       96    0.001    0.000    0.600    0.006 E:\OneDrive\Desktop\Ooty_hacks\backend\evaluation\stress.py:53(step)
+       96    0.006    0.000    0.594    0.006 E:\OneDrive\Desktop\Ooty_hacks\backend\runtime.py:69(step)
+      208    0.004    0.000    0.487    0.002 E:\OneDrive\Desktop\Ooty_hacks\backend\runtime.py:31(predict_risk)
+      208    0.001    0.000    0.481    0.002 E:\OneDrive\Desktop\Ooty_hacks\backend\models\predict.py:13(predict)
+      208    0.008    0.000    0.480    0.002 E:\OneDrive\Desktop\Ooty_hacks\backend\simulation\engine.py:100(forecast)
+      522    0.360    0.001    0.459    0.001 E:\OneDrive\Desktop\Ooty_hacks\backend\simulation\engine.py:51(risk)
+       96    0.000    0.000    0.099    0.001 E:\OneDrive\Desktop\Ooty_hacks\backend\simulation\engine.py:80(step)
+      512    0.051    0.000    0.064    0.000 E:\OneDrive\Desktop\Ooty_hacks\backend\simulation\engine.py:82(_advance)
+13936/208    0.024    0.000    0.057    0.000 C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\copy.py:119(deepcopy)
+        8    0.000    0.000    0.057    0.007 E:\OneDrive\Desktop\Ooty_hacks\backend\evaluation\stress.py:33(__init__)
+  624/208    0.003    0.000    0.054    0.000 C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\copy.py:248(_reconstruct)
+  832/208    0.006    0.000    0.051    0.000 C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\copy.py:218(_deepcopy_dict)
+     5226    0.007    0.000    0.045    0.000 C:\Users\ADMIN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\numpy\_core\fromnumeric.py:2245(clip)
+      522    0.002    0.000    0.044    0.000 C:\Users\ADMIN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\numpy\lib\_arraysetops_impl.py:958(isin)
+      522    0.026    0.000    0.041    0.000 C:\Users\ADMIN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\numpy\lib\_arraysetops_impl.py:806(_isin)
+     5326    0.005    0.000    0.039    0.000 C:\Users\ADMIN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\numpy\_core\fromnumeric.py:48(_wrapfunc)
+     5226    0.004    0.000    0.028    0.000 {method 'clip' of 'numpy.ndarray' objects}
+     5226    0.025    0.000    0.025    0.000 C:\Users\ADMIN\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\numpy\_core\_methods.py:96(_clip)
+        8    0.000    0.000    0.023    0.003 E:\OneDrive\Desktop\Ooty_hacks\backend\runtime.py:12(__init__)
+       50    0.001    0.000    0.016    0.000 E:\OneDrive\Desktop\Ooty_hacks\backend\runtime.py:38(allocate)
+       26    0.001    0.000    0.013    0.001 E:\OneDrive\Desktop\Ooty_hacks\backend\agents\planner.py:63(allocate)
+        8    0.000    0.000    0.013    0.002 E:\OneDrive\Desktop\Ooty_hacks\backend\evaluation\stress.py:22(prepare_grid)
+      216    0.000    0.000    0.012    0.000 E:\OneDrive\Desktop\Ooty_hacks\backend\agents\units.py:58(execute)
+
+
