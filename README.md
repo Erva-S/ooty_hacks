@@ -23,3 +23,5 @@ The benchmark writes reports/benchmark/results.json and results.csv. Live HTTP s
 See [runtime details](docs/runtime.md), [current delivery status](docs/runtime_delivery.md), [Adaption proposal](docs/adaption_integration.md) and [data audit](docs/dataset_audit.md). Earlier Phase 0/1 documents describe the historical starting point.
 
 No official datasets are bundled. The fixture is explicitly synthetic. No Adaption job has been launched; the estimate for 100 supplementary synthetic scenario proposals is 10 credits and awaits approval.
+
+See [modular input and scenario delivery](docs/input_and_scenario_delivery.md) for the latest implementation, commands and measured results.

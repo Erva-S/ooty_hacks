@@ -4,19 +4,14 @@ from pathlib import Path
 import json
 import numpy as np
 
-FEATURE_NAMES=("elevation_m","fuel_fraction","moisture_fraction","vegetation","intensity","temperature_c","humidity_pct","wind_speed_m_s","wind_sin","wind_cos")
-def features(engine):
-    w=engine.weather
-    planes=[engine.elevation,engine.fuel,engine.moisture,engine.vegetation,engine.intensity]
-    planes += [np.full((64,64),v) for v in (w.temperature_c,w.relative_humidity_pct,w.wind_speed_m_s,np.sin(np.deg2rad(w.wind_from_degrees)),np.cos(np.deg2rad(w.wind_from_degrees)))]
-    return np.stack(planes,axis=-1).reshape(4096,-1)
+from backend.preprocessing.features import FEATURE_NAMES,features
 
 class Estimator(Protocol):
     def predict(self,engine)->dict:...
 
 class PhysicsEstimator:
     def predict(self,engine):
-        return dict(kind="physics_informed_score",provenance="synthetic_development",values=engine.forecast())
+        return dict(kind="physics_informed_score",provenance="physics_simulation",input_provenance=engine.input_metadata,values=engine.forecast())
 
 class NumericalEstimator:
     def __init__(self,model,manifest):

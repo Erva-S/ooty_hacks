@@ -1,9 +1,8 @@
 """Synthetic physics-informed CA; rates are illustrative, not field-calibrated."""
 from dataclasses import dataclass, replace
 from copy import deepcopy
-from pathlib import Path
 import numpy as np
-from backend.preprocessing.audit import load_csv, read_spec
+from backend.simulation.inputs import GridInput
 
 N=64
 UNBURNED,BURNING,BURNED,SUPPRESSED,NONBURNABLE=range(5)
@@ -26,20 +25,14 @@ class Physics:
             raise ValueError("Invalid physics configuration")
 
 class Engine:
-    def __init__(self, seed=2026, ignitions=((32,32),), physics=None):
+    def __init__(self, seed=2026, ignitions=((32,32),), physics=None, *, grid:GridInput):
         self.seed=seed
         self.physics=physics or Physics()
-        root=Path(__file__).resolve().parents[1]/"data"/"fixtures"
-        rows,_=load_csv(root/"synthetic_grid.csv",read_spec(root/"synthetic_grid.spec.json"),allow_synthetic=True)
-        self.elevation=np.zeros((N,N))
-        self.fuel=np.zeros((N,N))
-        self.moisture=np.zeros((N,N))
-        for x in rows:
-            rc=(x["row"],x["col"])
-            self.elevation[rc]=x["elevation_m"]
-            self.fuel[rc]=x["fuel_fraction"]
-            self.moisture[rc]=x["moisture_fraction"]
-        self.vegetation=np.ones((N,N))
+        self.input_metadata=grid.metadata()
+        self.elevation=grid.elevation_m.copy()
+        self.fuel=grid.fuel_fraction.copy()
+        self.moisture=grid.moisture_fraction.copy()
+        self.vegetation=grid.vegetation_factor.copy()
         self.state=np.where(self.fuel>0,UNBURNED,NONBURNABLE).astype(np.uint8)
         self.intensity=np.zeros((N,N))
         self.suppression=np.zeros((N,N))

@@ -4,11 +4,12 @@ import pytest
 from backend.simulation.engine import Engine,BURNING,BURNED,SUPPRESSED
 from backend.agents.units import Agent,pathfind
 from backend.runtime import Session
+from backend.preprocessing.grid_loader import SyntheticFixtureLoader
 from backend.models.predict import features,PhysicsEstimator
 from backend.models.train import train
 
 def uniform(seed=1,ignitions=((32,32),)):
-    e=Engine(seed,ignitions);e.elevation[:]=0;e.fuel[:]=1;e.moisture[:]=0;e.intensity[e.state==BURNING]=1
+    e=Engine(seed,ignitions,grid=SyntheticFixtureLoader().load());e.elevation[:]=0;e.fuel[:]=1;e.moisture[:]=0;e.intensity[e.state==BURNING]=1
     e.weather.wind_speed_m_s=0;e.weather.relative_humidity_pct=0
     return e
 

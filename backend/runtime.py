@@ -4,22 +4,33 @@ from time import perf_counter
 import numpy as np
 from backend.simulation.engine import Physics,Engine,BURNING,UNBURNED,SUPPRESSED
 from backend.agents.units import Agent
+from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader
+from backend.models.predict import PhysicsEstimator
 
 class Session:
-    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None):
-        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics)
-        self.engine=Engine(seed,ignitions,Physics(**physics) if physics else None)
+    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None):
+        grid=(loader or SyntheticFixtureLoader()).load()
+        self.estimator=estimator or PhysicsEstimator()
+        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator)
+        self.engine=Engine(seed,ignitions,Physics(**physics) if physics else None,grid=grid)
         self.agents=[Agent(i,(30,28+i),capacity=budget,resources=budget) for i in range(units)]
         self.strategy=strategy; self.adaptation=adaptation
         self.status="idle"; self.revision=0; self.events=[]
         self.last_weather=asdict(self.engine.weather)
         self.containment=None; self.elapsed=0.; self.reassignments=0
-        self.last_risk=self.engine.forecast()
+        self.last_risk=self.predict_risk()
         self.prediction_errors=[]
         self.hysteresis=.2
         self.previous_operational=[(a.failed,a.resources) for a in self.agents]
         self.previous_front=int((self.engine.state==BURNING).sum())
         self.previous_moisture=float(self.engine.moisture.mean())
+    def predict_risk(self):
+        result=self.estimator.predict(self.engine)
+        values=np.asarray(result["values"],dtype=float)
+        if values.shape!=(64,64) or not np.isfinite(values).all() or ((values<0)|(values>1)).any():
+            raise ValueError("Estimator returned invalid 64x64 risk scores")
+        self.risk_metadata={k:v for k,v in result.items() if k!="values"}
+        return values.copy()
     def allocate(self,risk):
         e=self.engine
         targets=[tuple(map(int,x)) for x in np.argwhere(e.state==BURNING)]
@@ -52,7 +63,7 @@ class Session:
     def step(self):
         started=perf_counter(); e=self.engine
         previous=self.last_weather; current=asdict(e.weather)
-        risk=e.forecast(); old={a.id:a.target for a in self.agents}
+        risk=self.predict_risk(); old={a.id:a.target for a in self.agents}
         changed=current!=previous
         triggers=[]
         if changed:
@@ -79,12 +90,13 @@ class Session:
                 previous_operational_state=self.previous_operational,updated_operational_state=operational,
                 previous_environment=previous,updated_environment=current,previous_assignments=old,new_assignments=new,
                 affected_predictions="physics forecast",rationale=f"Receding horizon with {self.hysteresis:.0%} incumbent preference",
-                measured_outcome=int(outcome.sum()),outcome_provenance="synthetic_simulation",response_latency_steps=0))
+                measured_outcome=int(outcome.sum()),outcome_provenance="simulated_outcome",input_provenance=e.input_metadata,response_latency_steps=0))
         self.previous_operational=operational
         self.previous_front=int((e.state==BURNING).sum())
         self.previous_moisture=float(e.moisture.mean())
-        self.last_weather=current; self.last_risk=e.forecast()
-        if not np.any(e.state==BURNING) and self.containment is None:self.containment=e.timestep*600
+        self.last_weather=current; self.last_risk=self.predict_risk()
+        if np.any(e.state==BURNING):self.containment=None
+        elif self.containment is None:self.containment=e.timestep*600
         self.elapsed+=perf_counter()-started; self.revision+=1
     def metrics(self):
         area=int(self.engine.history.sum())
@@ -95,11 +107,11 @@ class Session:
             reassignments=self.reassignments,
             adaptation_response_latency_steps=0 if self.events else None,execution_time_s=self.elapsed,
             simulated_prediction_brier=float(np.mean(self.prediction_errors)) if self.prediction_errors else None,
-            provenance="synthetic_development")
+            provenance="synthetic_development" if self.engine.input_metadata["origin"]=="synthetic" else "simulation_from_observed_inputs")
     def snapshot(self):
         e=self.engine
         return dict(revision=self.revision,timestep=e.timestep,simulation_time_s=e.timestep*600,status=self.status,
-            provenance="synthetic_development",grid=dict(states=e.state.tolist(),intensity=e.intensity.tolist(),fuel=e.fuel.tolist(),
+            provenance="synthetic_development" if self.engine.input_metadata["origin"]=="synthetic" else "simulation_from_observed_inputs",input_metadata=e.input_metadata,grid=dict(states=e.state.tolist(),intensity=e.intensity.tolist(),fuel=e.fuel.tolist(),
             elevation_m=e.elevation.tolist(),moisture=e.moisture.tolist(),suppression=e.suppression.tolist()),
-            risk=dict(kind="physics_informed_score",values=self.last_risk.tolist()),weather=asdict(e.weather),
+            risk=dict(**self.risk_metadata,values=self.last_risk.tolist()),weather=asdict(e.weather),
             agents=[asdict(a) for a in self.agents],metrics=self.metrics())
