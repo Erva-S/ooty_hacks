@@ -5,6 +5,8 @@ import type {
   Evaluation,
   GisGridMetadata,
   GridCell,
+  ModelValidationMetrics,
+  PipelineReportResponse,
   PredictionResult,
   PredictionZone,
   Resource,
@@ -657,6 +659,53 @@ export function runDemoSimulation(
   return { frames, unitMetrics };
 }
 
+export const demoModelValidation: ModelValidationMetrics = {
+  modelName: 'Fireline Logistic Ignition-Risk Ensemble (Offline Fixture)',
+  trainSamples: 315,
+  validationSamples: 105,
+  rocAuc: 0.9521,
+  prAuc: 0.9444,
+  accuracy: 0.8667,
+  precision: 0.9216,
+  recall: 0.8246,
+  f1Score: 0.8704,
+  brierScore: 0.1044,
+  confusionMatrix: { tp: 47, fp: 4, tn: 44, fn: 10 },
+  featureImportances: [
+    { feature: 'Historical Scar Prior', importancePct: 37.4 },
+    { feature: 'Moisture Deficit', importancePct: 14.5 },
+    { feature: 'Humidity Deficit', importancePct: 13.6 },
+    { feature: 'Ambient Temperature', importancePct: 9.4 },
+    { feature: 'Wind Speed', importancePct: 8.7 },
+    { feature: 'Fuel Dryness Index', importancePct: 7.1 },
+    { feature: 'Terrain Slope', importancePct: 6.7 },
+    { feature: 'Vegetation Density', importancePct: 2.6 },
+  ],
+};
+
+export const demoPipelineReport: PipelineReportResponse = {
+  preprocessing: {
+    gridSize: 64,
+    cellResolutionM: 100,
+    sourcesProcessed: 4,
+    totalMissingImputed: 33,
+    totalDuplicatesRemoved: 16,
+    totalUnitConversions: 609,
+    totalOutliersFlagged: 4,
+    engineeredFeatures: [
+      'slopeDeg',
+      'aspectRad',
+      'solarExposure',
+      'topographicWetness',
+      'fuelDrynessIndex',
+      'historicalIgnitionPrior',
+    ],
+  },
+  datasets,
+  modelValidation: demoModelValidation,
+  weatherSchedule: [],
+};
+
 export function buildDemoBundle(req?: SimulationRunRequest): {
   environment: Environment;
   baselineFrames: SimulationFrame[];
@@ -742,6 +791,7 @@ export function buildDemoBundle(req?: SimulationRunRequest): {
       meanRisk: Number((riskGrid.reduce((a, b) => a + b, 0) / riskGrid.length).toFixed(1)),
       highRiskCellCount: riskGrid.filter((v) => v >= 65).length,
       vulnerableZones,
+      validation: demoModelValidation,
     },
     evaluation: {
       scenarioId: 'demo',
@@ -753,6 +803,7 @@ export function buildDemoBundle(req?: SimulationRunRequest): {
       baselineContainmentMinutes: null,
       resourceUsePct,
       totalTravelKm,
+      efficiencyHaPerKm: Number((areaSavedHa / Math.max(0.1, totalTravelKm)).toFixed(2)),
       timeline,
       unitMetrics: opt.unitMetrics,
       baselineFinalStateGrid: bfEnd.stateGrid,

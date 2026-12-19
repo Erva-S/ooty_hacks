@@ -2,7 +2,8 @@ import { ArrowUpRight } from 'lucide-react';
 import { useMission } from '../store/mission';
 
 export default function ObservatoryView() {
-  const { datasets, apiStatus } = useMission();
+  const { datasets, apiStatus, pipelineReport } = useMission();
+  const prep = pipelineReport.preprocessing;
 
   return (
     <main className="content-page">
@@ -13,8 +14,44 @@ export default function ObservatoryView() {
         Data observatory<span className="heading-period">.</span>
       </h1>
       <p className="lead">
-        Core and supplementary spatial datasets, preprocessing QA counts, and offline raster availability.
+        Reproducible multi-source preprocessing pipeline, spatial-temporal feature engineering, and
+        offline raster availability.
       </p>
+
+      <div className="kpi-strip">
+        <div className="kpi-card">
+          <span>RAW SOURCES</span>
+          <strong>{prep.sourcesProcessed}</strong>
+          <em>CSV, TSV, JSON, PNG</em>
+        </div>
+        <div className="kpi-card">
+          <span>MISSING IMPUTED</span>
+          <strong>{prep.totalMissingImputed}</strong>
+          <em>3×3 spatial & median fill</em>
+        </div>
+        <div className="kpi-card">
+          <span>DUPLICATES REMOVED</span>
+          <strong>{prep.totalDuplicatesRemoved}</strong>
+          <em>Idempotent key dedup</em>
+        </div>
+        <div className="kpi-card">
+          <span>UNIT CONVERSIONS</span>
+          <strong>{prep.totalUnitConversions}</strong>
+          <em>ft→m, °F→°C, mph→km/h</em>
+        </div>
+        <div className="kpi-card accent">
+          <span>ENGINEERED FEATURES</span>
+          <strong>{prep.engineeredFeatures.length}</strong>
+          <em>{prep.totalOutliersFlagged} outliers sanitized</em>
+        </div>
+      </div>
+
+      <div className="engineered-strip">
+        <span>ENGINEERED SPATIAL-TEMPORAL FEATURES:</span>
+        {prep.engineeredFeatures.map((feat) => (
+          <code key={feat}>{feat}</code>
+        ))}
+      </div>
 
       <div className="inventory-head">
         <span>

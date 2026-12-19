@@ -132,6 +132,11 @@ describe('Mission command UI & simulation controls integration', () => {
 
     fireEvent.click(screen.getByText('Online ESRI satellite'));
     expect(useMission.getState().layers.onlineTiles).toBe(true);
+
+    const windShiftToggle = screen.getByLabelText('WIND SHIFT') as HTMLInputElement;
+    expect(windShiftToggle.checked).toBe(false);
+    fireEvent.click(windShiftToggle);
+    expect(windShiftToggle.checked).toBe(true);
   });
 
   it('updates selected cell telemetry from store interactions', () => {
@@ -155,6 +160,8 @@ describe('Comparison dashboard & data observatory', () => {
     expect(screen.getByText('BASELINE BURNED')).toBeInTheDocument();
     expect(screen.getByText('OPTIMISED BURNED')).toBeInTheDocument();
     expect(screen.getByText('AREA SAVED')).toBeInTheDocument();
+    expect(screen.getByText('PREDICTIVE RISK MODEL VALIDATION')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /EXPORT REPORT/i })).toBeInTheDocument();
     expect(screen.getByLabelText('Baseline 64x64 burn footprint')).toBeInTheDocument();
     expect(screen.getByLabelText('Optimised 64x64 burn footprint')).toBeInTheDocument();
   });
@@ -166,6 +173,8 @@ describe('Comparison dashboard & data observatory', () => {
       </MemoryRouter>,
     );
 
+    expect(screen.getByText('MISSING IMPUTED')).toBeInTheDocument();
+    expect(screen.getByText('UNIT CONVERSIONS')).toBeInTheDocument();
     expect(screen.getByText('Digital Elevation & Slope Model')).toBeInTheDocument();
     expect(screen.getByText('Offline Orthorectified Satellite Imagery')).toBeInTheDocument();
     expect(screen.getByText('Historical Wildfire Scar & Ignition Priors')).toBeInTheDocument();

@@ -5,6 +5,7 @@ import {
   datasets as demoDatasets,
   defaultDemoBundle,
   demoGisGrid,
+  demoPipelineReport,
 } from '../fixtures/demo';
 import { api, demoMode } from '../services/api';
 import type {
@@ -13,6 +14,7 @@ import type {
   Evaluation,
   GisGridMetadata,
   GridCell,
+  PipelineReportResponse,
   PredictionResult,
   ScenarioId,
   SimulationFrame,
@@ -54,6 +56,7 @@ interface MissionStore {
   environment: Environment;
   gisGrid: GisGridMetadata;
   datasets: Dataset[];
+  pipelineReport: PipelineReportResponse;
   baselineFrames: SimulationFrame[];
   optimizedFrames: SimulationFrame[];
   prediction: PredictionResult;
@@ -99,6 +102,7 @@ export const useMission = create<MissionStore>((set, get) => ({
   environment: defaultDemoBundle.environment,
   gisGrid: demoGisGrid,
   datasets: demoDatasets,
+  pipelineReport: demoPipelineReport,
   baselineFrames: defaultDemoBundle.baselineFrames,
   optimizedFrames: defaultDemoBundle.optimizedFrames,
   prediction: defaultDemoBundle.prediction,
@@ -168,16 +172,25 @@ export const useMission = create<MissionStore>((set, get) => ({
     }
     set({ apiStatus: 'loading', apiError: null });
     try {
-      const [environment, gisGrid, datasets, baselineFrames, optimizedFrames, prediction, evaluation] =
-        await Promise.all([
-          api.environment(),
-          api.gisGrid(),
-          api.datasets(),
-          api.frames('baseline'),
-          api.frames('optimized'),
-          api.prediction('latest'),
-          api.evaluation('latest'),
-        ]);
+      const [
+        environment,
+        gisGrid,
+        datasets,
+        pipelineReport,
+        baselineFrames,
+        optimizedFrames,
+        prediction,
+        evaluation,
+      ] = await Promise.all([
+        api.environment(),
+        api.gisGrid(),
+        api.datasets(),
+        api.pipelineReport(),
+        api.frames('baseline'),
+        api.frames('optimized'),
+        api.prediction('latest'),
+        api.evaluation('latest'),
+      ]);
       const sel = get().selectedCell;
       const activeList = get().scenario === 'baseline' ? baselineFrames : optimizedFrames;
       const frameIdx = Math.min(get().frame, activeList.length - 1);
@@ -187,6 +200,7 @@ export const useMission = create<MissionStore>((set, get) => ({
         environment,
         gisGrid,
         datasets,
+        pipelineReport,
         baselineFrames,
         optimizedFrames,
         prediction,

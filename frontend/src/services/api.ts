@@ -3,6 +3,7 @@ import {
   defaultDemoBundle,
   datasets as demoDatasets,
   demoGisGrid,
+  demoPipelineReport,
   runDemoCustom,
 } from '../fixtures/demo';
 import type {
@@ -12,6 +13,7 @@ import type {
   GisGridMetadata,
   GridCell,
   HealthResponse,
+  PipelineReportResponse,
   PredictionResult,
   Resource,
   RunSimulationResponse,
@@ -89,6 +91,13 @@ export function createApiClient(overrideBase?: string) {
       ),
     datasets: () =>
       request<Dataset[]>('/api/v1/datasets', () => demoDatasets, undefined, overrideBase),
+    pipelineReport: () =>
+      request<PipelineReportResponse>(
+        '/api/v1/pipeline/report',
+        () => demoPipelineReport,
+        undefined,
+        overrideBase,
+      ),
     resources: (scenario: ScenarioId = 'optimized', frame = 0) =>
       request<Resource[]>(
         `/api/v1/resources?scenario=${scenario}&frame=${frame}`,

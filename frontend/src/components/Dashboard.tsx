@@ -88,6 +88,7 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
   const [windDirInput, setWindDirInput] = useState<WindDirection>(environment.windDirection);
   const [ignRowInput, setIgnRowInput] = useState(environment.ignitionRow);
   const [ignColInput, setIgnColInput] = useState(environment.ignitionCol);
+  const [dynamicWeatherInput, setDynamicWeatherInput] = useState(Boolean(environment.dynamicWeather));
 
   useEffect(() => {
     setTempInput(environment.temperatureC);
@@ -96,6 +97,7 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
     setWindDirInput(environment.windDirection);
     setIgnRowInput(environment.ignitionRow);
     setIgnColInput(environment.ignitionCol);
+    setDynamicWeatherInput(Boolean(environment.dynamicWeather));
   }, [environment]);
 
   useEffect(() => {
@@ -133,6 +135,7 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
       ignitionRow: Number(ignRowInput),
       ignitionCol: Number(ignColInput),
       steps: activeFrames.length || 13,
+      dynamicWeather: dynamicWeatherInput,
     });
   };
 
@@ -276,6 +279,14 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
               max="61"
               value={ignColInput}
               onChange={(e) => setIgnColInput(Number(e.target.value))}
+            />
+          </label>
+          <label className="checkbox-label">
+            WIND SHIFT
+            <input
+              type="checkbox"
+              checked={dynamicWeatherInput}
+              onChange={(e) => setDynamicWeatherInput(e.target.checked)}
             />
           </label>
           <button
@@ -464,6 +475,13 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
                     <span>TOP RISK ZONES</span>
                     <span className="tiny-count">MAX {prediction.maxRisk}</span>
                   </div>
+                  {prediction.validation && (
+                    <div className="val-mini-strip">
+                      <span>AUC {prediction.validation.rocAuc.toFixed(2)}</span>
+                      <span>F1 {prediction.validation.f1Score.toFixed(2)}</span>
+                      <span>ACC {(prediction.validation.accuracy * 100).toFixed(0)}%</span>
+                    </div>
+                  )}
                   <div className="zones-mini">
                     {prediction.vulnerableZones.slice(0, 3).map((z) => (
                       <button

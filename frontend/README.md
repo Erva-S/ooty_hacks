@@ -4,10 +4,11 @@ React, TypeScript, MapLibre GL, Three.js, and FastAPI platform for autonomous wi
 
 ## Run Full Stack (Frontend + FastAPI)
 
-1. Start the FastAPI backend (`http://127.0.0.1:8000`):
+1. Start the companion FastAPI backend (`http://127.0.0.1:8000`):
 
 ```sh
-d:\fireline\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir d:\fireline\backend --host 127.0.0.1 --port 8000
+python -m pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 2. Ensure `.env.local` points to the backend (or copy `.env.example`), then start the React/Vite frontend:
@@ -23,7 +24,7 @@ Leave `VITE_API_BASE_URL` unset to run in deterministic offline 64×64 fixture m
 
 ```sh
 # Backend FastAPI integration tests
-d:\fireline\backend\.venv\Scripts\python.exe -m pytest -c d:\fireline\backend\pyproject.toml d:\fireline\backend\tests -v
+python -m pytest -c backend/pyproject.toml backend/tests -v
 
 # Frontend integration tests
 npm test
@@ -42,4 +43,4 @@ npm run build
 - `/analytics` — Recharts baseline vs. optimised comparison dashboard and 64×64 burn footprints
 - `/datasets` — preprocessed core & supplementary spatial dataset inventory
 
-See [FEATURE_MATRIX.md](./FEATURE_MATRIX.md), [API_CONTRACT.md](./API_CONTRACT.md), and [ASSET_SOURCES.md](./ASSET_SOURCES.md) for methodology, assumptions, and limitations.
+See [METHODOLOGY.md](./METHODOLOGY.md), [FEATURE_MATRIX.md](./FEATURE_MATRIX.md), [API_CONTRACT.md](./API_CONTRACT.md), and [ASSET_SOURCES.md](./ASSET_SOURCES.md) for methodologies, assumptions, and limitations.

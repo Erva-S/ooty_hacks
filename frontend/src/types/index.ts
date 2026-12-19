@@ -41,6 +41,7 @@ export interface Environment {
   ignitionCol: number;
   sectorName: string;
   bounds: [number, number, number, number];
+  dynamicWeather?: boolean;
 }
 
 export interface SimulationRunRequest {
@@ -51,6 +52,7 @@ export interface SimulationRunRequest {
   ignitionRow: number;
   ignitionCol: number;
   steps?: number;
+  dynamicWeather?: boolean;
 }
 
 export interface Resource {
@@ -132,6 +134,26 @@ export interface PredictionZone {
   reason: string;
 }
 
+export interface FeatureImportanceItem {
+  feature: string;
+  importancePct: number;
+}
+
+export interface ModelValidationMetrics {
+  modelName: string;
+  trainSamples: number;
+  validationSamples: number;
+  rocAuc: number;
+  prAuc: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1Score: number;
+  brierScore: number;
+  confusionMatrix: { tp: number; fp: number; tn: number; fn: number };
+  featureImportances: FeatureImportanceItem[];
+}
+
 export interface PredictionResult {
   scenarioId: string;
   generatedAt: string;
@@ -142,6 +164,7 @@ export interface PredictionResult {
   meanRisk: number;
   highRiskCellCount: number;
   vulnerableZones: PredictionZone[];
+  validation?: ModelValidationMetrics | null;
 }
 
 export interface TimelineComparisonPoint {
@@ -174,10 +197,27 @@ export interface Evaluation {
   baselineContainmentMinutes?: number | null;
   resourceUsePct: number;
   totalTravelKm: number;
+  efficiencyHaPerKm?: number;
   timeline: TimelineComparisonPoint[];
   unitMetrics: UnitEvaluationMetric[];
   baselineFinalStateGrid: number[];
   optimizedFinalStateGrid: number[];
+}
+
+export interface PipelineReportResponse {
+  preprocessing: {
+    gridSize: number;
+    cellResolutionM: number;
+    sourcesProcessed: number;
+    totalMissingImputed: number;
+    totalDuplicatesRemoved: number;
+    totalUnitConversions: number;
+    totalOutliersFlagged: number;
+    engineeredFeatures: string[];
+  };
+  datasets: Dataset[];
+  modelValidation: ModelValidationMetrics;
+  weatherSchedule: Record<string, unknown>[];
 }
 
 export interface RunSimulationResponse {

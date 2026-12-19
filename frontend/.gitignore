@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env.local
+backend/.venv/
+backend/data/raw/
+backend/data/processed/
+backend/app/assets/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
