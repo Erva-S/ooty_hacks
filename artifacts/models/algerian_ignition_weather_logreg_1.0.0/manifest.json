@@ -1,0 +1,50 @@
+{
+  "model_id": "algerian_ignition_weather_logreg",
+  "version": "1.0.0",
+  "task": "ignition_probability",
+  "task_type": "classification",
+  "algorithm": "logistic_regression",
+  "prediction_source": "trained_ml",
+  "dataset_sha256": "3be9ea1575c093cf6bfa7b56110cedc827aa8ca7953bf571530f8cd9990e0a0c",
+  "feature_names": [
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_m_s",
+    "rain_mm"
+  ],
+  "training_config": {
+    "algorithm": "logistic_regression",
+    "seed": 2026,
+    "lr": 0.2,
+    "l2": 0.01,
+    "max_iter": 400
+  },
+  "validation_metrics": {
+    "task_type": "classification",
+    "n": 36,
+    "prevalence": 0.4166666666666667,
+    "threshold": 0.5,
+    "precision": 0.8181818181818182,
+    "recall": 0.6,
+    "f1": 0.6923076923076923,
+    "roc_auc": 0.8761904761904762,
+    "pr_auc": 0.868993228993229,
+    "brier_score": 0.14325109463473953,
+    "confusion_matrix": {
+      "tp": 9,
+      "fp": 2,
+      "tn": 19,
+      "fn": 6
+    }
+  },
+  "artifact_file": "algerian_ignition_weather_logreg_1.0.0/weights.npz",
+  "artifact_sha256": "db42235a08f54f8c9a461ee117334866c65ee5c78d086c057def54dc46e77a4e",
+  "trained_at_utc": "2026-12-19T17:50:10.694977+00:00",
+  "provenance": "observed",
+  "feature_importance": {
+    "temperature_c": 0.28827671089854984,
+    "relative_humidity_pct": 0.1591245052919701,
+    "wind_speed_m_s": 0.11913537297992945,
+    "rain_mm": 0.43346341082955053
+  }
+}
