@@ -1,0 +1,131 @@
+{
+  "frozen_at_utc": "2026-12-19T17:53:45.456129+00:00",
+  "model_id": "algerian_ignition_weather_v2",
+  "version": "2.0.0",
+  "artifact_file": "artifacts/models/algerian_ignition_weather_v2_2.0.0/weights.npz",
+  "artifact_sha256": "bb6b3befb0aaf51e3dad1d12ec9194ef4bbda4e4d7ee282f6451ff57f951edd5",
+  "dataset_sha256": "3be9ea1575c093cf6bfa7b56110cedc827aa8ca7953bf571530f8cd9990e0a0c",
+  "feature_names": [
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_m_s",
+    "rain_mm",
+    "vpd_proxy",
+    "dryness_wind",
+    "rain_log1p",
+    "has_rain"
+  ],
+  "frozen_threshold": 0.2,
+  "training_config": {
+    "algorithm": "logistic_regression",
+    "l2": 0.01,
+    "class_weight": null,
+    "calibrate": "platt",
+    "frozen_threshold": 0.2,
+    "seed": 2026
+  },
+  "input_distribution_bounds": {
+    "temperature_c": {
+      "min": 25.0,
+      "max": 42.0,
+      "mean": 33.04705882352941,
+      "std": 3.3550870326326545
+    },
+    "relative_humidity_pct": {
+      "min": 21.0,
+      "max": 90.0,
+      "mean": 60.7,
+      "std": 14.476695267993762
+    },
+    "wind_speed_m_s": {
+      "min": 2.5,
+      "max": 6.111111,
+      "mean": 4.29084965882353,
+      "std": 0.671017742715164
+    },
+    "rain_mm": {
+      "min": 0.0,
+      "max": 13.1,
+      "mean": 0.5623529411764705,
+      "std": 1.5034843038432806
+    },
+    "vpd_proxy": {
+      "min": 0.14848446883336033,
+      "max": 2.845000246718255,
+      "mean": 0.9226403057180218,
+      "std": 0.4863583349950483
+    },
+    "dryness_wind": {
+      "min": 0.39722220999999996,
+      "max": 3.7305553800000006,
+      "mean": 1.6706535887647058,
+      "std": 0.6371029833173506
+    },
+    "rain_log1p": {
+      "min": 0.0,
+      "max": 2.6461747973841225,
+      "mean": 0.26938692369528106,
+      "std": 0.4850249218480454
+    },
+    "has_rain": {
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.43529411764705883,
+      "std": 0.49579547072248187
+    }
+  },
+  "validation_metrics_at_opt_threshold": {
+    "task_type": "classification",
+    "n": 36,
+    "prevalence": 0.4166666666666667,
+    "threshold": 0.2,
+    "precision": 0.7894736842105263,
+    "recall": 1.0,
+    "f1": 0.8823529411764706,
+    "roc_auc": 0.9619047619047619,
+    "pr_auc": 0.9476027189185083,
+    "brier_score": 0.07812387609277617,
+    "confusion_matrix": {
+      "tp": 15,
+      "fp": 4,
+      "tn": 17,
+      "fn": 0
+    }
+  },
+  "internal_test_metrics_at_0_5": {
+    "task_type": "classification",
+    "n": 37,
+    "prevalence": 0.4864864864864865,
+    "threshold": 0.5,
+    "precision": 0.8333333333333334,
+    "recall": 0.8333333333333334,
+    "f1": 0.8333333333333334,
+    "roc_auc": 0.9312865497076024,
+    "pr_auc": 0.9309161372396666,
+    "brier_score": 0.11220196036577358,
+    "confusion_matrix": {
+      "tp": 15,
+      "fp": 3,
+      "tn": 16,
+      "fn": 3
+    }
+  },
+  "internal_test_metrics_at_opt_threshold": {
+    "task_type": "classification",
+    "n": 37,
+    "prevalence": 0.4864864864864865,
+    "threshold": 0.2,
+    "precision": 0.7391304347826086,
+    "recall": 0.9444444444444444,
+    "f1": 0.8292682926829269,
+    "roc_auc": 0.9312865497076024,
+    "pr_auc": 0.9309161372396666,
+    "brier_score": 0.11220196036577358,
+    "confusion_matrix": {
+      "tp": 17,
+      "fp": 6,
+      "tn": 13,
+      "fn": 1
+    }
+  }
+}
