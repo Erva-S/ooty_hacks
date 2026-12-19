@@ -1,0 +1,24 @@
+{
+  "request": {
+    "rows": 100,
+    "estimate": true,
+    "name": "Fireline structured containment stress scenarios v2",
+    "domains": [
+      "science"
+    ],
+    "subdomains": [
+      "science.environmental_science"
+    ],
+    "training_type": "instruction_dataset",
+    "dataset_prompt": "Create supplementary SYNTHETIC wildfire containment stress-test scenarios, never observed measurements, labels, or claimed model metrics. Each completion must be a JSON object with exactly name, origin='adaption_invent_synthetic', seed integer 0..4294967295, ignitions list of unique {row,col} integer 0..63, horizon_steps integer 1..100, units integer 0..8, budget_per_unit number 0..100, weather={temperature_c number -50..70,relative_humidity_pct number 0..100,wind_speed_m_s number 0..60,wind_from_degrees number 0..<360}, weather_events list of {timestep,weather} sorted with unique timestep < horizon_steps, failures list of {timestep,agent_id}, at most one failure per agent, 0<=agent_id<units and timestep<horizon_steps. Include all four weather fields in every weather object. Use distinct scenario names. Grid is fixed 64x64, 100m cells, 600 second steps. Vary wind reversal, drying, multiple ignitions and resource scarcity. No extra fields, executable code, markdown fences, answer labels or performance claims. Local validation and physics simulation will determine all results."
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"estimate\":true,\"rows\":100,\"name\":\"Fireline structured containment stress scenarios v2\",\"training_type\":\"instruction_dataset\",\"domains\":[\"science\"],\"subdomains\":[\"science.environmental_science\"],\"id\":null,\"status\":null,\"created_at\":null,\"dataset_description\":null,\"constraints\":null,\"constraints_status\":null,\"estimated_credits\":10,\"available_credits\":1250,\"next_action\":null}"
+      }
+    ]
+  },
+  "launched": false
+}

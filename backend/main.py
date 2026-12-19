@@ -24,9 +24,9 @@ def publish():
         q.put_nowait(snapshot)
     return snapshot
 @app.get("/health")
-def health():return {"status":"ok","data":"synthetic_development","trained_model_ready":False}
+def health():return {"status":"ok","data":session.engine.input_metadata["origin"],"trained_model_ready":False}
 @app.get("/api/config")
-def config():return dict(rows=64,cols=64,cell_size_m=100,step_seconds=600,strategies=["none","nearest","optimized"],provenance="synthetic_development")
+def config():return dict(rows=64,cols=64,cell_size_m=100,step_seconds=600,strategies=["none","nearest","optimized"],provenance=session.engine.input_metadata)
 @app.get("/api/grid")
 async def grid():
     async with lock:return dict(revision=session.revision,timestep=session.engine.timestep,**session.snapshot()["grid"])
@@ -87,7 +87,7 @@ async def weather(request:WeatherUpdate):
     async with lock:
         check(request)
         session.engine.weather=Weather(**request.model_dump(exclude={"expected_revision"}))
-        session.last_risk=session.engine.forecast();session.revision+=1
+        session.last_risk=session.predict_risk();session.revision+=1
         return publish()
 @app.post("/api/resources",response_model=Snapshot)
 async def resources(request:Resources):
@@ -108,7 +108,7 @@ async def resources(request:Resources):
 async def adaptation(request:Adaptation):
     async with lock:
         check(request);session.adaptation=request.enabled;session.engine.physics.horizon=request.horizon_steps;session.hysteresis=request.reassignment_threshold
-        session.last_risk=session.engine.forecast();session.revision+=1
+        session.last_risk=session.predict_risk();session.revision+=1
         return publish()
 @app.post("/api/compare")
 async def comparison(request:Comparison):

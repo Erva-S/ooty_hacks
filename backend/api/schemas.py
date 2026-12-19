@@ -49,6 +49,7 @@ class Snapshot(BaseModel):
     simulation_time_s:int
     status:str
     provenance:str
+    input_metadata:dict
     grid:dict
     risk:dict
     weather:dict
