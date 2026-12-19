@@ -1,3 +1,5 @@
+> Updated runtime: see [runtime delivery](runtime_delivery.md) and [executable API guidance](runtime.md). Phase 0/1 implementation-status claims below are historical; current executable schemas are available at /docs.
+
 # Proposed API contract ? NOT IMPLEMENTED
 
 Version draft-0.1. For teammate planning only. FastAPI/OpenAPI and executable schemas arrive in Phase 8; no current endpoint or server command is available.
@@ -15,19 +17,19 @@ Common errors: 422 invalid request, 409 invalid lifecycle transition or revision
 | GET /health | Service status, version, data/model readiness separately |
 | GET /api/config | Fixed geometry, supported strategies, resource limits, provenance |
 | GET /api/grid | Revision, timestep, metadata, state/fuel/intensity/suppression/burn-history matrices |
-| GET /api/risk | Revision, forecast origin/horizon, kind (trained_probability / physics_forecast / heuristic_score), model version, provenance, 64 ? 64 values or unavailable reason |
+| GET /api/risk | Revision, forecast origin/horizon, kind (trained_probability / physics_forecast / heuristic_score), model version, provenance, 64 x 64 values or unavailable reason |
 | GET /api/agents | Units: ID, position, speed, capacity, capability, remaining resources, cooldown, target, path, FSM state, travel/consumption totals |
-| GET /api/metrics | Burned hectares/km?, containment/censoring, intensity, resources, travel, prediction scores with provenance, timings |
+| GET /api/metrics | Burned hectares/km^2, containment/censoring, intensity, resources, travel, prediction scores with provenance, timings |
 | GET /api/adaptation/events?after_id=0&limit=100 | Ordered bounded event page and next cursor |
 | POST /api/simulation/start | seed, strategy, adaptation_enabled, ignition coordinates, dataset_id; initialise fresh idle session |
-| POST /api/simulation/step | steps (1?100), expected_revision; advance explicitly while running |
+| POST /api/simulation/step | steps (1-100), expected_revision; advance explicitly while running |
 | POST /api/simulation/pause | expected_revision; running -> paused |
 | POST /api/simulation/resume | expected_revision; paused -> running |
 | POST /api/simulation/reset | expected_revision; recreate initial snapshot and seed, return idle |
 | POST /api/weather | expected_revision and weather fields; apply at next boundary, log change |
 | POST /api/resources | expected_revision and bounded per-unit availability/resource updates; log budget changes |
 | POST /api/adaptation/config | expected_revision, enabled, horizon_steps, reassignment_threshold; validate limits |
-| POST /api/compare | seeds, scenario names, horizon_steps, shared resource configuration; isolated A?D results |
+| POST /api/compare | seeds, scenario names, horizon_steps, shared resource configuration; isolated A-D results |
 | WS /ws/simulation | Server snapshot/event stream; same revision/timestep as REST |
 
 Start does not imply an automatic simulation clock. The frontend explicitly requests steps; pause prevents stepping. Reset clears metrics and events. Start on a running session returns 409. Weather/resource changes are atomic at boundaries. Comparison never mutates the interactive session; benchmark budgets cannot be changed mid-comparison except predeclared identical stress events.

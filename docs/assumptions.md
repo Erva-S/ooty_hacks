@@ -1,3 +1,7 @@
+> Current update: PS1_1.pdf is now present and has been read (both pages). Its constraints agree with the master prompt. References below to the missing statement describe the earlier inspection. Core datasets remain unavailable. See runtime_delivery.md for current implementation.
+
+> Updated runtime: see [runtime delivery](runtime_delivery.md) and [executable API guidance](runtime.md). Phase 0/1 implementation-status claims below are historical; current executable schemas are available at /docs.
+
 # Assumptions and limitations
 
 1. The supplied brief is the provisional source of requirements. A separate official problem statement is referenced but unavailable; compliance cannot be certified.

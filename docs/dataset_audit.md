@@ -1,3 +1,5 @@
+> Current update: PS1_1.pdf is now present and has been read (both pages). Its constraints agree with the master prompt. References below to the missing statement describe the earlier inspection. Core datasets remain unavailable. See runtime_delivery.md for current implementation.
+
 # Dataset and repository audit
 
 Inspection date: 2026-12-19, Asia/Calcutta.
