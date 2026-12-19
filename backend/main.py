@@ -6,6 +6,7 @@ from fastapi import FastAPI,HTTPException,WebSocket,WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.schemas import Start,Revision,Step,WeatherUpdate,Resources,Adaptation,Comparison,Snapshot
 from backend.runtime import Session
+from backend.explanations import cell_explanation,decisions
 from backend.api.schemas import ScenarioLoad,StressRun
 from backend.evaluation.stress import ScenarioSession,identity
 from backend.evaluation import catalog as stress_catalog
@@ -113,7 +114,7 @@ async def resources(request:Resources):
 @app.post("/api/adaptation/config",response_model=Snapshot)
 async def adaptation(request:Adaptation):
     async with lock:
-        check(request);session.adaptation=request.enabled;session.engine.physics.horizon=request.horizon_steps;session.hysteresis=request.reassignment_threshold
+        check(request);session.adaptation=request.enabled;session.engine.physics.horizon=request.horizon_steps;session.planner_config.horizon=request.horizon_steps;session.hysteresis=request.reassignment_threshold
         session.last_risk=session.predict_risk();session.revision+=1
         return publish()
 @app.post("/api/compare")
@@ -182,3 +183,12 @@ async def stress_results():
 async def stress_result(benchmark_id:str):
     try:return stress_catalog.read_result(benchmark_id)
     except FileNotFoundError:raise HTTPException(404,"Unknown local benchmark")
+
+@app.get("/api/explanations/risk/{row}/{col}")
+async def explain_risk(row:int,col:int):
+    if not 0<=row<64 or not 0<=col<64:raise HTTPException(422,"Cell outside grid")
+    async with lock:return cell_explanation(session,row,col)
+
+@app.get("/api/explanations/decisions")
+async def explain_decisions():
+    async with lock:return decisions(session)

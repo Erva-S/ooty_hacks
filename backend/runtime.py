@@ -4,15 +4,19 @@ from time import perf_counter
 import numpy as np
 from backend.simulation.engine import Physics,Engine,BURNING,UNBURNED,SUPPRESSED
 from backend.agents.units import Agent
+from backend.agents.planner import PlannerConfig,default_config,allocate as optimized_allocate
 from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader
 from backend.models.predict import PhysicsEstimator
 
 class Session:
-    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None):
+    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None,planner_config=None):
+        self.planner_config=PlannerConfig(**planner_config) if planner_config else default_config()
+        self.decisions=[]
         grid=(loader or SyntheticFixtureLoader()).load()
         self.estimator=estimator or PhysicsEstimator()
-        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator)
+        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator,planner_config=asdict(self.planner_config))
         self.engine=Engine(seed,ignitions,Physics(**physics) if physics else None,grid=grid)
+        if strategy=="optimized":self.engine.physics.horizon=self.planner_config.horizon
         self.agents=[Agent(i,(30,28+i),capacity=budget,resources=budget) for i in range(units)]
         self.strategy=strategy; self.adaptation=adaptation
         self.status="idle"; self.revision=0; self.events=[]
@@ -32,6 +36,7 @@ class Session:
         self.risk_metadata={k:v for k,v in result.items() if k!="values"}
         return values.copy()
     def allocate(self,risk):
+        if self.strategy=="optimized":return optimized_allocate(self,risk)
         e=self.engine
         targets=[tuple(map(int,x)) for x in np.argwhere(e.state==BURNING)]
         if self.strategy=="optimized":
@@ -59,6 +64,7 @@ class Session:
             a.target=max(choices,key=lambda x:x[0])[1] if choices else None
             if a.target: used.add(a.target); a.status="assigned"
             if old[a.id] is not None and old[a.id]!=a.target:self.reassignments+=1
+        self.decisions=[dict(agent_id=a.id,target=a.target,previous_target=old[a.id],reason="Nearest feasible approach under unchanged baseline allocation",resources=a.resources) for a in self.agents]
         return old,{a.id:a.target for a in self.agents}
     def step(self):
         started=perf_counter(); e=self.engine

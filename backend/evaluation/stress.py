@@ -30,14 +30,14 @@ def prepare_grid(scenario):
         identity(scenario),"synthetic",source.source_sha256,traversable=mask)
 
 class ScenarioSession(Session):
-    def __init__(self,scenario:SyntheticScenario,strategy="D"):
+    def __init__(self,scenario:SyntheticScenario,strategy="D",planner_config=None):
         self.scenario=scenario
         self.strategy_code=strategy
         grid=prepare_grid(scenario)
         super().__init__(seed=scenario.seed,strategy={"A":"none","B":"nearest","C":"optimized","D":"optimized"}[strategy],
             adaptation=strategy=="D",units=scenario.units,budget=scenario.budget_per_unit,
             ignitions=[(p.row,p.col) for p in scenario.ignitions],loader=ArrayLoader(grid),
-            physics={"base_rate_m_s":scenario.environment.spread_rate_m_s})
+            physics={"base_rate_m_s":scenario.environment.spread_rate_m_s},planner_config=planner_config)
         self.engine.weather=Weather(**scenario.weather.model_dump())
         for agent in self.agents:
             for key,value in scenario.agent_settings.model_dump().items():setattr(agent,key,value)
@@ -88,12 +88,12 @@ def check_constraints(session,before):
         if (old[2]>0 or old[3]) and a.consumed>old[1]:add("cooldown_or_failure",a.id)
     return errors
 
-def run_scenario(scenario):
+def run_scenario(scenario,planner_config=None):
     results=[]
     for strategy in "ABCD":
         s=None
         try:
-            s=ScenarioSession(scenario,strategy)
+            s=ScenarioSession(scenario,strategy,planner_config=planner_config)
             for _ in range(scenario.horizon_steps):s.step()
             metrics=s.metrics()
             metrics["adaptation_response_latency_steps"]=float(np.mean(s.response_delays)) if s.response_delays else None
@@ -119,8 +119,8 @@ def run_scenario(scenario):
             row[metric+"_improvement_pct_vs_B"]=100*(base-value)/base if value is not None and base is not None and base!=0 else None
     return results
 
-def benchmark(scenarios):
-    rows=[r for scenario in scenarios for r in run_scenario(scenario)]
+def benchmark(scenarios,planner_config=None):
+    rows=[r for scenario in scenarios for r in run_scenario(scenario,planner_config=planner_config)]
     aggregates=[]
     for strategy in "ABCD":
         group=[r for r in rows if r["strategy"]==strategy]
