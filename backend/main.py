@@ -14,9 +14,11 @@ from backend.simulation.engine import Weather
 from backend.evaluation.benchmark import compare,SCENARIOS
 from backend.models.predict import task_capabilities
 from backend.api.v1 import router as v1_router
+from backend.api.blackout import router as blackout_router
 
 app=FastAPI(title="Fireline",version="0.2")
 app.include_router(v1_router)
+app.include_router(blackout_router)
 app.add_middleware(CORSMiddleware,allow_origins=os.getenv("FIRELINE_CORS_ORIGINS","http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173").split(","),allow_methods=["GET","POST"],allow_headers=["*"])
 session=Session()
 lock=asyncio.Lock()
