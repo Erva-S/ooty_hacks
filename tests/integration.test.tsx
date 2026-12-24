@@ -272,17 +272,16 @@ describe('Mission command UI & simulation controls integration', () => {
 });
 
 describe('FIRELINE AI 11-page platform verification', () => {
-  it('renders cinematic LandingPage with video hero, sound control, and navigation menu', async () => {
+  it('renders cinematic LandingPage with muted video hero and navigation menu', async () => {
     renderWithQuery(<App />, ['/']);
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /FIRELINE AI/i })).toBeInTheDocument();
     });
-    const video = screen.getByLabelText('Wildfire moving through a mountainous forest');
+    const video = screen.getByLabelText('Wildfire moving through a mountainous forest') as HTMLVideoElement;
     expect(video).toHaveAttribute('src', '/assets/fireguard-home.mp4');
-
-    fireEvent.click(screen.getByLabelText('Unmute background video'));
-    expect(screen.getByLabelText('Mute background video')).toBeInTheDocument();
+    expect(video.muted).toBe(true);
+    expect(screen.queryByLabelText(/background video/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText('Open menu'));
     expect(screen.getByText('01 · MISSION OVERVIEW')).toBeInTheDocument();

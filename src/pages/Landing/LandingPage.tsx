@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { ArrowDown, ArrowRight, ArrowUpRight, Layers3, Menu, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Layers3, Menu, ShieldAlert } from 'lucide-react';
 import { usePlatformStore } from '../../stores/platformStore';
 
 const ARCHITECTURE_STAGES = [
@@ -15,7 +15,6 @@ const ARCHITECTURE_STAGES = [
 
 export default function LandingPage() {
   const { reducedMotion } = usePlatformStore();
-  const [sound, setSound] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const copyRef = useRef<HTMLDivElement | null>(null);
 
@@ -51,14 +50,6 @@ export default function LandingPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label={sound ? 'Mute background video' : 'Unmute background video'}
-            onClick={() => setSound((s) => !s)}
-            className="w-9 h-9 border border-[#F3F1E7]/25 bg-[#111914]/70 grid place-items-center text-[#F3F1E7] hover:border-[#F3F1E7]/60"
-          >
-            {sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
-          <button
-            type="button"
             aria-label="Open menu"
             onClick={() => setMenuOpen((o) => !o)}
             className="w-9 h-9 border border-[#F3F1E7]/25 bg-[#111914]/70 grid place-items-center text-[#F3F1E7] hover:border-[#F3F1E7]/60"
@@ -88,7 +79,7 @@ export default function LandingPage() {
           preload="auto"
           autoPlay={!reducedMotion}
           loop
-          muted={!sound}
+          muted
           playsInline
           aria-label="Wildfire moving through a mountainous forest"
         />
