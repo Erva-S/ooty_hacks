@@ -15,6 +15,7 @@ class ComparisonCreateRequest(BaseModel):
     baseline_strategy: Literal["A", "B", "C", "D"] = "A"
     alternative_strategy: Literal["A", "B", "C", "D"] = "D"
     steps: int = Field(default=18, ge=4, le=40)
+    terrain_source: Literal["official", "synthetic"] = "official"
     notes: str = Field(default="", max_length=2000)
 
 

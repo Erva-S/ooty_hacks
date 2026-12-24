@@ -22,7 +22,19 @@ app=FastAPI(title="Fireline",version="0.3")
 app.include_router(v1_router)
 app.include_router(blackout_router)
 app.include_router(platform_router)
-app.add_middleware(CORSMiddleware,allow_origins=os.getenv("FIRELINE_CORS_ORIGINS","http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5180,http://127.0.0.1:5180").split(","),allow_origin_regex=r"https://.*\.vercel\.app",allow_methods=["*"],allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv(
+        "FIRELINE_CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5180,http://127.0.0.1:5180",
+    ).split(","),
+    allow_origin_regex=os.getenv(
+        "FIRELINE_CORS_REGEX",
+        r"https://fireguard-fireline(?:-[a-z0-9-]+)?\.vercel\.app",
+    ),
+    allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
+    allow_headers=["*"],
+)
 session=Session()
 lock=asyncio.Lock()
 clients=set()

@@ -81,6 +81,16 @@ export default function IntelligencePage() {
           </div>
         ))}
       </div>
+      {pred?.f1_tuned_threshold !== undefined && (
+        <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2 font-mono text-[10px] text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-2">
+          <span>
+            CAL01 Base Rate: <strong className="text-[var(--text-primary)]">{((pred.target_base_rate ?? 0) * 100).toFixed(1)}%</strong> ·
+            F1-Tuned Watch Threshold: <strong className="text-[#EAB54D]">&gt;={(pred.f1_tuned_threshold * 100).toFixed(0)}%</strong>{' '}
+            (<strong className="text-[#F97316]">{pred.above_tuned_watch_count ?? 0}</strong> elevated frontier cells)
+          </span>
+          <span>Well-calibrated rare-event probabilities stay &lt;25% when spread chance is diffuse across many frontier cells.</span>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-12 gap-4">
         <PanelCard className="lg:col-span-6 space-y-3">
@@ -128,8 +138,11 @@ export default function IntelligencePage() {
                     </div>
                   </div>
                   <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2.5">
-                    <div className="text-[9px] text-[var(--text-secondary)]">TOP DRIVER</div>
-                    <div className="mt-1 truncate">{pred.cell_explanation.top_risk_driver ?? 'physics_prior'}</div>
+                    <div className="text-[9px] text-[var(--text-secondary)]">TOP DRIVER / EVIDENCE</div>
+                    <div className="mt-1 truncate">
+                      {pred.cell_explanation.top_risk_driver ?? 'physics_prior'}
+                      {pred.cell_explanation.evidence_status ? ` · ${pred.cell_explanation.evidence_status}` : ''}
+                    </div>
                   </div>
                 </div>
 

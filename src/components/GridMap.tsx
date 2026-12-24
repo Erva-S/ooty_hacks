@@ -232,13 +232,17 @@ export default function GridMap({
         style: {
           version: 8,
           sources: {
-            'esri-sat': {
-              type: 'raster',
-              tiles: [
-                'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-              ],
-              tileSize: 256,
-            },
+            ...(layers.onlineTiles && (typeof navigator === 'undefined' || navigator.onLine)
+              ? {
+                  'esri-sat': {
+                    type: 'raster' as const,
+                    tiles: [
+                      'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    ],
+                    tileSize: 256,
+                  },
+                }
+              : {}),
             'offline-sat': {
               type: 'image',
               url: satUrl,
@@ -268,13 +272,17 @@ export default function GridMap({
               type: 'background',
               paint: { 'background-color': '#091012' },
             },
-            {
-              id: 'esri-sat-layer',
-              type: 'raster',
-              source: 'esri-sat',
-              layout: { visibility: layers.onlineTiles ? 'visible' : 'none' },
-              paint: { 'raster-opacity': 0.85 },
-            },
+            ...(layers.onlineTiles && (typeof navigator === 'undefined' || navigator.onLine)
+              ? [
+                  {
+                    id: 'esri-sat-layer',
+                    type: 'raster' as const,
+                    source: 'esri-sat',
+                    layout: { visibility: 'visible' as const },
+                    paint: { 'raster-opacity': 0.85 },
+                  },
+                ]
+              : []),
             {
               id: 'offline-sat-layer',
               type: 'raster',
@@ -436,10 +444,18 @@ export default function GridMap({
     (map.getSource('highlight-cells') as maplibregl.GeoJSONSource | undefined)?.setData(highlightGeoJson as never);
     (map.getSource('unit-paths') as maplibregl.GeoJSONSource | undefined)?.setData(unitLinesGeoJson as never);
 
-    map.setLayoutProperty('esri-sat-layer', 'visibility', layers.onlineTiles ? 'visible' : 'none');
-    map.setLayoutProperty('offline-sat-layer', 'visibility', layers.satellite ? 'visible' : 'none');
-    map.setLayoutProperty('dem-hillshade-layer', 'visibility', layers.elevation ? 'visible' : 'none');
-    map.setLayoutProperty('grid-line-layer', 'visibility', layers.grid ? 'visible' : 'none');
+    if (map.getLayer('esri-sat-layer')) {
+      map.setLayoutProperty('esri-sat-layer', 'visibility', layers.onlineTiles ? 'visible' : 'none');
+    }
+    if (map.getLayer('offline-sat-layer')) {
+      map.setLayoutProperty('offline-sat-layer', 'visibility', layers.satellite ? 'visible' : 'none');
+    }
+    if (map.getLayer('dem-hillshade-layer')) {
+      map.setLayoutProperty('dem-hillshade-layer', 'visibility', layers.elevation ? 'visible' : 'none');
+    }
+    if (map.getLayer('grid-line-layer')) {
+      map.setLayoutProperty('grid-line-layer', 'visibility', layers.grid ? 'visible' : 'none');
+    }
     if (map.getLayer('dem-hillshade-layer')) {
       map.setPaintProperty('dem-hillshade-layer', 'raster-opacity', layers.satellite ? 0.34 : 0.88);
     }

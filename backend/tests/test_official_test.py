@@ -1,20 +1,13 @@
 """Tests for the frozen official-dataset evaluation entry point."""
 
 import json
-import uuid
 from pathlib import Path
 
 from backend.evaluation.official_test import evaluate_official_csv
 
 
-def _scratch() -> Path:
-    p = Path("reports/test-scratch") / uuid.uuid4().hex
-    p.mkdir(parents=True, exist_ok=True)
-    return p
-
-
-def test_official_test_applies_frozen_weather_transform_and_rejects_missing():
-    d = _scratch()
+def test_official_test_applies_frozen_weather_transform_and_rejects_missing(tmp_path: Path):
+    d = tmp_path
     # 1. Raw SI weather CSV (4 cols) -> frozen v2 transform applies cleanly
     raw_csv = d / "raw_weather.csv"
     raw_csv.write_text(

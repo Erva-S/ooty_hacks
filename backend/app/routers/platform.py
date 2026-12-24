@@ -112,10 +112,11 @@ async def upload_dataset(file: UploadFile = File(...), db: Session = Depends(get
 def preview_dataset(
     dataset_id: str,
     limit: int = Query(25, ge=1, le=50),
-    scenario_id: Literal["CAL01", "BLIND01", "BLIND02"] = "CAL01",
+    scenario_id: str = "CAL01",
     cutoff_step: int = Query(30, ge=0, le=100),
     db: Session = Depends(get_db),
 ):
+    asvc._validate_scenario_id(scenario_id)
     return dsvc.preview_dataset(db, dataset_id, limit=limit, scenario_id=scenario_id, cutoff_step=cutoff_step)
 
 
@@ -131,7 +132,7 @@ def get_terrain(source: Literal["blackout", "synthetic"] = "blackout"):
 
 @router.get("/observations")
 def get_observations(
-    scenario_id: Literal["CAL01", "BLIND01", "BLIND02"] = "BLIND01",
+    scenario_id: str = "BLIND01",
     cutoff_step: int = Query(30, ge=0, le=100),
     source_id: str | None = None,
     cell_id: str | None = None,
@@ -189,11 +190,42 @@ def intelligence_uncertainty(
 
 @router.get("/resources")
 def list_resources(
-    scenario_id: Literal["CAL01", "BLIND01", "BLIND02"] = "BLIND01",
+    scenario_id: str = "BLIND01",
     cutoff_step: int = Query(30, ge=0, le=100),
     db: Session = Depends(get_db),
 ):
+    asvc._validate_scenario_id(scenario_id)
     db_rows = {r.id: r for r in db.query(ResourceRecordEntity).all()}
+    if scenario_id not in ("CAL01", "BLIND01", "BLIND02"):
+        frames = asvc._simulate_nonblackout_timeline(scenario_id, steps=18)
+        f = frames[max(0, min(len(frames) - 1, cutoff_step))]
+        rev_fallback = next(iter(db_rows.values())).review_status if db_rows else "PENDING_REVIEW"
+        sim_resources = []
+        for idx, ag in enumerate(f.get("agents", [])):
+            t_coord = ag.get("target")
+            t_cid = f"C{int(t_coord[0]) * 64 + int(t_coord[1]):04d}" if t_coord else None
+            r0, c0 = int(ag.get("row", 30)), int(ag.get("col", 28 + idx))
+            sim_resources.append({
+                "unit_id": ag["id"],
+                "unit_type": "CA Simulation Agent",
+                "start_cell": f"C{r0 * 64 + c0:04d}",
+                "current_cell": f"C{r0 * 64 + c0:04d}",
+                "speed_m_per_min": 60.0,
+                "capacity_cells": 10,
+                "remaining_capacity": int(round(float(ag.get("resources", 0)))),
+                "cooldown_min": 10,
+                "cooldown_remaining_min": int(ag.get("cooldown", 0)) * 10,
+                "status": str(ag.get("status", "READY")).upper(),
+                "assigned_scenario": scenario_id,
+                "cutoff_step": f["step"],
+                "target_cell": t_cid,
+                "eta_min": None,
+                "priority_score": None,
+                "review_status": rev_fallback,
+                "review_notes": "Synthetic CA agent state on core_reference/terrain.csv.",
+            })
+        return {"scenario_id": scenario_id, "cutoff_step": f["step"], "resources": sim_resources}
+
     _, cp = _get_checkpoint(scenario_id, cutoff_step)
     plan_by_id = {d["unit_id"]: d for d in cp["dispatch_plan"]}
     out = []
@@ -203,15 +235,19 @@ def list_resources(
             "unit_id": row.id,
             "unit_type": row.unit_type,
             "start_cell": row.start_cell,
+            "current_cell": disp.get("current_cell", row.start_cell),
             "speed_m_per_min": row.speed_m_per_min,
             "capacity_cells": row.capacity_cells,
+            "remaining_capacity": disp.get("remaining_capacity", row.capacity_cells),
             "cooldown_min": row.cooldown_min,
-            "status": "ASSIGNED" if disp.get("target_cell") else row.status,
+            "cooldown_remaining_min": disp.get("cooldown_remaining_min", 0),
+            "status": disp.get("status") or ("ASSIGNED" if disp.get("target_cell") else row.status),
             "assigned_scenario": scenario_id,
             "cutoff_step": cutoff_step,
             "target_cell": disp.get("target_cell"),
             "eta_min": disp.get("eta_min"),
             "priority_score": disp.get("priority_score"),
+            "constraint_compliant": disp.get("constraint_compliant", True),
             "review_status": row.review_status,
             "review_notes": row.review_notes,
         })
@@ -220,15 +256,21 @@ def list_resources(
 
 @router.get("/resources/history")
 def resource_history(
-    scenario_id: Literal["CAL01", "BLIND01", "BLIND02"] = "BLIND01",
+    scenario_id: str = "BLIND01",
     db: Session = Depends(get_db),
 ):
-    model = _get_model()
-    cps = sorted(model.bundle.checkpoints[model.bundle.checkpoints["scenario_id"] == scenario_id]["cutoff_step"].astype(int).tolist())
+    asvc._validate_scenario_id(scenario_id)
     timeline = []
-    for cp in cps:
-        _, out = _get_checkpoint(scenario_id, cp)
-        timeline.append({"cutoff_step": cp, "elapsed_min": cp * 10, "dispatch_plan": out["dispatch_plan"]})
+    if scenario_id in ("CAL01", "BLIND01", "BLIND02"):
+        model = _get_model()
+        cps = sorted(model.bundle.checkpoints[model.bundle.checkpoints["scenario_id"] == scenario_id]["cutoff_step"].astype(int).tolist())
+        for cp in cps:
+            _, out = _get_checkpoint(scenario_id, cp)
+            timeline.append({"cutoff_step": cp, "elapsed_min": cp * 10, "dispatch_plan": out["dispatch_plan"]})
+    else:
+        frames = asvc._simulate_nonblackout_timeline(scenario_id, steps=18)
+        for f in frames[::3]:
+            timeline.append({"cutoff_step": f["step"], "elapsed_min": f["elapsed_minutes"], "dispatch_plan": f.get("agents", [])})
     logs = (
         db.query(ActivityLogEntity)
         .filter(ActivityLogEntity.category.in_(["RESOURCE_REVIEW", "SYSTEM_INIT"]))

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T12:11:15.482408+00:00",
+  "generated_at_utc": "2026-12-24T13:51:42.075434+00:00",
   "bonus_mission": "THE BLACKOUT \u2014 Resilient Wildfire Intelligence Under Partial Observability",
   "validation_scheme": "leave_one_checkpoint_out_cv on CAL01",
   "causality_enforced": "available_step <= cutoff_step strictly asserted at every checkpoint",
@@ -10,26 +10,26 @@
     "SAT_A": 0.6033315285989707
   },
   "cal01_loco_roc_auc": {
-    "burning_now": 0.7706002073286835,
-    "affected_now": 0.9687133645362428,
-    "new_affected_3": 0.7486773702146841,
-    "new_affected_6": 0.7762743971801139
+    "burning_now": 0.7705540121361942,
+    "affected_now": 0.9689492926098092,
+    "new_affected_3": 0.7492579251758131,
+    "new_affected_6": 0.7769857322070901
   },
   "cal01_loco_pr_auc": {
-    "burning_now": 0.1781189701087819,
-    "affected_now": 0.9389881577200149,
-    "new_affected_3": 0.08196305443032272,
-    "new_affected_6": 0.1669446381022734
+    "burning_now": 0.17786335405304765,
+    "affected_now": 0.9395498484368089,
+    "new_affected_3": 0.08212003181839331,
+    "new_affected_6": 0.16744928831721997
   },
   "cal01_loco_brier": {
-    "burning_now": 0.06136817293595094,
-    "affected_now": 0.06961383397151175,
-    "new_affected_3": 0.04077141593275874,
-    "new_affected_6": 0.07174213704966914
+    "burning_now": 0.06137291213505329,
+    "affected_now": 0.06939101191326905,
+    "new_affected_3": 0.04076319532547641,
+    "new_affected_6": 0.07167767812390209
   },
   "cal01_loco_f1": {
     "burning_now": 0.0,
-    "affected_now": 0.8521802325581396,
+    "affected_now": 0.8518410711686799,
     "new_affected_3": 0.0,
     "new_affected_6": 0.0
   },
@@ -48,10 +48,10 @@
           "packet_count": 289,
           "mean_age_steps": 10.09
         },
-        "expected_burning_cells": 118.85,
-        "expected_affected_cells": 206.98,
-        "expected_new_30m_cells": 93.07,
-        "expected_new_60m_cells": 165.67
+        "expected_burning_cells": 118.89,
+        "expected_affected_cells": 207.38,
+        "expected_new_30m_cells": 93.03,
+        "expected_new_60m_cells": 165.65
       },
       {
         "cutoff_step": 30,
@@ -64,10 +64,10 @@
           "packet_count": 437,
           "mean_age_steps": 17.15
         },
-        "expected_burning_cells": 195.84,
-        "expected_affected_cells": 591.84,
-        "expected_new_30m_cells": 142.67,
-        "expected_new_60m_cells": 274.84
+        "expected_burning_cells": 196.14,
+        "expected_affected_cells": 587.18,
+        "expected_new_30m_cells": 143.18,
+        "expected_new_60m_cells": 276.08
       },
       {
         "cutoff_step": 42,
@@ -80,10 +80,10 @@
           "packet_count": 582,
           "mean_age_steps": 23.78
         },
-        "expected_burning_cells": 315.79,
-        "expected_affected_cells": 1310.45,
-        "expected_new_30m_cells": 216.63,
-        "expected_new_60m_cells": 436.79
+        "expected_burning_cells": 316.19,
+        "expected_affected_cells": 1307.24,
+        "expected_new_30m_cells": 216.73,
+        "expected_new_60m_cells": 436.42
       },
       {
         "cutoff_step": 54,
@@ -96,10 +96,10 @@
           "packet_count": 750,
           "mean_age_steps": 29.28
         },
-        "expected_burning_cells": 402.38,
-        "expected_affected_cells": 2122.9,
-        "expected_new_30m_cells": 242.21,
-        "expected_new_60m_cells": 450.07
+        "expected_burning_cells": 402.42,
+        "expected_affected_cells": 2123.49,
+        "expected_new_30m_cells": 242.17,
+        "expected_new_60m_cells": 449.9
       },
       {
         "cutoff_step": 66,
@@ -112,10 +112,10 @@
           "packet_count": 941,
           "mean_age_steps": 34.37
         },
-        "expected_burning_cells": 413.78,
-        "expected_affected_cells": 2729.61,
-        "expected_new_30m_cells": 227.03,
-        "expected_new_60m_cells": 379.95
+        "expected_burning_cells": 413.79,
+        "expected_affected_cells": 2730.24,
+        "expected_new_30m_cells": 227.12,
+        "expected_new_60m_cells": 380.31
       }
     ],
     "BLIND02": [
@@ -130,10 +130,10 @@
           "packet_count": 276,
           "mean_age_steps": 10.18
         },
-        "expected_burning_cells": 117.86,
-        "expected_affected_cells": 215.4,
-        "expected_new_30m_cells": 92.01,
-        "expected_new_60m_cells": 162.49
+        "expected_burning_cells": 117.98,
+        "expected_affected_cells": 216.12,
+        "expected_new_30m_cells": 91.94,
+        "expected_new_60m_cells": 162.26
       },
       {
         "cutoff_step": 30,
@@ -146,10 +146,10 @@
           "packet_count": 423,
           "mean_age_steps": 17.16
         },
-        "expected_burning_cells": 193.92,
-        "expected_affected_cells": 616.94,
-        "expected_new_30m_cells": 139.81,
-        "expected_new_60m_cells": 265.58
+        "expected_burning_cells": 194.05,
+        "expected_affected_cells": 614.91,
+        "expected_new_30m_cells": 140.17,
+        "expected_new_60m_cells": 266.79
       },
       {
         "cutoff_step": 42,
@@ -162,10 +162,10 @@
           "packet_count": 570,
           "mean_age_steps": 23.6
         },
-        "expected_burning_cells": 305.58,
-        "expected_affected_cells": 1319.29,
-        "expected_new_30m_cells": 205.98,
-        "expected_new_60m_cells": 408.13
+        "expected_burning_cells": 305.94,
+        "expected_affected_cells": 1316.98,
+        "expected_new_30m_cells": 206.07,
+        "expected_new_60m_cells": 407.79
       },
       {
         "cutoff_step": 54,
@@ -178,10 +178,10 @@
           "packet_count": 746,
           "mean_age_steps": 28.77
         },
-        "expected_burning_cells": 401.05,
-        "expected_affected_cells": 2085.88,
-        "expected_new_30m_cells": 247.75,
-        "expected_new_60m_cells": 467.64
+        "expected_burning_cells": 400.96,
+        "expected_affected_cells": 2086.37,
+        "expected_new_30m_cells": 247.48,
+        "expected_new_60m_cells": 466.75
       },
       {
         "cutoff_step": 66,
@@ -194,10 +194,10 @@
           "packet_count": 957,
           "mean_age_steps": 33.35
         },
-        "expected_burning_cells": 417.2,
-        "expected_affected_cells": 2724.8,
-        "expected_new_30m_cells": 228.11,
-        "expected_new_60m_cells": 381.32
+        "expected_burning_cells": 417.14,
+        "expected_affected_cells": 2725.8,
+        "expected_new_30m_cells": 228.08,
+        "expected_new_60m_cells": 381.34
       }
     ]
   },
@@ -235,6 +235,8 @@
       "null_wind_speed_dropped": 177,
       "invalid_wind_direction_dropped": 186,
       "null_humidity_count": 159,
+      "temp_c_sentinel_nulled": 48,
+      "humidity_sentinel_nulled": 129,
       "clean_rows": 3287,
       "kmh_converted_to_ms": 2063
     },

@@ -32,6 +32,8 @@
     "null_wind_speed_dropped": 177,
     "invalid_wind_direction_dropped": 186,
     "null_humidity_count": 159,
+    "temp_c_sentinel_nulled": 48,
+    "humidity_sentinel_nulled": 129,
     "clean_rows": 3287,
     "kmh_converted_to_ms": 2063
   },

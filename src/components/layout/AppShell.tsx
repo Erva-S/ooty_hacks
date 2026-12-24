@@ -25,6 +25,7 @@ import { cn } from '../../lib/utils';
 import { demoMode } from '../../services/api';
 import { useMission } from '../../store/mission';
 import { usePlatformStore } from '../../stores/platformStore';
+import { useSimulationSocket } from '../../hooks/useSimulationSocket';
 import { CommandPalette } from './CommandPalette';
 import { JudgeDemoBar } from './JudgeDemoBar';
 
@@ -66,6 +67,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     void loadMissionData();
   }, [loadMissionData]);
+
+  useSimulationSocket();
+
+  const handleScenarioSwitch = (nextId: string) => {
+    setActiveScenarioId(nextId);
+    if (nextId === 'steady' && checkpointStep > 18) {
+      setCheckpointStep(12);
+    } else if (nextId !== 'steady' && checkpointStep < 18) {
+      setCheckpointStep(30);
+    }
+  };
+
+  const topbarSteps = activeScenarioId === 'steady' ? [0, 3, 6, 9, 12, 15, 18] : [18, 30, 42, 54, 66];
 
   const isOffline = offlineMode || demoMode || apiStatus === 'demo';
   const statusText =
@@ -163,7 +177,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <select
                 aria-label="Global scenario selector"
                 value={activeScenarioId}
-                onChange={(e) => setActiveScenarioId(e.target.value)}
+                onChange={(e) => handleScenarioSwitch(e.target.value)}
                 className="bg-transparent text-[var(--text-primary)] outline-none"
               >
                 <option value="BLIND01" className="bg-[#111914]">BLIND01 (Blackout)</option>
@@ -177,11 +191,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="text-[var(--text-secondary)]">T+</span>
               <select
                 aria-label="Global simulation timestamp"
-                value={checkpointStep}
+                value={topbarSteps.includes(checkpointStep) ? checkpointStep : topbarSteps[0]}
                 onChange={(e) => setCheckpointStep(Number(e.target.value))}
                 className="bg-transparent text-[var(--text-primary)] outline-none"
               >
-                {[18, 30, 42, 54, 66].map((cp) => (
+                {topbarSteps.map((cp) => (
                   <option key={cp} value={cp} className="bg-[#111914]">
                     STEP {cp} ({cp * 10}m)
                   </option>

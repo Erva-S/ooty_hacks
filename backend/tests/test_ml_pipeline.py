@@ -7,6 +7,7 @@ real-world wildfire prediction accuracy.
 from __future__ import annotations
 
 import json
+import shutil
 import uuid
 from pathlib import Path
 
@@ -63,27 +64,30 @@ def test_extended_features_schema_and_temporal_deltas():
 
 def test_dataset_inspector_reports_quality_and_targets():
     scratch = _scratch_dir()
-    csv_path = scratch / "sample.csv"
-    csv_path.write_text(
-        "lat,lon,timestamp,temperature_c,fire_label\n"
-        "11.4,76.7,2026-01-01T00:00:00Z,28.5,0\n"
-        "11.4,76.7,2026-01-01T00:00:00Z,28.5,0\n"
-        "11.5,76.8,2026-01-02T00:00:00Z,,1\n"
-        "11.6,76.9,2026-01-03T00:00:00Z,31.0,0\n"
-        "11.7,77.0,2026-01-04T00:00:00Z,30.0,0\n"
-        "11.8,77.1,2026-01-05T00:00:00Z,29.0,0\n",
-        encoding="utf-8",
-    )
-    before = csv_path.read_bytes()
-    report = inspect_path(csv_path)
-    assert csv_path.read_bytes() == before
-    info = report["files"][0]
-    assert info["rows"] == 6
-    assert info["duplicate_rows"] == 1
-    assert info["missing_counts"]["temperature_c"] == 1
-    assert "lat" in info["spatial_coordinate_candidates"]
-    assert "timestamp" in info["temporal_coverage"]
-    assert any(t["column"] == "fire_label" for t in info["candidate_targets"])
+    try:
+        csv_path = scratch / "sample.csv"
+        csv_path.write_text(
+            "lat,lon,timestamp,temperature_c,fire_label\n"
+            "11.4,76.7,2026-01-01T00:00:00Z,28.5,0\n"
+            "11.4,76.7,2026-01-01T00:00:00Z,28.5,0\n"
+            "11.5,76.8,2026-01-02T00:00:00Z,,1\n"
+            "11.6,76.9,2026-01-03T00:00:00Z,31.0,0\n"
+            "11.7,77.0,2026-01-04T00:00:00Z,30.0,0\n"
+            "11.8,77.1,2026-01-05T00:00:00Z,29.0,0\n",
+            encoding="utf-8",
+        )
+        before = csv_path.read_bytes()
+        report = inspect_path(csv_path)
+        assert csv_path.read_bytes() == before
+        info = report["files"][0]
+        assert info["rows"] == 6
+        assert info["duplicate_rows"] == 1
+        assert info["missing_counts"]["temperature_c"] == 1
+        assert "lat" in info["spatial_coordinate_candidates"]
+        assert "timestamp" in info["temporal_coverage"]
+        assert any(t["column"] == "fire_label" for t in info["candidate_targets"])
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
 
 
 def test_training_refuses_synthetic_by_default():
@@ -144,37 +148,40 @@ def test_numpy_training_calibration_validation_and_registry():
 
     # Registry roundtrip & tamper detection
     reg_dir = _scratch_dir()
-    rec = register_numpy_model(
-        res["model"],
-        model_id="prop_logreg_test",
-        version="0.1.0",
-        task="propagation_risk",
-        dataset_sha256="b" * 64,
-        feature_names=list(FEATURE_NAMES),
-        training_config=res["training_config"],
-        validation_metrics=m,
-        provenance="synthetic_software_test",
-        feature_importance=res["feature_importance"],
-        registry_dir=reg_dir,
-    )
-    # Production load refuses synthetic_software_test
-    with pytest.raises(ValueError):
-        load_registered_numpy_model(rec.model_id, registry_dir=reg_dir)
-    # Schema mismatch refused
-    with pytest.raises(ValueError):
-        load_registered_numpy_model(rec.model_id, expected_features=["wrong"], allow_synthetic_test=True, registry_dir=reg_dir)
-    # Valid test load succeeds
-    weights, manifest = load_registered_numpy_model(
-        rec.model_id, expected_features=list(FEATURE_NAMES), allow_synthetic_test=True, registry_dir=reg_dir
-    )
-    reloaded = NumpyLogisticRegression.from_state(weights)
-    assert np.allclose(reloaded.predict_proba(X[:5]), res["model"].predict_proba(X[:5]))
-    assert manifest["model_id"] == "prop_logreg_test"
+    try:
+        rec = register_numpy_model(
+            res["model"],
+            model_id="prop_logreg_test",
+            version="0.1.0",
+            task="propagation_risk",
+            dataset_sha256="b" * 64,
+            feature_names=list(FEATURE_NAMES),
+            training_config=res["training_config"],
+            validation_metrics=m,
+            provenance="synthetic_software_test",
+            feature_importance=res["feature_importance"],
+            registry_dir=reg_dir,
+        )
+        # Production load refuses synthetic_software_test
+        with pytest.raises(ValueError):
+            load_registered_numpy_model(rec.model_id, registry_dir=reg_dir)
+        # Schema mismatch refused
+        with pytest.raises(ValueError):
+            load_registered_numpy_model(rec.model_id, expected_features=["wrong"], allow_synthetic_test=True, registry_dir=reg_dir)
+        # Valid test load succeeds
+        weights, manifest = load_registered_numpy_model(
+            rec.model_id, expected_features=list(FEATURE_NAMES), allow_synthetic_test=True, registry_dir=reg_dir
+        )
+        reloaded = NumpyLogisticRegression.from_state(weights)
+        assert np.allclose(reloaded.predict_proba(X[:5]), res["model"].predict_proba(X[:5]))
+        assert manifest["model_id"] == "prop_logreg_test"
 
-    # Tampered artifact refused
-    (reg_dir / manifest["artifact_file"]).write_bytes(b"corrupted")
-    with pytest.raises(ValueError, match="checksum"):
-        load_registered_numpy_model(rec.model_id, allow_synthetic_test=True, registry_dir=reg_dir)
+        # Tampered artifact refused
+        (reg_dir / manifest["artifact_file"]).write_bytes(b"corrupted")
+        with pytest.raises(ValueError, match="checksum"):
+            load_registered_numpy_model(rec.model_id, allow_synthetic_test=True, registry_dir=reg_dir)
+    finally:
+        shutil.rmtree(reg_dir, ignore_errors=True)
 
 
 def test_hybrid_estimator_fallback_and_blend():

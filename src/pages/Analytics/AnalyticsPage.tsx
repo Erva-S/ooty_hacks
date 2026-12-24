@@ -53,17 +53,24 @@ export default function AnalyticsPage() {
     const pooled = (calEval as { pooled_loco_cv_metrics?: Record<string, Record<string, unknown>> })
       .pooled_loco_cv_metrics;
     if (!pooled) return [];
-    return Object.entries(pooled).map(([target, m]) => ({
-      target,
-      roc_auc: Number(((m.roc_auc as number) ?? 0).toFixed(3)),
-      pr_auc: Number(((m.pr_auc as number) ?? 0).toFixed(3)),
-      brier: Number(((m.brier_score as number) ?? 0).toFixed(3)),
-      precision: Number(((m.precision as number) ?? 0).toFixed(3)),
-      recall: Number(((m.recall as number) ?? 0).toFixed(3)),
-      f1: Number(((m.f1 as number) ?? 0).toFixed(3)),
-      prevalence: Number(((m.prevalence as number) ?? 0).toFixed(3)),
-      cm: m.confusion_matrix as { tp: number; fp: number; tn: number; fn: number } | undefined,
-    }));
+    return Object.entries(pooled).map(([target, m]) => {
+      const bf = m.best_f1_summary as { threshold: number; f1: number; precision: number; recall: number } | undefined;
+      return {
+        target,
+        roc_auc: Number(((m.roc_auc as number) ?? 0).toFixed(3)),
+        pr_auc: Number(((m.pr_auc as number) ?? 0).toFixed(3)),
+        brier: Number(((m.brier_score as number) ?? 0).toFixed(3)),
+        log_loss: Number(((m.log_loss as number) ?? 0).toFixed(3)),
+        ece: Number(((m.ece_10bin as number) ?? 0).toFixed(3)),
+        precision: Number(((m.precision as number) ?? 0).toFixed(3)),
+        recall: Number(((m.recall as number) ?? 0).toFixed(3)),
+        f1: Number(((m.f1 as number) ?? 0).toFixed(3)),
+        best_f1: bf ? Number(bf.f1.toFixed(3)) : Number(((m.f1 as number) ?? 0).toFixed(3)),
+        best_th: bf ? bf.threshold : 0.5,
+        prevalence: Number(((m.prevalence as number) ?? 0).toFixed(3)),
+        cm: m.confusion_matrix as { tp: number; fp: number; tn: number; fn: number } | undefined,
+      };
+    });
   }, [calEval]);
 
   const calibrationPlotData = useMemo(() => {
@@ -225,37 +232,44 @@ export default function AnalyticsPage() {
 
         <PanelCard className="lg:col-span-7">
           <PanelHeader
-            title="CAL01 Target Confusion Matrices (Threshold 0.50)"
-            meta="Note rare-class imbalance on new spread horizons"
+            title="CAL01 Calibration &amp; Threshold Breakdown"
+            meta="Shows nominal 0.50 F1 alongside calibrated Best-F1 operating point"
           />
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-[11px]">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                  <th className="py-2 pr-3">TARGET</th>
-                  <th className="py-2 pr-3">PREVALENCE</th>
-                  <th className="py-2 pr-3">ROC-AUC</th>
-                  <th className="py-2 pr-3">PR-AUC</th>
-                  <th className="py-2 pr-3">BRIER</th>
-                  <th className="py-2 pr-3">TP / FP</th>
-                  <th className="py-2">FN / TN</th>
+                  <th className="py-2 pr-2">TARGET</th>
+                  <th className="py-2 pr-2">RATE</th>
+                  <th className="py-2 pr-2">ROC</th>
+                  <th className="py-2 pr-2">PR</th>
+                  <th className="py-2 pr-2">BRIER / ECE</th>
+                  <th className="py-2 pr-2">F1@0.5</th>
+                  <th className="py-2 pr-2">TUNED F1</th>
+                  <th className="py-2">TP/FP · FN/TN</th>
                 </tr>
               </thead>
               <tbody>
                 {pooledRows.map((row) => (
                   <tr key={row.target} className="border-b border-[var(--border-subtle)]/40">
-                    <td className="py-2 pr-3 text-[#A8D5BA]">{row.target}</td>
-                    <td className="py-2 pr-3">{(row.prevalence * 100).toFixed(1)}%</td>
-                    <td className="py-2 pr-3">{row.roc_auc}</td>
-                    <td className="py-2 pr-3">{row.pr_auc}</td>
-                    <td className="py-2 pr-3">{row.brier}</td>
-                    <td className="py-2 pr-3">{row.cm ? `${row.cm.tp} / ${row.cm.fp}` : '—'}</td>
-                    <td className="py-2">{row.cm ? `${row.cm.fn} / ${row.cm.tn}` : '—'}</td>
+                    <td className="py-2 pr-2 text-[#A8D5BA]">{row.target}</td>
+                    <td className="py-2 pr-2">{(row.prevalence * 100).toFixed(1)}%</td>
+                    <td className="py-2 pr-2">{row.roc_auc}</td>
+                    <td className="py-2 pr-2">{row.pr_auc}</td>
+                    <td className="py-2 pr-2">{row.brier} / {row.ece}</td>
+                    <td className="py-2 pr-2">{row.f1}</td>
+                    <td className="py-2 pr-2 text-[#EAB54D]">{row.best_f1} (@{row.best_th})</td>
+                    <td className="py-2">{row.cm ? `${row.cm.tp}/${row.cm.fp} · ${row.cm.fn}/${row.cm.tn}` : '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-[11px] text-[var(--text-secondary)] leading-relaxed">
+            Why is F1@0.50 equal to 0 on rare spread classes (4.4%–8.3% base rate)? Because logistic regression optimizes
+            calibrated probabilities (low ECE &amp; Brier), genuine peak spread chances stay around 16%–38% and never
+            cross 50%. Using ROC-AUC, PR-AUC, ECE, and threshold tuning (@0.05–0.10) avoids fake overconfident alerts.
+          </p>
         </PanelCard>
       </div>
 

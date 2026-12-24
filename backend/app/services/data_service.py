@@ -163,7 +163,11 @@ def preview_dataset(
 
     if dataset_id in ("thermal_packets", "weather_packets"):
         causality_filtered = True
-        df = df[(df["scenario_id"] == scenario_id) & (df["available_step"] <= cutoff_step)]
+        if scenario_id in ("CAL01", "BLIND01", "BLIND02"):
+            df = df[(df["scenario_id"] == scenario_id) & (df["available_step"] <= cutoff_step)]
+        else:
+            # Synthetic CA scenarios have zero BLACKOUT sensor packets
+            df = df.iloc[0:0]
     elif dataset_id == "calibration_truth":
         causality_filtered = True
         df = df[(df["scenario_id"] == "CAL01") & (df["cutoff_step"] <= cutoff_step)]
@@ -204,6 +208,11 @@ def validate_dataset(db: Session, dataset_id: str) -> dict:
         anomalies.append(f"Detected {int((df['speed_unit'] == 'km/h').sum())} km/h wind speeds -> converted to m/s")
         bad_dir = int(((df["wind_from_deg"] < 0) | (df["wind_from_deg"] >= 360)).sum())
         anomalies.append(f"Dropped {bad_dir} invalid wind directions outside [0, 360)")
+        wp_audit = audit.get("weather_packets", {})
+        anomalies.append(
+            f"Replaced {wp_audit.get('temp_c_sentinel_nulled', 0)} invalid temp_c and "
+            f"{wp_audit.get('humidity_sentinel_nulled', 0)} invalid humidity_pct (-999/out-of-range) values with null"
+        )
 
     return {
         "dataset_id": dataset_id,

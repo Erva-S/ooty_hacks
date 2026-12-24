@@ -199,6 +199,8 @@ export const platformApi = {
           {
             packet_id: `${scenarioId}-DEMO-01`,
             source_id: 'DRONE_A',
+            source_file: 'thermal_packets.csv',
+            processing_stage: 'offline_demo_fixture',
             cell_id: 'C2015',
             event_step: Math.max(0, cutoffStep - 2),
             available_step: cutoffStep,
@@ -214,6 +216,43 @@ export const platformApi = {
         source_reliability: { DRONE_A: 0.67, DRONE_B: 0.64, GROUND_A: 0.65, SAT_A: 0.6 },
       }),
       { scenario_id: scenarioId, cutoff_step: cutoffStep, conflicts_only: conflictsOnly, limit: 150 },
+    ),
+
+  observationsByCell: (scenarioId: string, cutoffStep: number, cellId: string) =>
+    apiGet<CausalObservationsResponse>(
+      '/api/observations',
+      () => ({
+        scenario_id: scenarioId,
+        cutoff_step: cutoffStep,
+        causality_rule: 'available_step <= cutoff_step',
+        thermal_packet_count: 1,
+        weather_packet_count: 0,
+        observed_cells_count: 1,
+        coverage_pct: 0.02,
+        conflict_cells_count: 0,
+        conflict_cell_indices: [],
+        observed_grid: radialProbGrid(1).map((v) => (v > 0.2 ? v : null)),
+        thermal_packets: [
+          {
+            packet_id: `${scenarioId}-${cellId}-DEMO`,
+            source_id: 'DRONE_A',
+            source_file: 'thermal_packets.csv',
+            processing_stage: 'offline_demo_fixture',
+            cell_id: cellId,
+            event_step: Math.max(0, cutoffStep - 1),
+            available_step: cutoffStep,
+            thermal_value: 0.62,
+            quality_hint: 0.88,
+            reliability: 0.67,
+            conflict: false,
+            validation_status: 'ACCEPTED',
+          },
+        ],
+        weather_packets: [],
+        source_counts: { DRONE_A: 1 },
+        source_reliability: { DRONE_A: 0.67, DRONE_B: 0.64, GROUND_A: 0.65, SAT_A: 0.6 },
+      }),
+      { scenario_id: scenarioId, cutoff_step: cutoffStep, cell_id: cellId, limit: 100 },
     ),
 
   simulationTimeline: (scenarioId: string) =>
@@ -295,17 +334,21 @@ export const platformApi = {
   intelligenceUncertainty: (scenarioId: string, cutoffStep: number) =>
     apiGet<IntelligenceUncertaintyResponse>(
       '/api/intelligence/uncertainty',
-      () => ({
-        scenario_id: scenarioId,
-        cutoff_step: cutoffStep,
-        uncertainty_grid: radialProbGrid(1).map((v) => Number((4 * v * (1 - v)).toFixed(4))),
-        missing_observation_mask: radialProbGrid(1).map((v) => v < 0.2),
-        missing_cells_count: 1517,
-        conflict_cell_indices: [2015, 2079],
-        mean_uncertainty: 0.14,
-        source_reliability: { DRONE_A: 0.67, DRONE_B: 0.64, GROUND_A: 0.65, SAT_A: 0.6 },
-        causality_rule: 'available_step <= cutoff_step',
-      }),
+      () => {
+        const vals = radialProbGrid(1);
+        const missing = vals.map((v) => v < 0.2);
+        return {
+          scenario_id: scenarioId,
+          cutoff_step: cutoffStep,
+          uncertainty_grid: vals.map((v, idx) => (missing[idx] ? 0.84 : Number((4 * v * (1 - v)).toFixed(4)))),
+          missing_observation_mask: missing,
+          missing_cells_count: missing.filter(Boolean).length,
+          conflict_cell_indices: [2015, 2079],
+          mean_uncertainty: 0.42,
+          source_reliability: { DRONE_A: 0.67, DRONE_B: 0.64, GROUND_A: 0.65, SAT_A: 0.6 },
+          causality_rule: 'available_step <= cutoff_step',
+        };
+      },
       { scenario_id: scenarioId, cutoff_step: cutoffStep },
     ),
 

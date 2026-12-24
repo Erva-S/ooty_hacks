@@ -11,36 +11,30 @@ import {
 import { platformApi } from '../../services/platformApi';
 import { usePlatformStore } from '../../stores/platformStore';
 
-const PROVENANCE_TRACES = [
-  {
-    metric: 'Local Terrain Elevation & Slope (4,096 cells)',
-    datasetId: 'terrain',
-    rawFile: 'backend/data/raw/official/extracted/core_reference/terrain.csv',
-    cleaning: 'Deduplicated 4,186 rows -> 4,096 unique cells; normalized mixed km/m elevations to metres.',
-    consumer: 'Dashboard Map, Simulation Twin, Physics Spread Model',
+const TRACE_CONSUMER_MAP: Record<string, { metric: string; consumer: string }> = {
+  terrain: {
+    metric: 'Local Terrain Elevation, Slope & Fuel (4,096 cells)',
+    consumer: 'Dashboard Map, Digital Twin, Physics CA & BLACKOUT Models',
   },
-  {
-    metric: 'CAL01 / BLIND01 / BLIND02 Thermal Observations',
-    datasetId: 'thermal_packets',
-    rawFile: 'backend/data/raw/official/extracted/thermal_packets.csv',
-    cleaning: 'Filtered strictly by available_step <= cutoff_step; converted Kelvin & Celsius -> normalized [0..1].',
-    consumer: 'Blackout Three-Panel Lab, Evidence Trail, Logistic Prediction',
+  thermal_packets: {
+    metric: 'CAL01 / BLIND01 / BLIND02 Asynchronous Thermal Packets',
+    consumer: 'Blackout Three-Panel Lab, Evidence Trail, Logistic Forecaster',
   },
-  {
-    metric: 'CAL01 LOCO-CV Calibration Metrics',
-    datasetId: 'calibration_truth',
-    rawFile: 'backend/data/raw/official/extracted/calibration_truth.csv',
-    cleaning: 'Evaluated on held-out CAL01 checkpoints [18,30,42,54,66] with blind scenarios strictly excluded.',
-    consumer: 'Analytics ROC-AUC / PR-AUC / Brier / Reliability Plot',
+  weather_packets: {
+    metric: 'Asynchronous Station Wind & Atmosphere Packets',
+    consumer: 'Circular Causal Wind Reconstruction, Physics Rollout Prior',
   },
-  {
-    metric: 'Suppression Unit Capacity & Travel Speed',
-    datasetId: 'resources',
-    rawFile: 'backend/data/raw/official/extracted/core_reference/resources.csv',
-    cleaning: 'Converted mixed km/hr & m/min speeds into m/min; paired with uncertainty-aware priority ranking.',
-    consumer: 'Resource Management Inventory & Human Review',
+  calibration_truth: {
+    metric: 'CAL01 Ground-Truth Labels (Blind Scenarios Withheld)',
+    consumer: 'CAL01 LOCO-CV Metrics, Reliability Curve & Reality Gap',
   },
-];
+  resources: {
+    metric: 'Suppression Unit Speed, Capacity & Cooldown Specs',
+    consumer: 'Resource Management Inventory, Stateful Dispatch & Review',
+  },
+};
+
+const TRACE_ORDER = ['terrain', 'thermal_packets', 'weather_packets', 'calibration_truth', 'resources'] as const;
 
 export default function DataLabPage() {
   const { activeScenarioId, checkpointStep, pushToast } = usePlatformStore();
@@ -85,7 +79,9 @@ export default function DataLabPage() {
     },
   });
 
-  const activeTrace = PROVENANCE_TRACES[activeTraceIdx] ?? PROVENANCE_TRACES[0];
+  const activeTraceId = TRACE_ORDER[activeTraceIdx] ?? 'terrain';
+  const activeDsMeta = (datasetsQ.data ?? []).find((d) => d.id === activeTraceId);
+  const activeTraceInfo = TRACE_CONSUMER_MAP[activeTraceId] ?? TRACE_CONSUMER_MAP.terrain;
 
   return (
     <div className="space-y-4">
@@ -284,13 +280,13 @@ export default function DataLabPage() {
             right={<GitBranch className="w-4 h-4 text-[#A8D5BA]" />}
           />
           <div className="flex flex-wrap gap-1.5 mb-3">
-            {PROVENANCE_TRACES.map((tr, i) => (
+            {TRACE_ORDER.map((id, i) => (
               <button
-                key={tr.datasetId}
+                key={id}
                 type="button"
                 onClick={() => {
                   setActiveTraceIdx(i);
-                  setSelectedDatasetId(tr.datasetId);
+                  setSelectedDatasetId(id);
                 }}
                 className={`border px-2.5 py-1 font-mono text-[10px] ${
                   activeTraceIdx === i
@@ -298,26 +294,33 @@ export default function DataLabPage() {
                     : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
-                {tr.datasetId}
+                {id}
               </button>
             ))}
           </div>
           <div className="space-y-2 border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3 font-mono text-xs">
             <div>
               <span className="text-[var(--text-secondary)]">OUTPUT VALUE: </span>
-              <span className="text-[var(--text-primary)]">{activeTrace.metric}</span>
+              <span className="text-[var(--text-primary)]">{activeTraceInfo.metric}</span>
             </div>
             <div>
               <span className="text-[var(--text-secondary)]">SOURCE CSV: </span>
-              <span className="text-[#A8D5BA] break-all">{activeTrace.rawFile}</span>
+              <span className="text-[#A8D5BA] break-all">
+                {activeDsMeta?.source_path ?? `core_reference/${activeTraceId}.csv`} ({activeDsMeta?.row_count?.toLocaleString() ?? '—'} rows · v{activeDsMeta?.version ?? '1.0.0'})
+              </span>
             </div>
             <div>
-              <span className="text-[var(--text-secondary)]">PROCESSING: </span>
-              <span className="text-[var(--text-primary)]">{activeTrace.cleaning}</span>
+              <span className="text-[var(--text-secondary)]">SHA-256 / CHECKS: </span>
+              <span className="text-[var(--text-primary)]">
+                {activeDsMeta?.sha256 ? `${activeDsMeta.sha256.slice(0, 16)}… · ` : ''}
+                {validationQ.data?.dataset_id === activeTraceId && validationQ.data.anomalies_handled.length > 0
+                  ? validationQ.data.anomalies_handled.join(' · ')
+                  : `${activeDsMeta?.duplicates_removed ?? 0} duplicates removed · ${activeDsMeta?.missing_values ?? 0} missing/sentinels handled`}
+              </span>
             </div>
             <div>
               <span className="text-[var(--text-secondary)]">CONSUMED BY: </span>
-              <span className="text-[#EAB54D]">{activeTrace.consumer}</span>
+              <span className="text-[#EAB54D]">{activeTraceInfo.consumer}</span>
             </div>
           </div>
         </PanelCard>

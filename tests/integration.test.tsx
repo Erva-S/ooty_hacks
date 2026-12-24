@@ -20,6 +20,7 @@ import ScenariosPage from '../src/pages/Scenarios/ScenariosPage';
 import SettingsPage from '../src/pages/Settings/SettingsPage';
 import SimulationPage from '../src/pages/Simulation/SimulationPage';
 import { createApiClient, normalizeRiskScore, resolveRasterUrl } from '../src/services/api';
+import { csvSafeCell } from '../src/lib/utils';
 import { useMission } from '../src/store/mission';
 import { usePlatformStore } from '../src/stores/platformStore';
 
@@ -255,6 +256,12 @@ describe('Mission command UI & simulation controls integration', () => {
     fireEvent.change(scenarioSelect, { target: { value: 'CAL01' } });
     expect(usePlatformStore.getState().activeScenarioId).toBe('CAL01');
 
+    fireEvent.change(scenarioSelect, { target: { value: 'steady' } });
+    expect(usePlatformStore.getState().activeScenarioId).toBe('steady');
+    expect(usePlatformStore.getState().checkpointStep).toBe(12);
+    fireEvent.change(scenarioSelect, { target: { value: 'BLIND01' } });
+    expect(usePlatformStore.getState().checkpointStep).toBe(30);
+
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(screen.getByPlaceholderText(/Search pages, scenarios, checkpoints/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Close command palette'));
@@ -402,5 +409,15 @@ describe('FIRELINE AI 11-page platform verification', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText(/Resilient intelligence under partial observability/i)).toBeInTheDocument();
+  });
+
+  it('escapes formula injection prefixes in CSV exports and keeps offline uncertainty honest', () => {
+    expect(csvSafeCell('=CMD("calc")')).toBe('"\'=CMD(""calc"")"');
+    expect(csvSafeCell('=1+1')).toBe("'=1+1");
+    expect(csvSafeCell('+SUM(A1:A2)')).toBe("'+SUM(A1:A2)");
+    expect(csvSafeCell('-10+5')).toBe("'-10+5");
+    expect(csvSafeCell('@risk')).toBe("'@risk");
+    expect(csvSafeCell(-12.5)).toBe('-12.5');
+    expect(csvSafeCell('BLIND01 Step 30')).toBe('BLIND01 Step 30');
   });
 });

@@ -54,6 +54,19 @@ def _pr_auc_binary(y_true: np.ndarray, y_prob: np.ndarray) -> float | None:
     return float(np.sum((recall - recall_prev) * precision))
 
 
+def _expected_calibration_error(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> float:
+    bins = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    n = max(1, len(y_true))
+    for i in range(n_bins):
+        lo, hi = bins[i], bins[i + 1]
+        mask = (y_prob >= lo) & (y_prob <= hi if i == n_bins - 1 else y_prob < hi)
+        cnt = int(mask.sum())
+        if cnt > 0:
+            ece += (cnt / n) * abs(float(y_true[mask].mean()) - float(y_prob[mask].mean()))
+    return float(ece)
+
+
 def classification_metrics(y_true, y_prob, *, threshold: float = 0.5) -> dict:
     yt = _as_1d_finite(y_true, "y_true")
     yp = _as_1d_finite(y_prob, "y_prob")
@@ -76,10 +89,35 @@ def classification_metrics(y_true, y_prob, *, threshold: float = 0.5) -> dict:
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
     brier = float(np.mean((yp - yt) ** 2))
+    yp_clip = np.clip(yp, 1e-7, 1.0 - 1e-7)
+    log_loss = float(-np.mean(yt * np.log(yp_clip) + (1.0 - yt) * np.log(1.0 - yp_clip)))
+    ece = _expected_calibration_error(yt, yp, n_bins=10)
+
+    best_f1_summary = {"threshold": float(threshold), "precision": float(precision), "recall": float(recall), "f1": float(f1), "confusion_matrix": {"tp": tp, "fp": fp, "tn": tn, "fn": fn}}
+    for cand in np.linspace(0.05, 0.90, 18):
+        p_c = (yp >= cand).astype(int)
+        c_tp = int(np.sum((p_c == 1) & (y_int == 1)))
+        c_fp = int(np.sum((p_c == 1) & (y_int == 0)))
+        c_tn = int(np.sum((p_c == 0) & (y_int == 0)))
+        c_fn = int(np.sum((p_c == 0) & (y_int == 1)))
+        c_pr = c_tp / (c_tp + c_fp) if (c_tp + c_fp) > 0 else 0.0
+        c_rc = c_tp / (c_tp + c_fn) if (c_tp + c_fn) > 0 else 0.0
+        c_f1 = 2 * c_pr * c_rc / (c_pr + c_rc) if (c_pr + c_rc) > 0 else 0.0
+        if c_f1 > best_f1_summary["f1"]:
+            best_f1_summary = {
+                "threshold": round(float(cand), 2),
+                "precision": round(float(c_pr), 4),
+                "recall": round(float(c_rc), 4),
+                "f1": round(float(c_f1), 4),
+                "confusion_matrix": {"tp": c_tp, "fp": c_fp, "tn": c_tn, "fn": c_fn},
+            }
+
     return {
         "task_type": "classification",
         "n": int(len(yt)),
         "prevalence": float(np.mean(yt)),
+        "mean_predicted_prob": float(np.mean(yp)),
+        "max_predicted_prob": float(np.max(yp)),
         "threshold": float(threshold),
         "precision": float(precision),
         "recall": float(recall),
@@ -87,7 +125,10 @@ def classification_metrics(y_true, y_prob, *, threshold: float = 0.5) -> dict:
         "roc_auc": _roc_auc_binary(yt, yp),
         "pr_auc": _pr_auc_binary(yt, yp),
         "brier_score": brier,
+        "log_loss": log_loss,
+        "ece_10bin": ece,
         "confusion_matrix": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
+        "best_f1_summary": best_f1_summary,
     }
 
 

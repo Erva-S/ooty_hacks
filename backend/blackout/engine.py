@@ -37,6 +37,7 @@ CHECKPOINT_FEATURE_NAMES = [
     "therm_nbr3_recent",
     "therm_nbr5_hist_max",
     "therm_frontier_3",
+    "has_thermal_obs",
     "cutoff_step",
 ]
 
@@ -74,11 +75,15 @@ class BlackoutModel:
         y = ht["ignited_next_step"].to_numpy(dtype=float)
         return NumpyLogisticRegression(lr=0.25, l2=1e-2, max_iter=500, class_weight=None).fit(X, y, seed=2026)
 
-    def _calibrate_source_reliability(self) -> dict[str, float]:
-        """Measure per-source reliability using ONLY the labelled CAL01 scenario."""
+    def _calibrate_source_reliability(self, allowed_cutoff_steps: list[int] | None = None) -> dict[str, float]:
+        """Measure per-source reliability using ONLY the labelled CAL01 scenario (and training fold steps if provided)."""
         tp = self.bundle.thermal_clean
         tp_cal = tp[tp["scenario_id"] == "CAL01"]
         truth = self.bundle.cal_truth
+        if allowed_cutoff_steps is not None:
+            truth = truth[truth["cutoff_step"].isin(allowed_cutoff_steps)]
+            max_step = max(allowed_cutoff_steps) if allowed_cutoff_steps else 0
+            tp_cal = tp_cal[(tp_cal["event_step"].isin(allowed_cutoff_steps)) & (tp_cal["available_step"] <= max_step)]
         merged = tp_cal.merge(
             truth[["scenario_id", "cutoff_step", "cell_id", "burning_now"]],
             left_on=["scenario_id", "event_step", "cell_id"],
@@ -111,11 +116,19 @@ class BlackoutModel:
                 slope_deg = np.degrees(np.arctan((elev[tr, tc] - elev[sr, sc]) / dist))
                 self._slopes[(dr, dc)] = (slope_deg, dist)
 
-        scen_row = self.bundle.scenarios.iloc[0]
-        ign_r, ign_c = cell_id_to_rc(str(scen_row["initial_ignition_cell"]))
+        self._scenario_ignitions: dict[str, tuple[int, int]] = {}
+        self._dist_ign_by_scenario: dict[str, np.ndarray] = {}
         rr, cc = np.indices((GRID_ROWS, GRID_COLS))
-        self._dist_ign_m = np.sqrt((rr - ign_r) ** 2 + (cc - ign_c) ** 2) * CELL_SIZE_M
+        for _, srow in self.bundle.scenarios.iterrows():
+            sid = str(srow["scenario_id"])
+            ign_r, ign_c = cell_id_to_rc(str(srow["initial_ignition_cell"]))
+            self._scenario_ignitions[sid] = (ign_r, ign_c)
+            self._dist_ign_by_scenario[sid] = np.sqrt((rr - ign_r) ** 2 + (cc - ign_c) ** 2) * CELL_SIZE_M
+
+        default_scen = self.bundle.scenarios.iloc[0]
+        ign_r, ign_c = cell_id_to_rc(str(default_scen["initial_ignition_cell"]))
         self._ign_rc = (ign_r, ign_c)
+        self._dist_ign_m = np.sqrt((rr - ign_r) ** 2 + (cc - ign_c) ** 2) * CELL_SIZE_M
 
     def estimate_wind(self, scenario_id: str, cutoff_step: int, max_age: float = 6.0) -> dict:
         """Causal circular vector average of valid weather packets with available_step <= cutoff_step."""
@@ -193,8 +206,8 @@ class BlackoutModel:
         return new_active, new_affected
 
     def _physics_prior(self, scenario_id: str, cutoff_step: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Propagate belief strictly from initial ignition C2015 under causal wind schedule."""
-        ign_r, ign_c = self._ign_rc
+        """Propagate belief strictly from initial ignition under causal wind schedule."""
+        ign_r, ign_c = self._scenario_ignitions.get(scenario_id, self._ign_rc)
         active = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
         affected = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
         active[ign_r, ign_c] = 1.0
@@ -208,8 +221,8 @@ class BlackoutModel:
                 edge_cache[key] = self._edge_probs(*key)
             active, affected = self._step_belief(active, affected, edge_cache[key])
 
-        # Forecast 3 and 6 steps ahead using current causal wind estimate
-        wind_now = self.estimate_wind(scenario_id, cutoff_step)
+        # Forecast 3 and 6 steps ahead emphasizing the latest causal wind packets for rapid shifts
+        wind_now = self.estimate_wind(scenario_id, cutoff_step, max_age=2.5)
         edges_now = self._edge_probs(wind_now["wind_speed_m_s"], wind_now["wind_from_deg"])
         a_f, aff_f = active.copy(), affected.copy()
         aff_3 = aff_f.copy()
@@ -221,7 +234,12 @@ class BlackoutModel:
         p_new_6 = np.clip(aff_f - affected, 0.0, 1.0)
         return active, affected, p_new_3, p_new_6
 
-    def build_features(self, scenario_id: str, cutoff_step: int) -> tuple[np.ndarray, dict]:
+    def build_features(
+        self,
+        scenario_id: str,
+        cutoff_step: int,
+        source_reliability_override: dict[str, float] | None = None,
+    ) -> tuple[np.ndarray, dict]:
         tp = self.bundle.thermal_clean
         causal = tp[(tp["scenario_id"] == scenario_id) & (tp["available_step"] <= cutoff_step)]
         assert (causal["available_step"] <= cutoff_step).all(), "CAUSALITY VIOLATION"
@@ -233,14 +251,16 @@ class BlackoutModel:
         hist_sum = np.zeros(n_cells, dtype=float)
         hist_cnt = np.zeros(n_cells, dtype=float)
         hist_max = np.zeros(n_cells, dtype=float)
+        conflict_mask_flat = np.zeros(n_cells, dtype=bool)
         conflict_count = 0
+        rel_map = source_reliability_override or self.source_reliability
 
         if not causal.empty:
             idxs = causal["cell_idx"].to_numpy(dtype=int)
             vals = causal["value"].to_numpy(dtype=float)
             qh = causal["quality_hint"].to_numpy(dtype=float)
             srcs = causal["source_id"].to_numpy()
-            rel = np.array([self.source_reliability.get(str(s), 0.7) for s in srcs], dtype=float)
+            rel = np.array([rel_map.get(str(s), 0.7) for s in srcs], dtype=float)
             ages = (cutoff_step - causal["event_step"]).to_numpy(dtype=float)
             w_rec = rel * qh * np.exp(-ages / 4.0)
 
@@ -252,13 +272,19 @@ class BlackoutModel:
             np.maximum.at(hist_max, idxs, vals)
 
             grp = causal.groupby(["cell_idx", "event_step"])["value"].agg(["count", "min", "max"])
-            conflict_count = int(((grp["count"] >= 2) & ((grp["max"] - grp["min"]) > 0.4)).sum())
+            conf = grp[(grp["count"] >= 2) & ((grp["max"] - grp["min"]) > 0.4)]
+            conflict_count = int(len(conf))
+            for cid_idx, _ in conf.index:
+                conflict_mask_flat[int(cid_idx)] = True
 
         t_rec_mean = np.where(rec_den > 0, rec_num / np.maximum(rec_den, 1e-9), 0.0).reshape(GRID_ROWS, GRID_COLS)
         t_rec_max = rec_max.reshape(GRID_ROWS, GRID_COLS)
         t_hist_mean = np.where(hist_cnt > 0, hist_sum / np.maximum(hist_cnt, 1.0), 0.0).reshape(GRID_ROWS, GRID_COLS)
         t_hist_max = hist_max.reshape(GRID_ROWS, GRID_COLS)
         t_cnt = hist_cnt.reshape(GRID_ROWS, GRID_COLS)
+        has_obs = (t_cnt > 0).astype(float)
+        recency_grid = np.clip(rec_den.reshape(GRID_ROWS, GRID_COLS) / 0.65, 0.0, 1.0)
+        conflict_mask_grid = conflict_mask_flat.reshape(GRID_ROWS, GRID_COLS)
 
         nbr3_rec = _box_mean(t_rec_mean, 1)
         nbr5_hmax = _box_mean(t_hist_max, 2)
@@ -269,6 +295,7 @@ class BlackoutModel:
         phys_frontier_3 = _box_mean(phys_aff, 1) * (1.0 - phys_aff) * burnable_f
         therm_frontier_3 = _box_mean(t_rec_max, 1) * np.maximum(0.0, 1.0 - t_hist_max) * burnable_f
         wind = self.estimate_wind(scenario_id, cutoff_step)
+        dist_ign_m = self._dist_ign_by_scenario.get(scenario_id, self._dist_ign_m)
 
         planes = [
             phys_burn,
@@ -277,8 +304,8 @@ class BlackoutModel:
             phys_n6,
             phys_burned_out,
             phys_frontier_3,
-            self._dist_ign_m,
-            self._dist_ign_m / max(1.0, float(cutoff_step)),
+            dist_ign_m,
+            dist_ign_m / max(1.0, float(cutoff_step)),
             self.bundle.fuel,
             self.bundle.moisture,
             self.bundle.elevation_m,
@@ -290,6 +317,7 @@ class BlackoutModel:
             nbr3_rec,
             nbr5_hmax,
             therm_frontier_3,
+            has_obs,
             np.full((GRID_ROWS, GRID_COLS), float(cutoff_step)),
         ]
         X = np.stack(planes, axis=-1).reshape(n_cells, -1)
@@ -298,6 +326,9 @@ class BlackoutModel:
             "observed_cells_count": int(np.sum(hist_cnt > 0)),
             "sensor_conflicts_detected": conflict_count,
             "wind_estimate": wind,
+            "obs_present_grid": t_cnt > 0,
+            "recency_grid": recency_grid,
+            "conflict_mask_grid": conflict_mask_grid,
         }
         return X, meta
 
@@ -322,11 +353,16 @@ class BlackoutModel:
                 X_all, y_all, seed=2026
             )
 
-    def predict_from_features(self, X: np.ndarray, models: dict[str, NumpyLogisticRegression]) -> dict[str, np.ndarray]:
+    def predict_from_features(
+        self,
+        X: np.ndarray,
+        models: dict[str, NumpyLogisticRegression],
+        scenario_id: str = "CAL01",
+    ) -> dict[str, np.ndarray]:
         burnable = self.bundle.burnable
         pb = np.clip(models["burning_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         pa = np.clip(models["affected_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
-        ign_r, ign_c = self._ign_rc
+        ign_r, ign_c = self._scenario_ignitions.get(scenario_id, self._ign_rc)
         pa[ign_r, ign_c] = 1.0
         pa = np.maximum(pa, pb)
         p3 = np.clip(models["new_affected_3"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
@@ -334,14 +370,44 @@ class BlackoutModel:
         p6 = np.maximum(p6, p3)
         return {"p_burning_now": pb, "p_affected_now": pa, "p_new_30m": p3, "p_new_60m": p6}
 
-    def reconstruct_and_forecast(self, scenario_id: str, cutoff_step: int) -> dict:
+    def _compute_uncertainty_grid(
+        self,
+        pb: np.ndarray,
+        obs_present: np.ndarray,
+        recency: np.ndarray,
+        conflict_mask: np.ndarray,
+    ) -> tuple[np.ndarray, dict]:
+        """Combine aleatoric entropy with epistemic observation gaps, staleness, and multi-source conflict."""
+        u_aleatoric = np.clip(4.0 * pb * (1.0 - pb), 0.0, 1.0)
+        nbr_obs_cov = _box_mean(obs_present.astype(float), 2)
+        unobs_gap = np.where(obs_present, 0.36 * (1.0 - recency), 0.84 - 0.14 * nbr_obs_cov)
+        base_unc = np.maximum(unobs_gap, 0.55 * u_aleatoric + 0.45 * unobs_gap)
+        unc_burnable = np.clip(
+            np.where(conflict_mask, np.maximum(0.85, np.maximum(unobs_gap, u_aleatoric) + 0.25), base_unc),
+            0.0,
+            1.0,
+        )
+        unc = np.where(self.bundle.burnable, unc_burnable, 0.0)
+        unobserved_burnable = (~obs_present) & self.bundle.burnable
+        breakdown = {
+            "unobserved_burnable_cells": int(np.sum(unobserved_burnable)),
+            "observed_consistent_cells": int(np.sum(obs_present & (~conflict_mask) & self.bundle.burnable)),
+            "observed_conflicting_cells": int(np.sum(conflict_mask & self.bundle.burnable)),
+            "mean_epistemic_gap": round(float(np.mean(unobs_gap[self.bundle.burnable])), 4),
+            "mean_aleatoric_variance": round(float(np.mean(u_aleatoric[self.bundle.burnable])), 4),
+        }
+        return unc, breakdown
+
+    def _reconstruct_fields(self, scenario_id: str, cutoff_step: int) -> dict:
         if not self.target_models:
             self.fit_cal01_models()
         X, meta = self.build_features(scenario_id, cutoff_step)
-        preds = self.predict_from_features(X, self.target_models)
+        preds = self.predict_from_features(X, self.target_models, scenario_id=scenario_id)
         pb = preds["p_burning_now"]
-        unc = np.clip(4.0 * pb * (1.0 - pb), 0.0, 1.0)
-        dispatch = self._plan_dispatch(pb, preds["p_new_30m"], unc)
+        obs_present = meta.pop("obs_present_grid")
+        recency = meta.pop("recency_grid")
+        conflict_mask = meta.pop("conflict_mask_grid")
+        unc, unc_breakdown = self._compute_uncertainty_grid(pb, obs_present, recency, conflict_mask)
         return {
             "scenario_id": scenario_id,
             "cutoff_step": int(cutoff_step),
@@ -350,50 +416,191 @@ class BlackoutModel:
             "source_reliability": self.source_reliability,
             **preds,
             "uncertainty": unc,
-            "dispatch_plan": dispatch,
+            "uncertainty_breakdown": unc_breakdown,
         }
 
-    def _plan_dispatch(self, p_burn: np.ndarray, p_new_3: np.ndarray, uncertainty: np.ndarray) -> list[dict]:
-        priority = p_new_3 + 0.6 * p_burn + 0.15 * uncertainty
+    def reconstruct_and_forecast(self, scenario_id: str, cutoff_step: int) -> dict:
+        """Strictly causal checkpoint reconstruction with stateful capacity/cooldown constraint tracking across earlier steps."""
+        cps = sorted(
+            self.bundle.checkpoints[self.bundle.checkpoints["scenario_id"] == scenario_id]["cutoff_step"]
+            .astype(int)
+            .tolist()
+        )
+        prior_cps = [c for c in cps if c < int(cutoff_step)]
+        unit_states = {
+            u["unit_id"]: {
+                "current_row": u["start_row"],
+                "current_col": u["start_col"],
+                "current_cell": u["start_cell"],
+                "remaining_capacity": int(u["capacity_cells"]),
+                "cooldown_remaining_min": 0,
+                "cumulative_travel_m": 0.0,
+            }
+            for u in self.bundle.resources
+        }
+
+        prev_cp = None
+        for earlier_cp in prior_cps:
+            fields_prev = self._reconstruct_fields(scenario_id, earlier_cp)
+            dt_min = (earlier_cp - prev_cp) * 10 if prev_cp is not None else 120
+            next_idx = cps.index(earlier_cp) + 1
+            interval_min = (cps[next_idx] - earlier_cp) * 10 if next_idx < len(cps) else 120
+            self._plan_dispatch(
+                fields_prev["p_burning_now"],
+                fields_prev["p_new_30m"],
+                fields_prev["uncertainty"],
+                unit_states=unit_states,
+                interval_min=interval_min,
+                advance_state=True,
+                elapsed_since_last_min=dt_min if prev_cp is not None else 0,
+            )
+            prev_cp = earlier_cp
+
+        current_fields = self._reconstruct_fields(scenario_id, int(cutoff_step))
+        dt_now = (int(cutoff_step) - prev_cp) * 10 if prev_cp is not None else 0
+        dispatch = self._plan_dispatch(
+            current_fields["p_burning_now"],
+            current_fields["p_new_30m"],
+            current_fields["uncertainty"],
+            unit_states=unit_states,
+            interval_min=120,
+            advance_state=False,
+            elapsed_since_last_min=dt_now,
+        )
+        return {**current_fields, "dispatch_plan": dispatch}
+
+    def _plan_dispatch(
+        self,
+        p_burn: np.ndarray,
+        p_new_3: np.ndarray,
+        uncertainty: np.ndarray,
+        *,
+        unit_states: dict[str, dict] | None = None,
+        interval_min: int = 120,
+        advance_state: bool = False,
+        elapsed_since_last_min: int = 0,
+    ) -> list[dict]:
+        priority = p_new_3 + 0.6 * p_burn + 0.12 * (1.0 - np.clip(uncertainty, 0.0, 1.0)) * p_burn
         flat_order = np.argsort(-priority.reshape(-1))[:40]
-        candidates = [divmod(int(i), GRID_COLS) for i in flat_order if priority.reshape(-1)[i] > 0.05]
+        candidates = [divmod(int(i), GRID_COLS) for i in flat_order if priority.reshape(-1)[i] > 0.04]
         used: set[tuple[int, int]] = set()
         plan = []
         for u in self.bundle.resources:
-            best_cell, best_score, best_eta = None, -1.0, None
-            for r, c in candidates:
-                if (r, c) in used:
-                    continue
-                dist_m = float(np.hypot(r - u["start_row"], c - u["start_col"]) * CELL_SIZE_M)
-                eta_min = dist_m / max(1.0, u["speed_m_per_min"])
-                score = float(priority[r, c]) / (1.0 + eta_min / 30.0)
-                if score > best_score:
-                    best_score, best_cell, best_eta = score, (r, c), round(eta_min, 1)
-            if best_cell is not None:
-                used.add(best_cell)
-                r, c = best_cell
+            st = (
+                unit_states[u["unit_id"]]
+                if unit_states is not None
+                else {
+                    "current_row": u["start_row"],
+                    "current_col": u["start_col"],
+                    "current_cell": u["start_cell"],
+                    "remaining_capacity": int(u["capacity_cells"]),
+                    "cooldown_remaining_min": 0,
+                    "cumulative_travel_m": 0.0,
+                }
+            )
+            if elapsed_since_last_min > 0:
+                st["cooldown_remaining_min"] = max(0, st["cooldown_remaining_min"] - elapsed_since_last_min)
+
+            if st["remaining_capacity"] <= 0:
                 plan.append({
                     "unit_id": u["unit_id"],
                     "start_cell": u["start_cell"],
+                    "current_cell": st["current_cell"],
+                    "target_cell": None,
+                    "eta_min": None,
+                    "capacity_cells": u["capacity_cells"],
+                    "remaining_capacity": 0,
+                    "cooldown_min": u["cooldown_min"],
+                    "cooldown_remaining_min": st["cooldown_remaining_min"],
+                    "status": "DEPLETED",
+                    "constraint_compliant": True,
+                    "reason": "Operational suppression capacity exhausted (0 cells left)",
+                })
+                continue
+
+            if st["cooldown_remaining_min"] > 0:
+                cd_left = st["cooldown_remaining_min"]
+                if advance_state:
+                    st["cooldown_remaining_min"] = max(0, cd_left - interval_min)
+                plan.append({
+                    "unit_id": u["unit_id"],
+                    "start_cell": u["start_cell"],
+                    "current_cell": st["current_cell"],
+                    "target_cell": None,
+                    "eta_min": None,
+                    "capacity_cells": u["capacity_cells"],
+                    "remaining_capacity": st["remaining_capacity"],
+                    "cooldown_min": u["cooldown_min"],
+                    "cooldown_remaining_min": cd_left,
+                    "status": "COOLDOWN",
+                    "constraint_compliant": True,
+                    "reason": f"Unit recovering in mandatory cooldown ({cd_left}m remaining)",
+                })
+                continue
+
+            best_cell, best_score, best_eta, best_dist = None, -1.0, None, 0.0
+            for r, c in candidates:
+                if (r, c) in used:
+                    continue
+                dist_m = float(np.hypot(r - st["current_row"], c - st["current_col"]) * CELL_SIZE_M)
+                eta_min = dist_m / max(1.0, u["speed_m_per_min"])
+                score = float(priority[r, c]) / (1.0 + eta_min / 30.0)
+                if score > best_score:
+                    best_score, best_cell, best_eta, best_dist = score, (r, c), round(eta_min, 1), dist_m
+
+            if best_cell is not None:
+                used.add(best_cell)
+                r, c = best_cell
+                entry = {
+                    "unit_id": u["unit_id"],
+                    "start_cell": u["start_cell"],
+                    "current_cell": st["current_cell"],
                     "target_cell": rc_to_cell_id(r, c),
                     "target_row": r,
                     "target_col": c,
                     "eta_min": best_eta,
                     "capacity_cells": u["capacity_cells"],
+                    "remaining_capacity": st["remaining_capacity"],
                     "cooldown_min": u["cooldown_min"],
+                    "cooldown_remaining_min": 0,
+                    "status": "ASSIGNED",
+                    "constraint_compliant": True,
                     "p_burning_now": round(float(p_burn[r, c]), 4),
                     "p_new_30m": round(float(p_new_3[r, c]), 4),
                     "uncertainty": round(float(uncertainty[r, c]), 4),
                     "priority_score": round(best_score, 4),
-                })
+                }
+                plan.append(entry)
+                if advance_state:
+                    if best_eta <= interval_min:
+                        spent = min(st["remaining_capacity"], 2)
+                        st["remaining_capacity"] = max(0, st["remaining_capacity"] - spent)
+                        st["current_row"], st["current_col"] = r, c
+                        st["current_cell"] = rc_to_cell_id(r, c)
+                        st["cumulative_travel_m"] += best_dist
+                        cycle_end = best_eta + 20.0 + float(u["cooldown_min"])
+                        st["cooldown_remaining_min"] = max(0, int(round(cycle_end - interval_min)))
+                    else:
+                        # Move fractionally toward target during the checkpoint interval
+                        frac = min(1.0, interval_min / max(1e-6, best_eta))
+                        nr = int(round(st["current_row"] + frac * (r - st["current_row"])))
+                        nc = int(round(st["current_col"] + frac * (c - st["current_col"])))
+                        st["current_row"], st["current_col"] = nr, nc
+                        st["current_cell"] = rc_to_cell_id(nr, nc)
+                        st["cumulative_travel_m"] += best_dist * frac
             else:
                 plan.append({
                     "unit_id": u["unit_id"],
                     "start_cell": u["start_cell"],
+                    "current_cell": st["current_cell"],
                     "target_cell": None,
                     "eta_min": None,
                     "capacity_cells": u["capacity_cells"],
+                    "remaining_capacity": st["remaining_capacity"],
                     "cooldown_min": u["cooldown_min"],
+                    "cooldown_remaining_min": 0,
+                    "status": "STANDBY",
+                    "constraint_compliant": True,
                     "reason": "No high-priority target above threshold",
                 })
         return plan

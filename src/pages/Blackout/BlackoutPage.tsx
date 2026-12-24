@@ -69,6 +69,11 @@ export default function BlackoutPage() {
   const selectedCellIdx = selectedCell.row * 64 + selectedCell.col;
   const selectedCellId = coordToCellId(selectedCell.row, selectedCell.col);
 
+  const cellEvidenceQ = useQuery({
+    queryKey: ['blackout-cell-evidence', blackoutScenario, checkpointStep, selectedCellId],
+    queryFn: () => platformApi.observationsByCell(blackoutScenario, checkpointStep, selectedCellId),
+  });
+
   const estimateGrid = useMemo(() => {
     const s = stateQ.data;
     if (!s) return new Array<number>(4096).fill(0);
@@ -79,9 +84,11 @@ export default function BlackoutPage() {
   }, [stateQ.data, estimateTarget]);
 
   const evidencePacketsForCell = useMemo(() => {
+    const cellFeed = cellEvidenceQ.data?.thermal_packets;
+    if (cellFeed && cellFeed.length > 0) return cellFeed;
     const pkts = obsQ.data?.thermal_packets ?? [];
     return pkts.filter((p) => p.cell_id === selectedCellId);
-  }, [obsQ.data, selectedCellId]);
+  }, [cellEvidenceQ.data, obsQ.data, selectedCellId]);
 
   const filteredTablePackets = useMemo(() => {
     const pkts = obsQ.data?.thermal_packets ?? [];
@@ -273,6 +280,8 @@ export default function BlackoutPage() {
               mode="risk"
               selectedCell={selectedCell}
               onSelectCell={setSelectedCell}
+              missingMask={uncQ.data?.missing_observation_mask}
+              conflictIndices={obsQ.data?.conflict_cell_indices}
               confidenceLens={confidenceLens}
               uncertaintyValues={uncQ.data?.uncertainty_grid}
               showGridLines={showGridLines}
@@ -288,6 +297,9 @@ export default function BlackoutPage() {
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-[#EAB54D]" /> 25–49%
               </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-2.5 bg-[#66716B]" /> Unobserved Gap
+              </span>
               {confidenceLens && <span className="text-[#EAB54D]">Shaded where AI confidence is low</span>}
             </div>
           </PanelCard>
@@ -298,7 +310,7 @@ export default function BlackoutPage() {
               title="Panel C · Uncertainty & Gap"
               meta={`Mean ${(uncQ.data?.mean_uncertainty ?? 0).toFixed(3)}`}
               right={
-                <InfoTooltip text="Normalized binary entropy + sensor variance across DRONE_A, DRONE_B, GROUND_A, SAT_A." />
+                <InfoTooltip text="Combines observation absence/staleness, sensor conflicts, and burn ambiguity. Unmonitored blackout cells stay high-uncertainty." />
               }
             />
             <TerrainCanvas
@@ -338,18 +350,29 @@ export default function BlackoutPage() {
               </span>
             }
           />
-          <div className="grid grid-cols-2 gap-2 mb-3 font-mono text-xs">
+          <div className="grid grid-cols-3 gap-2 mb-3 font-mono text-xs">
+            <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2.5">
+              <div className="text-[10px] text-[var(--text-secondary)]">EVIDENCE STATUS</div>
+              <div className="text-xs mt-0.5 text-[#A8D5BA]">
+                {obsQ.data?.conflict_cell_indices.includes(selectedCellIdx)
+                  ? 'CONFLICTING'
+                  : obsQ.data?.observed_grid?.[selectedCellIdx] !== null &&
+                      obsQ.data?.observed_grid?.[selectedCellIdx] !== undefined
+                    ? 'OBSERVED'
+                    : 'INSUFFICIENT DATA'}
+              </div>
+            </div>
             <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2.5">
               <div className="text-[10px] text-[var(--text-secondary)]">OBSERVED THERMAL</div>
               <div className="text-sm text-[var(--text-primary)]">
                 {obsQ.data?.observed_grid?.[selectedCellIdx] !== null &&
                 obsQ.data?.observed_grid?.[selectedCellIdx] !== undefined
                   ? Number(obsQ.data.observed_grid[selectedCellIdx]).toFixed(3)
-                  : 'UNKNOWN (No Packet <= Cutoff)'}
+                  : 'UNKNOWN'}
               </div>
             </div>
             <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2.5">
-              <div className="text-[10px] text-[var(--text-secondary)]">INFERRED P(BURNING) / P(+30M)</div>
+              <div className="text-[10px] text-[var(--text-secondary)]">P(BURNING) / P(+30M)</div>
               <div className="text-sm text-[#F97316]">
                 {((stateQ.data?.p_burning_now?.[selectedCellIdx] ?? 0) * 100).toFixed(1)}% /{' '}
                 {((stateQ.data?.p_new_30m?.[selectedCellIdx] ?? 0) * 100).toFixed(1)}%
@@ -368,7 +391,7 @@ export default function BlackoutPage() {
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <th className="py-1.5 pr-3">PACKET</th>
-                    <th className="py-1.5 pr-3">SOURCE</th>
+                    <th className="py-1.5 pr-3">SOURCE / CSV</th>
                     <th className="py-1.5 pr-3">EVENT→AVAIL</th>
                     <th className="py-1.5 pr-3">THERMAL</th>
                     <th className="py-1.5">REL</th>
@@ -378,7 +401,9 @@ export default function BlackoutPage() {
                   {evidencePacketsForCell.slice(0, 6).map((p) => (
                     <tr key={p.packet_id} className="border-b border-[var(--border-subtle)]/50">
                       <td className="py-1.5 pr-3">{p.packet_id}</td>
-                      <td className="py-1.5 pr-3 text-[#A8D5BA]">{p.source_id}</td>
+                      <td className="py-1.5 pr-3 text-[#A8D5BA]">
+                        {p.source_id} <span className="text-[9px] text-[var(--text-secondary)]">({p.validation_status})</span>
+                      </td>
                       <td className="py-1.5 pr-3">
                         {p.event_step}→{p.available_step}
                       </td>
@@ -432,6 +457,24 @@ export default function BlackoutPage() {
             />
           ) : realityGapGrid ? (
             <div className="space-y-2">
+              {stateQ.data?.reality_gap_summary && (
+                <div className="grid grid-cols-3 gap-2 font-mono text-[10px]">
+                  <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2">
+                    <div className="text-[var(--text-secondary)]">MAE / RMSE</div>
+                    <div className="text-xs text-[var(--text-primary)]">
+                      {stateQ.data.reality_gap_summary.mae} / {stateQ.data.reality_gap_summary.rmse}
+                    </div>
+                  </div>
+                  <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2">
+                    <div className="text-[var(--text-secondary)]">TRUE AFFECTED</div>
+                    <div className="text-xs text-[#A8D5BA]">{stateQ.data.reality_gap_summary.truth_affected_cells} cells</div>
+                  </div>
+                  <div className="border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2">
+                    <div className="text-[var(--text-secondary)]">EST AFFECTED</div>
+                    <div className="text-xs text-[#F97316]">{stateQ.data.reality_gap_summary.est_affected_cells} cells</div>
+                  </div>
+                </div>
+              )}
               <TerrainCanvas
                 values={realityGapGrid}
                 mode="difference"

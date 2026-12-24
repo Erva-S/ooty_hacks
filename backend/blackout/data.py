@@ -102,7 +102,7 @@ def load_blackout_bundle(root: Path | None = None) -> BlackoutBundle:
     tp_clean["cell_idx"] = tp_clean["cell_id"].str[1:].astype(int)
     tp_clean["quality_hint"] = tp_clean["quality_hint"].fillna(0.5).clip(0.05, 1.0)
 
-    # 5. Weather packets (km/h->m/s, drop invalid wind_from_deg outside [0, 360) and nulls)
+    # 5. Weather packets (km/h->m/s, drop invalid wind_from_deg outside [0, 360), clean -999/out-of-range temp & RH)
     wp_raw = pd.read_csv(base / "weather_packets.csv")
     wp_total = len(wp_raw)
     wp_dups = int(wp_raw.duplicated("packet_id").sum())
@@ -121,6 +121,12 @@ def load_blackout_bundle(root: Path | None = None) -> BlackoutBundle:
         & (wp["available_step"] >= wp["event_step"])
     )
     wp_clean = wp.loc[wp_valid_mask].copy()
+    temp_bad = wp_clean["temp_c"].notna() & ((wp_clean["temp_c"] < -60.0) | (wp_clean["temp_c"] > 65.0))
+    rh_bad = wp_clean["humidity_pct"].notna() & ((wp_clean["humidity_pct"] < 0.0) | (wp_clean["humidity_pct"] > 100.0))
+    wp_temp_sentinel = int(temp_bad.sum())
+    wp_rh_sentinel = int(rh_bad.sum())
+    wp_clean.loc[temp_bad, "temp_c"] = np.nan
+    wp_clean.loc[rh_bad, "humidity_pct"] = np.nan
 
     # 6. Metadata & truth
     checkpoints = pd.read_csv(base / "checkpoints.csv")
@@ -158,6 +164,8 @@ def load_blackout_bundle(root: Path | None = None) -> BlackoutBundle:
             "null_wind_speed_dropped": wp_null_wind,
             "invalid_wind_direction_dropped": wp_bad_dir,
             "null_humidity_count": wp_null_rh,
+            "temp_c_sentinel_nulled": wp_temp_sentinel,
+            "humidity_sentinel_nulled": wp_rh_sentinel,
             "clean_rows": len(wp_clean),
             "kmh_converted_to_ms": int((wp_raw["speed_unit"] == "km/h").sum()),
         },

@@ -107,3 +107,73 @@ def test_platform_rest_endpoints_and_db_persistence(tmp_path: Path, monkeypatch)
         pref = client.put("/api/settings", json={"theme": "light", "playback_speed": 2.0})
         assert pref.status_code == 200 and pref.json()["theme"] == "light"
         assert client.get("/api/settings").json()["theme"] == "light"
+
+
+def test_audit_phase1_to_phase8_regressions(tmp_path: Path, monkeypatch):
+    """Regression suite covering epistemic UNKNOWNs, -999 weather sentinels, steady HTTP 200, stateful units, and CSV safety."""
+    from backend.blackout.data import load_blackout_bundle
+    from backend.blackout.engine import BlackoutModel
+
+    db_file = tmp_path / "test_regressions.db"
+    monkeypatch.setenv("FIRELINE_DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+
+    # Phase 4: -999 sentinels cleaned from weather_clean
+    b = load_blackout_bundle()
+    assert b.audit["weather_packets"]["temp_c_sentinel_nulled"] > 0
+    assert b.audit["weather_packets"]["humidity_sentinel_nulled"] > 0
+    valid_t = b.weather_clean["temp_c"].dropna()
+    valid_rh = b.weather_clean["humidity_pct"].dropna()
+    assert ((valid_t >= -60.0) & (valid_t <= 65.0)).all()
+    assert ((valid_rh >= 0.0) & (valid_rh <= 100.0)).all()
+
+    # Phase 1: Stateful capacity exhaustion / cooldown across BLACKOUT checkpoints
+    m = BlackoutModel(b)
+    m.fit_cal01_models()
+    d18 = {u["unit_id"]: u for u in m.reconstruct_and_forecast("BLIND01", 18)["dispatch_plan"]}
+    d54 = {u["unit_id"]: u for u in m.reconstruct_and_forecast("BLIND01", 54)["dispatch_plan"]}
+    assert d54["U4"]["remaining_capacity"] < d18["U4"]["remaining_capacity"]
+
+    with TestClient(app) as client:
+        # Phase 2: Epistemic UNKNOWN separation (unobserved burnable cells stay unknown, not safe low risk)
+        pred_b2 = client.get("/api/intelligence/predictions?scenario_id=BLIND02&cutoff_step=30&horizon_minutes=30").json()
+        assert pred_b2["class_counts"]["unknown"] > 500
+        unc_b2 = client.get("/api/intelligence/uncertainty?scenario_id=BLIND02&cutoff_step=30").json()
+        missing_vals = [u for u, miss in zip(unc_b2["uncertainty_grid"], unc_b2["missing_observation_mask"]) if miss and u > 0]
+        assert len(missing_vals) > 500
+        assert min(missing_vals) >= 0.65
+
+        # Phase 5: Selecting "steady" works cleanly (200 OK across all global routes; 404 on unknown)
+        for url in (
+            "/api/observations?scenario_id=steady&cutoff_step=12",
+            "/api/resources?scenario_id=steady&cutoff_step=12",
+            "/api/resources/history?scenario_id=steady",
+            "/api/intelligence/predictions?scenario_id=steady&cutoff_step=6&row=32&col=32",
+            "/api/intelligence/uncertainty?scenario_id=steady&cutoff_step=6",
+            "/api/simulation/steady/state?step=6",
+            "/api/datasets/thermal_packets/preview?scenario_id=steady&cutoff_step=12",
+        ):
+            r = client.get(url)
+            assert r.status_code == 200, (url, r.status_code, r.text)
+        assert client.get("/api/observations?scenario_id=DOES_NOT_EXIST").status_code == 404
+
+        # Phase 1: Official core_reference/terrain.csv paired comparison
+        cmp_res = client.post(
+            "/api/comparisons",
+            json={"name": "Official terrain run", "scenario_id": "steady", "baseline_strategy": "A", "alternative_strategy": "D", "steps": 6},
+        )
+        assert cmp_res.status_code == 201
+        assert cmp_res.json()["metrics"]["terrain_source"] == "core_reference/terrain.csv"
+
+        # Phase 8: CSV formula-injection neutralization
+        inj = client.post(
+            "/api/reports",
+            json={"report_type": "scenario_summary", "title": "=cmd|' /C calc'!A0", "scenario_id": "BLIND01", "cutoff_step": 30, "notes": "+SUM(1,1)"},
+        )
+        assert inj.status_code == 201
+        csv_body = client.get(f"/api/reports/{inj.json()['id']}?format=csv").text
+        assert "'=cmd" in csv_body
+        assert "'+SUM(1,1)" in csv_body
+
+        # Phase 8: Tightened CORS policy blocks arbitrary Vercel apps
+        bad_cors = client.options("/api/health", headers={"Origin": "https://evil-app.vercel.app", "Access-Control-Request-Method": "GET"})
+        assert bad_cors.headers.get("access-control-allow-origin") is None

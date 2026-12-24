@@ -3,7 +3,7 @@ from dataclasses import asdict
 import hashlib,json
 import numpy as np
 from backend.runtime import Session
-from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader
+from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader,OfficialTerrainLoader
 from backend.simulation.inputs import GridInput
 from backend.simulation.engine import Weather,BURNING
 from backend.evaluation.scenario_schema import SyntheticScenario
@@ -19,21 +19,22 @@ def fingerprint(scenario,include_seed=True):
 def identity(scenario):
     return scenario.scenario_id or "local-"+fingerprint(scenario)[:16]
 
-def prepare_grid(scenario):
-    source=SyntheticFixtureLoader().load()
+def prepare_grid(scenario,terrain_source:str="synthetic"):
+    source=OfficialTerrainLoader().load() if terrain_source=="official" else SyntheticFixtureLoader().load()
     env=scenario.environment
     fuel=source.fuel_fraction.copy() if env.fuel_fraction is None else np.full((64,64),env.fuel_fraction)
     moisture=source.moisture_fraction.copy() if env.moisture_fraction is None else np.full((64,64),env.moisture_fraction)
     mask=np.ones((64,64),dtype=bool)
     for cell in env.blocked_cells:mask[cell.row,cell.col]=False
+    origin="observed" if terrain_source=="official" else "synthetic"
     return GridInput(source.elevation_m,fuel,moisture,np.full((64,64),env.vegetation_factor),
-        identity(scenario),"synthetic",source.source_sha256,traversable=mask)
+        identity(scenario),origin,source.source_sha256,traversable=mask)
 
 class ScenarioSession(Session):
-    def __init__(self,scenario:SyntheticScenario,strategy="D",planner_config=None):
+    def __init__(self,scenario:SyntheticScenario,strategy="D",planner_config=None,terrain_source:str="synthetic"):
         self.scenario=scenario
         self.strategy_code=strategy
-        grid=prepare_grid(scenario)
+        grid=prepare_grid(scenario,terrain_source=terrain_source)
         super().__init__(seed=scenario.seed,strategy={"A":"none","B":"nearest","C":"optimized","D":"optimized"}[strategy],
             adaptation=strategy=="D",units=scenario.units,budget=scenario.budget_per_unit,
             ignitions=[(p.row,p.col) for p in scenario.ignitions],loader=ArrayLoader(grid),

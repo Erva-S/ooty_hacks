@@ -258,6 +258,13 @@ export default function ScenariosPage() {
             </PanelCard>
           </div>
 
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5">
+            <span>
+              ACTIVE TERRAIN: <strong className="text-[#A8D5BA]">{(activeComparison.metrics as { terrain_source?: string }).terrain_source ?? 'core_reference/terrain.csv'}</strong>
+            </span>
+            <span>Identical seed, slope &amp; weather schedule across both runs</span>
+          </div>
+
           {/* Synchronized Side-by-Side + Difference Lens */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <PanelCard>

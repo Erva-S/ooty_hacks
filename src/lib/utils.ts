@@ -19,6 +19,20 @@ export function formatLocalMetres(row: number, col: number): string {
   return `${col * 100}m E, ${row * 100}m N`;
 }
 
+export function csvSafeCell(val: unknown): string {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  let s = String(val);
+  const trimmed = s.replace(/^\u0000+/, '').trimStart();
+  if (trimmed.length > 0 && ['=', '+', '-', '@', '\t', '\r'].includes(trimmed[0])) {
+    s = `'${s}`;
+  }
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
 export function downloadTextFile(filename: string, content: string, mime = 'application/json') {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);

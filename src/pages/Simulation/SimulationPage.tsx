@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Play, RotateCcw } from 'lucide-react';
-import Dashboard from '../../components/Dashboard';
 import { TerrainCanvas, type TerrainCanvasMode } from '../../components/maps/TerrainCanvas';
 import { IntegrityBadge, PanelCard, PanelHeader, SkeletonBlock } from '../../components/ui/Primitives';
 import { coordToCellId, formatLocalMetres } from '../../lib/utils';
 import { platformApi } from '../../services/platformApi';
 import { usePlatformStore } from '../../stores/platformStore';
 
-const CHECKPOINTS = [18, 30, 42, 54, 66];
+const LegacySimulationDashboard = lazy(() => import('../../components/Dashboard'));
+
+const BLACKOUT_CHECKPOINTS = [18, 30, 42, 54, 66];
+const SYNTHETIC_STEPS = [0, 3, 6, 9, 12, 15, 18];
 
 type VisMode = 'terrain' | 'heat' | 'observed' | 'model' | 'uncertainty' | 'historical';
 
@@ -16,22 +18,25 @@ export default function SimulationPage() {
   const { activeScenarioId, checkpointStep, setCheckpointStep, selectedCell, setSelectedCell, showGridLines } =
     usePlatformStore();
 
+  const checkpoints = activeScenarioId === 'steady' ? SYNTHETIC_STEPS : BLACKOUT_CHECKPOINTS;
+  const activeStep = checkpoints.includes(checkpointStep) ? checkpointStep : checkpoints[Math.min(2, checkpoints.length - 1)];
+
   const [tab, setTab] = useState<'causal' | 'sandbox'>('causal');
   const [visMode, setVisMode] = useState<VisMode>('model');
 
   const terrainQ = useQuery({ queryKey: ['terrain', 'blackout'], queryFn: () => platformApi.terrain('blackout') });
   const stateQ = useQuery({
-    queryKey: ['simState', activeScenarioId, checkpointStep],
-    queryFn: () => platformApi.simulationState(activeScenarioId, checkpointStep),
+    queryKey: ['simState', activeScenarioId, activeStep],
+    queryFn: () => platformApi.simulationState(activeScenarioId, activeStep),
   });
   const obsQ = useQuery({
-    queryKey: ['observations', activeScenarioId, checkpointStep],
-    queryFn: () => platformApi.observations(activeScenarioId, checkpointStep),
+    queryKey: ['observations', activeScenarioId, activeStep],
+    queryFn: () => platformApi.observations(activeScenarioId, activeStep),
   });
 
-  // Innovation: Temporal Intelligence Lens across all 5 checkpoints for the selected cell
+  // Innovation: Temporal Intelligence Lens across scenario checkpoints for the selected cell
   const temporalQueries = useQueries({
-    queries: CHECKPOINTS.map((cp) => ({
+    queries: checkpoints.map((cp) => ({
       queryKey: ['simState', activeScenarioId, cp],
       queryFn: () => platformApi.simulationState(activeScenarioId, cp),
     })),
@@ -94,13 +99,15 @@ export default function SimulationPage() {
       </div>
 
       {tab === 'sandbox' ? (
-        <Dashboard variant="simulation" />
+        <Suspense fallback={<SkeletonBlock className="h-[480px]" />}>
+          <LegacySimulationDashboard variant="simulation" />
+        </Suspense>
       ) : (
         <div className="grid lg:grid-cols-12 gap-4">
           <PanelCard className="lg:col-span-7 space-y-4">
             <PanelHeader
               title="SCIENTIFIC CANVAS VIEWPORT"
-              meta={`${activeScenarioId} · STEP ${checkpointStep}`}
+              meta={`${activeScenarioId} · STEP ${activeStep}`}
               right={<IntegrityBadge status={st?.integrity?.includes('CAL01') ? 'Retrospectively evaluated' : 'Model-estimated'} />}
             />
 
@@ -147,18 +154,18 @@ export default function SimulationPage() {
 
             <div className="pt-2 border-t border-[var(--border-subtle)]">
               <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)] mb-2">
-                <span>TIMELINE SCRUBBER (T+{checkpointStep * 10} MIN)</span>
+                <span>TIMELINE SCRUBBER (T+{activeStep * 10} MIN)</span>
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setCheckpointStep(CHECKPOINTS[Math.min(CHECKPOINTS.length - 1, CHECKPOINTS.indexOf(checkpointStep) + 1)])}
+                    onClick={() => setCheckpointStep(checkpoints[Math.min(checkpoints.length - 1, Math.max(0, checkpoints.indexOf(activeStep)) + 1)])}
                     className="inline-flex items-center gap-1 border border-[var(--border-subtle)] px-2 py-0.5 text-[#A8D5BA]"
                   >
                     <Play size={11} /> STEP NEXT
                   </button>
                   <button
                     type="button"
-                    onClick={() => setCheckpointStep(18)}
+                    onClick={() => setCheckpointStep(checkpoints[0])}
                     className="inline-flex items-center gap-1 border border-[var(--border-subtle)] px-2 py-0.5"
                   >
                     <RotateCcw size={11} /> RESET
@@ -168,15 +175,15 @@ export default function SimulationPage() {
               <input
                 type="range"
                 min={0}
-                max={CHECKPOINTS.length - 1}
-                value={Math.max(0, CHECKPOINTS.indexOf(checkpointStep))}
-                onChange={(e) => setCheckpointStep(CHECKPOINTS[Number(e.target.value)] ?? 30)}
+                max={checkpoints.length - 1}
+                value={Math.max(0, checkpoints.indexOf(activeStep))}
+                onChange={(e) => setCheckpointStep(checkpoints[Number(e.target.value)] ?? checkpoints[0])}
                 aria-label="Simulation checkpoint scrubber"
                 className="w-full accent-[#F97316]"
               />
               <div className="flex justify-between font-mono text-[9px] text-[var(--text-secondary)] mt-1">
-                {CHECKPOINTS.map((cp) => (
-                  <button key={cp} type="button" onClick={() => setCheckpointStep(cp)} className={cp === checkpointStep ? 'text-[#F97316]' : ''}>
+                {checkpoints.map((cp) => (
+                  <button key={cp} type="button" onClick={() => setCheckpointStep(cp)} className={cp === activeStep ? 'text-[#F97316]' : ''}>
                     T+{cp * 10}m
                   </button>
                 ))}
@@ -242,7 +249,7 @@ export default function SimulationPage() {
                   <span>P(AFF)</span>
                   <span>UNCERT</span>
                 </div>
-                {CHECKPOINTS.map((cp, i) => {
+                {checkpoints.map((cp, i) => {
                   const data = temporalQueries[i]?.data;
                   const obsV = data?.observed_grid?.[idx];
                   const pb = data?.p_burning_now?.[idx];
@@ -254,7 +261,7 @@ export default function SimulationPage() {
                       type="button"
                       onClick={() => setCheckpointStep(cp)}
                       className={`w-full grid grid-cols-5 px-2.5 py-2 text-left hover:bg-[var(--bg-surface)] ${
-                        cp === checkpointStep ? 'bg-[#F97316]/12 text-[#F3F1E7]' : 'text-[var(--text-secondary)]'
+                        cp === activeStep ? 'bg-[#F97316]/12 text-[#F3F1E7]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       <span>T+{cp * 10}m</span>

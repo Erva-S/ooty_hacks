@@ -45,7 +45,7 @@ flowchart LR
 ### Frontend
 - **React 19**, **Vite 8**, **TypeScript**, **React Router**
 - **Tailwind CSS v4** (`@tailwindcss/vite`) + custom semantic design tokens (`#0B100D`, `#111914`, `#17211A`, `#F3F1E7`, `#477A5C`, `#A8D5BA`, `#F97316`, `#DC493A`, `#EAB54D`, `#66716B`)
-- **Typography**: Instrument Serif (editorial headings), Inter (UI telemetry), JetBrains Mono (coordinates, IDs, scientific metrics)
+- **Typography**: Locally bundled `@fontsource/instrument-serif`, `@fontsource/inter`, and `@fontsource/jetbrains-mono` (zero external CDN calls offline)
 - **State & Networking**: **TanStack Query**, **Axios**, **Zustand** (with `localStorage` preference persistence)
 - **Visualisation & Motion**: HTML5 **Canvas** (`TerrainCanvas`, `DifferenceSliderCanvas`), **MapLibre GL**, **Three.js**, **Recharts**, **GSAP**, **Framer Motion**, **Lucide React**
 
@@ -83,8 +83,8 @@ Open `http://127.0.0.1:5180/` in your browser.
 ## 5. Offline Demonstration Mode
 
 Every core workspace renders without internet connectivity:
-- Terrain elevation, vegetation fuel, and fuel moisture render natively onto local `64 × 64` HTML5 Canvas tiles (`100 m` cartesian resolution, `10-minute` intervals).
-- No external tile server is required; bundled poster, mountain imagery, and MP4 video live under `public/assets/`.
+- Terrain elevation, vegetation fuel, and fuel moisture render natively onto local `64 × 64` HTML5 Canvas tiles (`100 m` cartesian resolution, `10-minute` intervals) using `core_reference/terrain.csv`.
+- **Zero external font or tile CDN required**: `@fontsource` webfont binaries, imagery, and hero MP4 video (`public/assets/`) bundle directly into `dist/assets/`. MapLibre's optional online ESRI satellite toggle stays dormant offline.
 - Toggle **Force Offline Demonstration Mode** anytime in **Settings (`/settings`)** or launch Vite/Vitest without an active backend to run deterministically from bundled scientific fixtures.
 
 ---
@@ -146,7 +146,8 @@ Mandatory supplied dataset files discovered under `backend/data/raw/official/ext
 
 ### Legacy Engine & Real-Time Stream
 - `/api/v1/*`, `/api/blackout/*`, `/api/compare`, `/api/ml/status`
-- `WS /ws/simulation` — Streams simulation frames and status events without mislabeling historical playback as live field telemetry.
+- `WS /ws/simulation` — Connected via `src/hooks/useSimulationSocket.ts` (Vite `/ws` proxy) to stream simulation snapshots cleanly without mislabeling historical playback as live field telemetry.
+- **Security & Data Hygiene**: CSV exports escape formula-injection prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`); weather packets strip `-999` / out-of-range temperature and humidity sentinels before API delivery; CORS restricts access cleanly to local and configured deployment domains.
 
 ---
 

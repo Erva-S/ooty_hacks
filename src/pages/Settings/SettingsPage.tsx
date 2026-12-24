@@ -186,13 +186,13 @@ export default function SettingsPage() {
 
           <div>
             <label className="block font-mono text-[10px] text-[var(--text-secondary)] uppercase mb-1">
-              Local Dataset Directory
+              Official Local Dataset Root (Read-Only Pinned for Security)
             </label>
             <input
               type="text"
+              readOnly
               value={dataDirectory}
-              onChange={(e) => updatePreferences({ data_directory: e.target.value })}
-              className="w-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2 font-mono text-xs"
+              className="w-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2 font-mono text-xs text-[var(--text-secondary)] cursor-not-allowed"
             />
           </div>
 

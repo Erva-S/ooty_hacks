@@ -8,7 +8,7 @@ import {
   PanelHeader,
   SkeletonBlock,
 } from '../../components/ui/Primitives';
-import { downloadTextFile } from '../../lib/utils';
+import { csvSafeCell, downloadTextFile } from '../../lib/utils';
 import { platformApi } from '../../services/platformApi';
 import { usePlatformStore } from '../../stores/platformStore';
 
@@ -65,12 +65,13 @@ export default function ReportsPage() {
       dispatch_plan?: Array<Record<string, unknown>>;
     };
     const lines: string[] = ['section,key,value'];
-    lines.push(`metadata,report_id,${activeReport.id}`);
-    lines.push(`metadata,title,"${activeReport.title.replace(/"/g, '""')}"`);
-    lines.push(`metadata,scenario_id,${c.scenario_id ?? activeReport.scenario_id}`);
-    lines.push(`metadata,cutoff_step,${c.cutoff_step ?? checkpointStep}`);
+    lines.push(['metadata', 'report_id', activeReport.id].map(csvSafeCell).join(','));
+    lines.push(['metadata', 'title', activeReport.title].map(csvSafeCell).join(','));
+    lines.push(['metadata', 'notes', activeReport.notes ?? ''].map(csvSafeCell).join(','));
+    lines.push(['metadata', 'scenario_id', c.scenario_id ?? activeReport.scenario_id].map(csvSafeCell).join(','));
+    lines.push(['metadata', 'cutoff_step', c.cutoff_step ?? checkpointStep].map(csvSafeCell).join(','));
     for (const [k, v] of Object.entries(c.expected_totals ?? {})) {
-      lines.push(`forecast_totals,${k},${String(v)}`);
+      lines.push(['forecast_totals', k, v].map(csvSafeCell).join(','));
     }
     downloadTextFile(`${activeReport.id}.csv`, lines.join('\n'), 'text/csv');
     pushToast(`Exported ${activeReport.id}.csv`, 'success');

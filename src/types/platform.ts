@@ -65,6 +65,8 @@ export interface LocalTerrainGrid {
 export interface CausalPacketRecord {
   packet_id: string;
   source_id: string;
+  source_file?: string;
+  processing_stage?: string;
   cell_id: string;
   event_step: number;
   available_step: number;
@@ -106,6 +108,7 @@ export interface CausalObservationsResponse {
 export interface SimulationStateResponse {
   scenario_id: string;
   source_type: 'blackout' | 'simulation';
+  terrain_source?: string;
   step: number;
   elapsed_minutes: number;
   integrity: string;
@@ -116,10 +119,12 @@ export interface SimulationStateResponse {
   p_new_30m?: number[];
   p_new_60m?: number[];
   uncertainty?: number[];
+  uncertainty_breakdown?: Record<string, number>;
   state_grid?: number[];
   risk_grid?: number[];
   cal01_truth_burning?: number[] | null;
   cal01_truth_affected?: number[] | null;
+  reality_gap_summary?: { mae: number; rmse: number; truth_affected_cells: number; est_affected_cells: number } | null;
   dispatch_plan?: Array<Record<string, unknown>>;
   agents?: Array<Record<string, unknown>>;
   burned_hectares?: number;
@@ -141,6 +146,9 @@ export interface IntelligencePredictionsResponse {
   horizon_minutes: number;
   target_key: string;
   model_version: string;
+  target_base_rate?: number;
+  f1_tuned_threshold?: number;
+  above_tuned_watch_count?: number;
   risk_grid: number[];
   risk_classes: RiskBand[];
   class_counts: Record<RiskBand, number>;
@@ -161,6 +169,7 @@ export interface IntelligencePredictionsResponse {
     method: string;
     observed_thermal: number | null;
     conflict_detected: boolean;
+    evidence_status?: string;
     limitations: string;
     contributions: Array<{
       feature: string;
@@ -181,21 +190,26 @@ export interface IntelligenceUncertaintyResponse {
   mean_uncertainty: number;
   source_reliability: Record<string, number>;
   causality_rule: string;
+  uncertainty_breakdown?: Record<string, number>;
 }
 
 export interface PlatformResourceItem {
   unit_id: string;
   unit_type: string;
   start_cell: string;
+  current_cell?: string;
   speed_m_per_min: number;
   capacity_cells: number;
+  remaining_capacity?: number;
   cooldown_min: number;
+  cooldown_remaining_min?: number;
   status: string;
   assigned_scenario: string;
   cutoff_step: number;
   target_cell: string | null;
   eta_min: number | null;
   priority_score: number | null;
+  constraint_compliant?: boolean;
   review_status: 'PENDING_REVIEW' | 'APPROVED' | 'REVISION_REQUESTED' | 'REJECTED';
   review_notes: string;
 }

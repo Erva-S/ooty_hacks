@@ -137,11 +137,15 @@ export const TerrainCanvas = memo(function TerrainCanvas({
 
         if (confidenceLens && uncertaintyValues) {
           const unc = uncertaintyValues[idx] ?? 0;
-          ctx.fillStyle = isUnknown
-            ? '#66716B'
-            : isConflict
-              ? '#DC493A'
-              : `rgb(${Math.round(28 + unc * 206)}, ${Math.round(38 + unc * 142)}, ${Math.round(40 + (1 - unc) * 55)})`;
+          if (isConflict) {
+            ctx.fillStyle = '#DC493A';
+          } else if (isUnknown) {
+            ctx.fillStyle = '#66716B';
+          } else if (unc >= 0.7) {
+            ctx.fillStyle = '#EAB54D';
+          } else {
+            ctx.fillStyle = `rgb(${Math.round(22 + unc * 185)}, ${Math.round(34 + unc * 120)}, ${Math.round(36 + (1 - unc) * 40)})`;
+          }
         } else {
           ctx.fillStyle = getCellColor(raw, mode, isUnknown, isConflict);
         }

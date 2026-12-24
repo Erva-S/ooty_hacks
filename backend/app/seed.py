@@ -127,7 +127,12 @@ def ensure_seeded(db: Session) -> None:
             missing = int(audit.get("thermal_packets", {}).get("null_values_dropped", 0))
         elif did == "weather_packets":
             dups = int(audit.get("weather_packets", {}).get("duplicates_removed", 0))
-            missing = int(audit.get("weather_packets", {}).get("null_humidity_count", 0))
+            wp_aud = audit.get("weather_packets", {})
+            missing = int(
+                wp_aud.get("null_humidity_count", 0)
+                + wp_aud.get("temp_c_sentinel_nulled", 0)
+                + wp_aud.get("humidity_sentinel_nulled", 0)
+            )
         elif did == "historical_transitions":
             missing = int(audit.get("historical_transitions", {}).get("missing_moisture_imputed", 0))
 

@@ -275,8 +275,8 @@ export default function ResourcesPage() {
                 <tr className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <th className="py-2 pr-3">UNIT</th>
                   <th className="py-2 pr-3">TYPE</th>
-                  <th className="py-2 pr-3">START</th>
-                  <th className="py-2 pr-3">CAPACITY</th>
+                  <th className="py-2 pr-3">POS / START</th>
+                  <th className="py-2 pr-3">CAPACITY LEFT</th>
                   <th className="py-2 pr-3">COOLDOWN</th>
                   <th className="py-2 pr-3">STATUS</th>
                   <th className="py-2 pr-3">TARGET</th>
@@ -302,9 +302,13 @@ export default function ResourcesPage() {
                       </span>
                     </td>
                     <td className="py-2 pr-3">{u.unit_type}</td>
-                    <td className="py-2 pr-3">{u.start_cell}</td>
-                    <td className="py-2 pr-3">{u.capacity_cells}</td>
-                    <td className="py-2 pr-3">{u.cooldown_min}m</td>
+                    <td className="py-2 pr-3">{u.current_cell ?? u.start_cell}</td>
+                    <td className="py-2 pr-3">
+                      {u.remaining_capacity ?? u.capacity_cells}/{u.capacity_cells}
+                    </td>
+                    <td className="py-2 pr-3">
+                      {u.cooldown_remaining_min ? `${u.cooldown_remaining_min}m left` : `${u.cooldown_min}m max`}
+                    </td>
                     <td className="py-2 pr-3">{u.status}</td>
                     <td className="py-2 pr-3 text-[#F97316]">{u.target_cell ?? '—'}</td>
                     <td className="py-2 pr-3">{u.eta_min ? `${u.eta_min}m` : '—'}</td>

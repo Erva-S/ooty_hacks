@@ -7,7 +7,8 @@ import { cellIdToCoord, coordToCellId, formatLocalMetres } from '../../lib/utils
 import { platformApi } from '../../services/platformApi';
 import { usePlatformStore } from '../../stores/platformStore';
 
-const CHECKPOINTS = [18, 30, 42, 54, 66];
+const BLACKOUT_CHECKPOINTS = [18, 30, 42, 54, 66];
+const SYNTHETIC_STEPS = [0, 3, 6, 9, 12, 15, 18];
 
 type LayerId =
   | 'elevation'
@@ -44,6 +45,9 @@ export default function DashboardPage() {
     updatePreferences,
   } = usePlatformStore();
 
+  const checkpoints = activeScenarioId === 'steady' ? SYNTHETIC_STEPS : BLACKOUT_CHECKPOINTS;
+  const activeStep = checkpoints.includes(checkpointStep) ? checkpointStep : checkpoints[Math.min(2, checkpoints.length - 1)];
+
   const [activeLayer, setActiveLayer] = useState<LayerId>('state');
   const [showResourcesOverlay, setShowResourcesOverlay] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
@@ -51,28 +55,28 @@ export default function DashboardPage() {
 
   const terrainQ = useQuery({ queryKey: ['terrain', 'blackout'], queryFn: () => platformApi.terrain('blackout') });
   const stateQ = useQuery({
-    queryKey: ['simState', activeScenarioId, checkpointStep],
-    queryFn: () => platformApi.simulationState(activeScenarioId, checkpointStep),
+    queryKey: ['simState', activeScenarioId, activeStep],
+    queryFn: () => platformApi.simulationState(activeScenarioId, activeStep),
   });
   const obsQ = useQuery({
-    queryKey: ['observations', activeScenarioId, checkpointStep],
-    queryFn: () => platformApi.observations(activeScenarioId, checkpointStep),
+    queryKey: ['observations', activeScenarioId, activeStep],
+    queryFn: () => platformApi.observations(activeScenarioId, activeStep),
   });
   const resQ = useQuery({
-    queryKey: ['resources', activeScenarioId, checkpointStep],
-    queryFn: () => platformApi.resources(activeScenarioId, checkpointStep),
+    queryKey: ['resources', activeScenarioId, activeStep],
+    queryFn: () => platformApi.resources(activeScenarioId, activeStep),
   });
 
   useEffect(() => {
     if (!playing) return;
     const ms = Math.round(1400 / playbackSpeed);
     const id = window.setInterval(() => {
-      const idx = CHECKPOINTS.indexOf(checkpointStep);
-      const next = CHECKPOINTS[(idx + 1) % CHECKPOINTS.length];
+      const idx = checkpoints.indexOf(activeStep);
+      const next = checkpoints[(idx + 1) % checkpoints.length];
       setCheckpointStep(next);
     }, ms);
     return () => window.clearInterval(id);
-  }, [playing, playbackSpeed, checkpointStep, setCheckpointStep]);
+  }, [playing, playbackSpeed, activeStep, checkpoints, setCheckpointStep]);
 
   const st = stateQ.data;
   const obs = obsQ.data;
@@ -91,11 +95,14 @@ export default function DashboardPage() {
   }, [activeLayer, terr, obs, st]);
 
   const missingMask = useMemo(() => {
-    if (activeLayer === 'observations' || activeLayer === 'coverage') {
+    if (
+      activeScenarioId !== 'steady' &&
+      (activeLayer === 'observations' || activeLayer === 'coverage' || activeLayer === 'uncertainty' || confidenceLens)
+    ) {
       return (obs?.observed_grid ?? []).map((v) => v === null);
     }
     return undefined;
-  }, [activeLayer, obs]);
+  }, [activeScenarioId, activeLayer, obs, confidenceLens]);
 
   const markers = useMemo(() => {
     if (!showResourcesOverlay) return [];
@@ -143,7 +150,7 @@ export default function DashboardPage() {
           </h1>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
             Scenario <span className="font-mono text-[var(--text-primary)]">{activeScenarioId}</span> · Checkpoint{' '}
-            <span className="font-mono text-[var(--text-primary)]">T+{checkpointStep * 10} min</span> · Local Grid (6,400m × 6,400m)
+            <span className="font-mono text-[var(--text-primary)]">T+{activeStep * 10} min</span> · Local Grid (6,400m × 6,400m)
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -172,7 +179,7 @@ export default function DashboardPage() {
           { label: 'UNITS ASSIGNED', val: `${metrics.assigned} / ${metrics.totalUnits}`, tag: 'U1–U6 Fleet' },
           { label: 'OBS COVERAGE', val: `${metrics.coveragePct.toFixed(1)}%`, tag: `${obs?.observed_cells_count ?? 0}/4096` },
           { label: 'MEAN UNCERTAINTY', val: `${(metrics.meanUnc * 100).toFixed(1)}%`, tag: `${obs?.conflict_cells_count ?? 0} conflicts` },
-          { label: 'TIMESTAMP', val: `T+${checkpointStep * 10}m`, tag: `Step ${checkpointStep}` },
+          { label: 'TIMESTAMP', val: `T+${activeStep * 10}m`, tag: `Step ${activeStep}` },
         ].map((m) => (
           <div key={m.label} className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
             <div className="font-mono text-[9px] tracking-[0.12em] text-[var(--text-secondary)]">{m.label}</div>
@@ -321,8 +328,8 @@ export default function DashboardPage() {
               type="button"
               aria-label="Previous checkpoint"
               onClick={() => {
-                const idx = CHECKPOINTS.indexOf(checkpointStep);
-                setCheckpointStep(CHECKPOINTS[Math.max(0, idx - 1)]);
+                const idx = checkpoints.indexOf(activeStep);
+                setCheckpointStep(checkpoints[Math.max(0, idx - 1)]);
               }}
               className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
             >
@@ -340,8 +347,8 @@ export default function DashboardPage() {
               type="button"
               aria-label="Next checkpoint"
               onClick={() => {
-                const idx = CHECKPOINTS.indexOf(checkpointStep);
-                setCheckpointStep(CHECKPOINTS[Math.min(CHECKPOINTS.length - 1, idx + 1)]);
+                const idx = checkpoints.indexOf(activeStep);
+                setCheckpointStep(checkpoints[Math.min(checkpoints.length - 1, idx + 1)]);
               }}
               className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
             >
@@ -352,7 +359,7 @@ export default function DashboardPage() {
               aria-label="Reset checkpoint"
               onClick={() => {
                 setPlaying(false);
-                setCheckpointStep(CHECKPOINTS[0]);
+                setCheckpointStep(checkpoints[0]);
               }}
               className="p-2 border border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
             >
@@ -374,13 +381,13 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {CHECKPOINTS.map((cp) => (
+            {checkpoints.map((cp) => (
               <button
                 key={cp}
                 type="button"
                 onClick={() => setCheckpointStep(cp)}
                 className={`px-3 py-1.5 border font-mono text-[10px] ${
-                  checkpointStep === cp
+                  activeStep === cp
                     ? 'border-[#F97316] bg-[#F97316]/20 text-[#F3F1E7]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
                 }`}
