@@ -42,4 +42,4 @@ npm run build
 - `/analytics` — Recharts baseline vs optimised comparison, A/B/C/D multi-seed benchmark, and JSON export
 - `/datasets` — preprocessed core & supplementary dataset inventory with expandable provenance
 - FastAPI: `/api/v1/*`, `/api/blackout/*`, `/api/stress/*`, `/api/compare`, `/api/ml/status`, `/api/health`
-- Vercel serverless entrypoint: [api/index.py](./api/index.py) configured via [vercel.json](./vercel.json)
+- Vercel production deployment: `https://fireguard-fireline.vercel.app` via [api/index.py](./api/index.py) and [vercel.json](./vercel.json)
