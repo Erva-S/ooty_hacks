@@ -1,0 +1,425 @@
+{
+  "status": "PASS",
+  "official_archive_filename": "PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip",
+  "archive_bytes": 1250046,
+  "archive_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+  "downloaded_source_hash_matches": true,
+  "every_archive_csv_extracted_byte_identically": true,
+  "archive_member_count": 10,
+  "files": [
+    {
+      "filename": "calibration_truth.csv",
+      "archive_bytes": 512096,
+      "archive_member_sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 20480,
+      "columns": [
+        "scenario_id",
+        "cutoff_step",
+        "cell_id",
+        "burning_now",
+        "affected_now",
+        "new_affected_3",
+        "new_affected_6",
+        "burnable"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "cutoff_step": "int64",
+        "cell_id": "str",
+        "burning_now": "int64",
+        "affected_now": "int64",
+        "new_affected_3": "int64",
+        "new_affected_6": "int64",
+        "burnable": "int64"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "cutoff_step": 0,
+        "cell_id": 0,
+        "burning_now": 0,
+        "affected_now": 0,
+        "new_affected_3": 0,
+        "new_affected_6": 0,
+        "burnable": 0
+      },
+      "duplicate_whole_rows": 0
+    },
+    {
+      "filename": "checkpoints.csv",
+      "archive_bytes": 363,
+      "archive_member_sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 15,
+      "columns": [
+        "scenario_id",
+        "cutoff_step",
+        "cutoff_minute",
+        "forecast_horizon_steps_1",
+        "forecast_horizon_steps_2"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "cutoff_step": "int64",
+        "cutoff_minute": "int64",
+        "forecast_horizon_steps_1": "int64",
+        "forecast_horizon_steps_2": "int64"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "cutoff_step": 0,
+        "cutoff_minute": 0,
+        "forecast_horizon_steps_1": 0,
+        "forecast_horizon_steps_2": 0
+      },
+      "duplicate_whole_rows": 0
+    },
+    {
+      "filename": "core_reference/historical_transitions.csv",
+      "archive_bytes": 422732,
+      "archive_member_sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 12120,
+      "columns": [
+        "scenario_id",
+        "fuel_density",
+        "moisture",
+        "slope_deg",
+        "wind_toward_target_ms",
+        "distance_m",
+        "ignited_next_step"
+      ],
+      "dtypes": {
+        "scenario_id": "int64",
+        "fuel_density": "float64",
+        "moisture": "float64",
+        "slope_deg": "float64",
+        "wind_toward_target_ms": "float64",
+        "distance_m": "float64",
+        "ignited_next_step": "int64"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "fuel_density": 0,
+        "moisture": 303,
+        "slope_deg": 0,
+        "wind_toward_target_ms": 0,
+        "distance_m": 0,
+        "ignited_next_step": 0
+      },
+      "duplicate_whole_rows": 120
+    },
+    {
+      "filename": "core_reference/resources.csv",
+      "archive_bytes": 169,
+      "archive_member_sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 6,
+      "columns": [
+        "unit_id",
+        "start_cell",
+        "speed_m_per_min",
+        "capacity_cells",
+        "cooldown_min"
+      ],
+      "dtypes": {
+        "unit_id": "str",
+        "start_cell": "str",
+        "speed_m_per_min": "int64",
+        "capacity_cells": "int64",
+        "cooldown_min": "int64"
+      },
+      "missing_by_column": {
+        "unit_id": 0,
+        "start_cell": 0,
+        "speed_m_per_min": 0,
+        "capacity_cells": 0,
+        "cooldown_min": 0
+      },
+      "duplicate_whole_rows": 0
+    },
+    {
+      "filename": "core_reference/terrain.csv",
+      "archive_bytes": 183777,
+      "archive_member_sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 4186,
+      "columns": [
+        "cell_id",
+        "x_m",
+        "y_m",
+        "elevation",
+        "elevation_unit",
+        "fuel_density",
+        "fuel_moisture",
+        "land_cover"
+      ],
+      "dtypes": {
+        "cell_id": "str",
+        "x_m": "int64",
+        "y_m": "int64",
+        "elevation": "float64",
+        "elevation_unit": "str",
+        "fuel_density": "float64",
+        "fuel_moisture": "float64",
+        "land_cover": "str"
+      },
+      "missing_by_column": {
+        "cell_id": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "elevation": 0,
+        "elevation_unit": 0,
+        "fuel_density": 0,
+        "fuel_moisture": 134,
+        "land_cover": 0
+      },
+      "duplicate_whole_rows": 90
+    },
+    {
+      "filename": "core_reference/weather.csv",
+      "archive_bytes": 70857,
+      "archive_member_sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 1571,
+      "columns": [
+        "station_id",
+        "hour",
+        "x_m",
+        "y_m",
+        "wind_speed",
+        "speed_unit",
+        "wind_from_deg",
+        "temp_c",
+        "humidity_pct"
+      ],
+      "dtypes": {
+        "station_id": "str",
+        "hour": "int64",
+        "x_m": "int64",
+        "y_m": "int64",
+        "wind_speed": "float64",
+        "speed_unit": "str",
+        "wind_from_deg": "float64",
+        "temp_c": "float64",
+        "humidity_pct": "float64"
+      },
+      "missing_by_column": {
+        "station_id": 0,
+        "hour": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "wind_speed": 75,
+        "speed_unit": 0,
+        "wind_from_deg": 0,
+        "temp_c": 0,
+        "humidity_pct": 0
+      },
+      "duplicate_whole_rows": 35
+    },
+    {
+      "filename": "scenario_catalog.csv",
+      "archive_bytes": 148,
+      "archive_member_sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 3,
+      "columns": [
+        "scenario_id",
+        "split",
+        "initial_step",
+        "last_truth_step",
+        "initial_ignition_cell"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "split": "str",
+        "initial_step": "int64",
+        "last_truth_step": "int64",
+        "initial_ignition_cell": "str"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "split": 0,
+        "initial_step": 0,
+        "last_truth_step": 0,
+        "initial_ignition_cell": 0
+      },
+      "duplicate_whole_rows": 0
+    },
+    {
+      "filename": "sensor_sources.csv",
+      "archive_bytes": 409,
+      "archive_member_sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 4,
+      "columns": [
+        "source_id",
+        "sensor_type",
+        "thermal_units",
+        "description"
+      ],
+      "dtypes": {
+        "source_id": "str",
+        "sensor_type": "str",
+        "thermal_units": "str",
+        "description": "str"
+      },
+      "missing_by_column": {
+        "source_id": 0,
+        "sensor_type": 0,
+        "thermal_units": 0,
+        "description": 0
+      },
+      "duplicate_whole_rows": 0
+    },
+    {
+      "filename": "thermal_packets.csv",
+      "archive_bytes": 3693413,
+      "archive_member_sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 60533,
+      "columns": [
+        "scenario_id",
+        "packet_id",
+        "source_id",
+        "cell_id",
+        "event_step",
+        "available_step",
+        "thermal_value",
+        "thermal_unit",
+        "quality_hint"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "packet_id": "str",
+        "source_id": "str",
+        "cell_id": "str",
+        "event_step": "int64",
+        "available_step": "int64",
+        "thermal_value": "float64",
+        "thermal_unit": "str",
+        "quality_hint": "float64"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "packet_id": 0,
+        "source_id": 0,
+        "cell_id": 0,
+        "event_step": 0,
+        "available_step": 0,
+        "thermal_value": 1977,
+        "thermal_unit": 0,
+        "quality_hint": 0
+      },
+      "duplicate_whole_rows": 1354
+    },
+    {
+      "filename": "weather_packets.csv",
+      "archive_bytes": 298769,
+      "archive_member_sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464",
+      "extracted_present": true,
+      "extracted_matches_archive": true,
+      "rows": 4087,
+      "columns": [
+        "scenario_id",
+        "packet_id",
+        "station_id",
+        "event_step",
+        "available_step",
+        "x_m",
+        "y_m",
+        "wind_speed",
+        "speed_unit",
+        "wind_from_deg",
+        "temp_c",
+        "humidity_pct"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "packet_id": "str",
+        "station_id": "str",
+        "event_step": "int64",
+        "available_step": "int64",
+        "x_m": "int64",
+        "y_m": "int64",
+        "wind_speed": "float64",
+        "speed_unit": "str",
+        "wind_from_deg": "float64",
+        "temp_c": "float64",
+        "humidity_pct": "float64"
+      },
+      "missing_by_column": {
+        "scenario_id": 0,
+        "packet_id": 0,
+        "station_id": 0,
+        "event_step": 0,
+        "available_step": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "wind_speed": 189,
+        "speed_unit": 0,
+        "wind_from_deg": 166,
+        "temp_c": 202,
+        "humidity_pct": 164
+      },
+      "duplicate_whole_rows": 171
+    }
+  ],
+  "preprocessing_is_non_destructive": true,
+  "preprocessing_report": {
+    "zip_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+    "terrain": {
+      "raw_rows": 4186,
+      "unique_cells": 4096,
+      "duplicates_removed": 90,
+      "elevation_ft_converted_to_m": 180,
+      "fuel_sentinel_imputed": 70
+    },
+    "historical_transitions": {
+      "rows": 12120,
+      "positive_rate": 0.19686468646864685,
+      "missing_moisture_imputed": 303
+    },
+    "thermal_packets": {
+      "raw_rows": 60533,
+      "duplicates_removed": 1354,
+      "null_values_dropped": 1923,
+      "out_of_range_artifacts_dropped": 3089,
+      "clean_rows": 54167,
+      "pct_converted_to_fraction": 27778,
+      "sources": {
+        "GROUND_A": 16919,
+        "DRONE_A": 12484,
+        "SAT_A": 12480,
+        "DRONE_B": 12284
+      }
+    },
+    "weather_packets": {
+      "raw_rows": 4087,
+      "duplicates_removed": 171,
+      "null_wind_speed_dropped": 177,
+      "invalid_wind_direction_dropped": 186,
+      "null_humidity_count": 159,
+      "temp_c_sentinel_nulled": 48,
+      "humidity_sentinel_nulled": 129,
+      "clean_rows": 3287,
+      "kmh_converted_to_ms": 2063
+    },
+    "resources_count": 6,
+    "checkpoints_count": 15,
+    "calibration_truth_rows": 20480
+  },
+  "limitations": [
+    "The original ZIP is locally present and hash-matches the downloaded source; it is excluded by Git and .vercelignore, while all ten extracted CSV members are tracked. The deployment's actual file set could not be inspected.",
+    "Original source PDFs are not distributed inside this checkout; the audit used PS1_1.pdf and the participant release supplied in the local Downloads folder."
+  ]
+}

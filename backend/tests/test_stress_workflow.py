@@ -50,27 +50,32 @@ def test_failure_recorded_not_hidden(monkeypatch):
     assert all(r["run_status"]=="execution_failure" and "controlled" in r["error"] for r in results)
 
 def test_stress_api_lifecycle_and_isolation(tmp_path,monkeypatch):
+    import backend.main as bm
+    prev_session=bm.session
     path=tmp_path/"catalog.json";path.write_text(json.dumps([row()]))
     monkeypatch.setenv("FIRELINE_SCENARIO_FILE",str(path))
     monkeypatch.setenv("FIRELINE_BENCHMARK_DIR",str(tmp_path/"runs"))
-    with TestClient(app) as client:
-        client.post("/api/simulation/reset",json={})
-        scenarios=client.get("/api/stress/scenarios").json()["scenarios"]
-        sid=scenarios[0]["scenario_id"]
-        loaded=client.post(f"/api/stress/scenarios/{sid}/load",json={"strategy":"D"})
-        assert loaded.status_code==200
-        before=client.get("/api/grid").json()
-        result=client.post("/api/stress/benchmarks",json={"scenario_ids":[sid]})
-        assert result.status_code==200
-        assert before==client.get("/api/grid").json()
-        bid=result.json()["local_benchmark_id"]
-        assert client.get(f"/api/stress/benchmarks/{bid}").status_code==200
-        assert client.post("/api/simulation/step",json={"steps":5}).status_code==409
-        finished=client.post("/api/simulation/step",json={"steps":4})
-        assert finished.status_code==200 and finished.json()["status"]=="completed"
-        reset=client.post("/api/simulation/reset",json={})
-        assert reset.json()["timestep"]==0
-        assert client.get("/api/stress/scenarios/unknown").status_code==404
+    try:
+        with TestClient(app) as client:
+            client.post("/api/simulation/reset",json={})
+            scenarios=client.get("/api/stress/scenarios").json()["scenarios"]
+            sid=scenarios[0]["scenario_id"]
+            loaded=client.post(f"/api/stress/scenarios/{sid}/load",json={"strategy":"D"})
+            assert loaded.status_code==200
+            before=client.get("/api/grid").json()
+            result=client.post("/api/stress/benchmarks",json={"scenario_ids":[sid]})
+            assert result.status_code==200
+            assert before==client.get("/api/grid").json()
+            bid=result.json()["local_benchmark_id"]
+            assert client.get(f"/api/stress/benchmarks/{bid}").status_code==200
+            assert client.post("/api/simulation/step",json={"steps":5}).status_code==409
+            finished=client.post("/api/simulation/step",json={"steps":4})
+            assert finished.status_code==200 and finished.json()["status"]=="completed"
+            reset=client.post("/api/simulation/reset",json={})
+            assert reset.json()["timestep"]==0
+            assert client.get("/api/stress/scenarios/unknown").status_code==404
+    finally:
+        bm.session=prev_session
 
 def test_stress_runs_offline(monkeypatch):
     import socket

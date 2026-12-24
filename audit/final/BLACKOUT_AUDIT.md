@@ -1,0 +1,5 @@
+# BLACKOUT examination
+
+Official archive files and generated output were checked locally. Causal packet filtering uses `available_step <= cutoff_step`; event time is distinct and used for measurement age/association. The source has explicit uncertainty calculations and the UI includes Confidence Lens and per-cell evidence components, but a complete interaction-by-interaction browser examination was not completed. Dispatch records preserve the six official units and expose state tracking; a full transition replay against every rule remains unverified. Missingness is not itself evidence of safety in the Blackout uncertainty path. Confidence values are model outputs, not independently validated probabilities of correctness. Reality Gap, Temporal Lens, and complete Evidence Trail source-record fidelity remain only source-inspected, not fully browser-verified. See `audit/RESOURCE_COMPLIANCE.json`, `audit/DATA_LEAKAGE_REPORT.md`, and `reports/blackout/data_audit.json`.
+
+Current local output includes only BLIND01/BLIND02 forecast estimates at supplied checkpoints; no blind truth metrics are claimed.

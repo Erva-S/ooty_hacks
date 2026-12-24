@@ -1,0 +1,14 @@
+{
+  "status": "PARTIAL",
+  "frontend_build": {
+    "largest_chunk": "Dashboard-Do7Bfc9N.js",
+    "largest_chunk_minified_bytes": 1980230,
+    "largest_chunk_gzip_bytes": 527790,
+    "reported_warning": "chunk exceeds 500 kB"
+  },
+  "blackout_benchmark_rerun_seconds": 44.7,
+  "backend_startup_seconds": "NOT MEASURED",
+  "api_response_latency": "NOT MEASURED",
+  "memory": "NOT MEASURED",
+  "official_runtime_or_memory_limits": "No limit was located in supplied source documents"
+}

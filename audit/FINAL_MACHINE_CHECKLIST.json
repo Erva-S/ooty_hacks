@@ -1,0 +1,190 @@
+{
+  "mandatory_readiness": "PARTIAL",
+  "scientific_output_readiness": "PARTIAL",
+  "software_and_package_readiness": "UNVERIFIED",
+  "checks": [
+    {
+      "check": "F-01",
+      "status": "PASS",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout terrain normalizes to 4096 unique cells; report data_audit.json.",
+      "limitation": ""
+    },
+    {
+      "check": "F-02",
+      "status": "PASS",
+      "source": "PS1_1.pdf",
+      "evidence": "Grid and CELL_SIZE_M constants are 100; local-coordinate data inspected.",
+      "limitation": ""
+    },
+    {
+      "check": "F-03",
+      "status": "PASS",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout checkpoints convert cutoff_step × 10 to minutes.",
+      "limitation": ""
+    },
+    {
+      "check": "F-04",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout pipeline reads supplied core_reference terrain/resources/weather; main runtime and v1 API instantiate SyntheticFixtureLoader.",
+      "limitation": "Main Fireline simulation is not wired to the official core datasets."
+    },
+    {
+      "check": "F-05",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Backend dependencies are local; GridMap contains an ArcGIS World Imagery tile URL.",
+      "limitation": "No network-disabled end-to-end run was performed; external imagery may require connectivity."
+    },
+    {
+      "check": "F-06",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Benchmark modules and reports exist.",
+      "limitation": "This audit has not rerun the complete multi-seed A–D comparison yet."
+    },
+    {
+      "check": "F-07",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Five-fold leave-one-checkpoint-out CAL01 metrics generated; rare-task F1 is 0 at threshold 0.5.",
+      "limitation": "Blind scenario truth is not used for evaluation and no blind accuracy is claimed."
+    },
+    {
+      "check": "F-08",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Six resource records are used; the planner tracks capacity, cooldown state and travel-time ETA, and marks checkpoint assignments constraint-compliant.",
+      "limitation": "This audit did not independently simulate the full sequence of resource-state transitions against every official operational rule."
+    },
+    {
+      "check": "F-09",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Local benchmark and API require no cloud inference.",
+      "limitation": "External imagery code exists and no isolated-network test was run."
+    },
+    {
+      "check": "F-10",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Simulator, predictive models, resource logic and UI exist.",
+      "limitation": "Main simulation uses synthetic fixtures; the evaluated Blackout model is a separate pipeline."
+    },
+    {
+      "check": "F-11",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout loader audits and normalizes official archive data.",
+      "limitation": "Core Fireline runtime still loads synthetic_grid.csv."
+    },
+    {
+      "check": "F-12",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout loader drops duplicates, converts units and imputes/excludes invalids; data audit records counts.",
+      "limitation": "Full integration of the core dataset into the main simulation is not complete."
+    },
+    {
+      "check": "F-13",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Blackout transition model uses fuel, moisture, slope, wind and distance; terrain elevation contributes slope.",
+      "limitation": "Main simulator is synthetic and full official-data coupling is not demonstrated."
+    },
+    {
+      "check": "F-14",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Checkpoint planner scores risk and uncertainty; tracks unit location, remaining capacity, cooldown and ETA.",
+      "limitation": "Assignment flags and unique targets were checked, but a complete replay of all official operational transitions was not performed."
+    },
+    {
+      "check": "F-15",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Dashboard and simulation routes render grids and terrain; Blackout and sensor views exist.",
+      "limitation": "Deployed page was not inspectable by the available web tool; full control-by-control visual review is incomplete."
+    },
+    {
+      "check": "F-16",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Benchmark/evaluation modules and reports exist.",
+      "limitation": "This audit did not regenerate the entire multi-seed comparison suite or validate every official evaluation parameter."
+    },
+    {
+      "check": "F-17",
+      "status": "PARTIAL",
+      "source": "PS1_1.pdf",
+      "evidence": "Source, interface, data processing, evaluation artifacts and docs are present.",
+      "limitation": "Clean-environment and offline delivery are not completely verified; submission requirements beyond the supplied brief are unavailable."
+    },
+    {
+      "check": "F-18",
+      "status": "PASS",
+      "source": "PS1_1.pdf",
+      "evidence": "Inspected application is software; no physical hardware dependency found in the project.",
+      "limitation": ""
+    },
+    {
+      "check": "B-01",
+      "status": "PARTIAL",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "Sensor fusion uses causal available packets; report records conflicts and coverage.",
+      "limitation": "No separate hidden-state classification report is provided for blind scenarios."
+    },
+    {
+      "check": "B-02",
+      "status": "PARTIAL",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "Sources are reliability-weighted and conflicts counted.",
+      "limitation": "No independent ground-truth reliability validation for blind cases is available."
+    },
+    {
+      "check": "B-03",
+      "status": "PASS",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "40,960 rows; required probability categories checked over all rows.",
+      "limitation": ""
+    },
+    {
+      "check": "B-04",
+      "status": "PASS",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "Output contains only BLIND01/BLIND02 and archive checkpoint set.",
+      "limitation": ""
+    },
+    {
+      "check": "B-05",
+      "status": "PASS",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "All feature/weather paths filter available_step <= cutoff; future-packet mutation regression test is present.",
+      "limitation": ""
+    },
+    {
+      "check": "B-06",
+      "status": "PARTIAL",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "Six official resource records are used; planner tracks speed, capacity and cooldown state.",
+      "limitation": "The audit did not independently replay every resource-state transition against all official operational rules."
+    },
+    {
+      "check": "B-07",
+      "status": "PARTIAL",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "Local benchmark and API require no cloud inference.",
+      "limitation": "External imagery code exists and no isolated-network test was run."
+    },
+    {
+      "check": "B-08",
+      "status": "PASS",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "evidence": "No blind truth in output; docs and reports label synthetic provenance.",
+      "limitation": ""
+    }
+  ],
+  "warning": "This local checklist is based only on supplied documents and evidence; it is not the organisers' evaluator."
+}

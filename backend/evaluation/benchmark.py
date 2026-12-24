@@ -7,17 +7,20 @@ from backend.runtime import Session
 
 SCENARIOS=("steady","wind_reversal","wind_increase","drying","unit_failure","depletion","multiple_ignitions","high_moisture_low_fuel","rapid_expansion","unsafe_routes","insufficient_resources")
 
-def run(seed,strategy,scenario,steps=20):
-    ignitions=((32,32),(34,34)) if scenario=="multiple_ignitions" else ((32,32),)
+def run(seed,strategy,scenario,steps=20,terrain_source="official"):
+    ignitions=((31,31),(34,34)) if scenario=="multiple_ignitions" else ((31,31),)
+    from backend.preprocessing.grid_loader import OfficialTerrainLoader,SyntheticFixtureLoader
+    loader=OfficialTerrainLoader() if terrain_source=="official" else SyntheticFixtureLoader()
     s=Session(seed=seed,strategy={"A":"none","B":"nearest","C":"optimized","D":"optimized"}[strategy],
-        adaptation=strategy=="D",ignitions=ignitions,units=1 if scenario=="insufficient_resources" else 3,
-        budget=1 if scenario=="depletion" else 10)
+        adaptation=strategy=="D",ignitions=ignitions,units=1 if scenario=="insufficient_resources" else 6,
+        budget=1 if scenario=="depletion" else 10,loader=loader,
+        official_weather=True,official_resources=(scenario not in ("insufficient_resources","depletion")))
     if scenario=="high_moisture_low_fuel":s.engine.moisture[:]=.9;s.engine.fuel*=.2
     if scenario=="rapid_expansion":s.engine.physics.base_rate_m_s=.3
-    initial=dict(seed=seed,ignitions=ignitions,units=len(s.agents),budget=s.initial["budget"],steps=steps)
+    initial=dict(seed=seed,ignitions=ignitions,units=len(s.agents),budget=s.initial["budget"],steps=steps,terrain_source=terrain_source)
     for t in range(steps):
         if t==3:
-            if scenario=="wind_reversal":s.engine.weather.wind_from_degrees=90
+            if scenario=="wind_reversal":s.engine.weather.wind_from_degrees=250.5
             if scenario=="wind_increase":s.engine.weather.wind_speed_m_s=15
             if scenario=="drying":s.engine.weather.relative_humidity_pct=5
             if scenario=="unit_failure":s.agents[0].failed=True
@@ -27,8 +30,8 @@ def run(seed,strategy,scenario,steps=20):
         if scenario=="unsafe_routes" and t<3:s.containment=None
     return dict(seed=seed,strategy=strategy,scenario=scenario,initial=initial,**s.metrics())
 
-def compare(seeds=(1,2,3),scenarios=("steady","wind_reversal"),steps=20):
-    results=[run(seed,strategy,scenario,steps) for scenario in scenarios for seed in seeds for strategy in "ABCD"]
+def compare(seeds=(1,2,3),scenarios=("steady","wind_reversal"),steps=20,terrain_source="official"):
+    results=[run(seed,strategy,scenario,steps,terrain_source=terrain_source) for scenario in scenarios for seed in seeds for strategy in "ABCD"]
     for row in results:
         baseline=next(r for r in results if r["seed"]==row["seed"] and r["scenario"]==row["scenario"] and r["strategy"]=="B")
         base=baseline["burned_area_ha"]
@@ -45,7 +48,7 @@ def compare(seeds=(1,2,3),scenarios=("steady","wind_reversal"),steps=20):
                 values=[r[key] for r in group if r[key] is not None]
                 stats[key]=dict(mean=float(np.mean(values)) if values else None,std=float(np.std(values,ddof=1)) if len(values)>1 else None,n=len(values))
             aggregates.append(dict(scenario=scenario,strategy=strategy,metrics=stats,uncontained=sum(not r["contained"] for r in group)))
-    return dict(provenance="synthetic_development",runs=results,aggregates=aggregates)
+    return dict(provenance="observed_core_benchmark" if terrain_source=="official" else "synthetic_development",runs=results,aggregates=aggregates)
 
 def main():
     p=argparse.ArgumentParser()

@@ -53,6 +53,17 @@ def test_blackout_strict_causality_and_invariants():
     assert np.array_equal(out1["p_new_60m"], out2["p_new_60m"])
 
 
+def test_loco_source_reliability_excludes_held_out_checkpoint_labels():
+    b = load_blackout_bundle()
+    model = BlackoutModel(b)
+    train_steps = [18, 30, 42, 54]
+    before = model._calibrate_source_reliability(allowed_cutoff_steps=train_steps)
+    held_out = (b.cal_truth["scenario_id"] == "CAL01") & (b.cal_truth["cutoff_step"] == 66)
+    b.cal_truth.loc[held_out, "burning_now"] = 1 - b.cal_truth.loc[held_out, "burning_now"]
+    after = model._calibrate_source_reliability(allowed_cutoff_steps=train_steps)
+    assert before == after
+
+
 def test_blackout_api_endpoints():
     with TestClient(app) as c:
         for path in ("/api/blackout/status", "/api/blackout/audit", "/api/blackout/calibration", "/api/blackout/scenarios"):
@@ -73,3 +84,38 @@ def test_blackout_api_endpoints():
         assert exp.json()["scenario_id"] == "BLIND01" and exp.json()["cutoff_step"] == 30
         assert c.get("/api/health").status_code == 200
         assert c.get("/api/blackout/checkpoint/BLIND01/99").status_code == 404
+
+
+def test_blackout_resource_constraints_full_replay():
+    b = load_blackout_bundle()
+    model = BlackoutModel(b)
+    official_caps = {u["unit_id"]: int(u["capacity_cells"]) for u in b.resources}
+    assert set(official_caps) == {"U1", "U2", "U3", "U4", "U5", "U6"}
+    speed_by_id = {u["unit_id"]: float(u["speed_m_per_min"]) for u in b.resources}
+
+    for sid in ("BLIND01", "BLIND02"):
+        prev_rem = dict(official_caps)
+        for idx, cp in enumerate([18, 30, 42, 54, 66]):
+            res = model.reconstruct_and_forecast(sid, cp)
+            plan = res["dispatch_plan"]
+            assert [p["unit_id"] for p in plan] == ["U1", "U2", "U3", "U4", "U5", "U6"]
+            assigned_targets = []
+            interval_min = 120 if idx == 4 else ([18, 30, 42, 54, 66][idx + 1] - cp) * 10
+            for p in plan:
+                uid = p["unit_id"]
+                assert 0 <= p["remaining_capacity"] <= official_caps[uid]
+                assert p["remaining_capacity"] <= prev_rem[uid]
+                prev_rem[uid] = p["remaining_capacity"]
+                assert p["spent_cells"] <= p["remaining_capacity"]
+                assert p["step_travel_m"] <= speed_by_id[uid] * interval_min + 1e-6
+                if p["status"] in ("COOLDOWN", "DEPLETED", "STANDBY"):
+                    assert p["target_cell"] is None and p["spent_cells"] == 0
+                if p["status"] == "COOLDOWN":
+                    assert p["cooldown_remaining_min"] > 0
+                if p["status"] == "DEPLETED":
+                    assert p["remaining_capacity"] == 0
+                if p["target_cell"] is not None:
+                    r, c_idx = divmod(int(p["target_cell"][1:]), 64)
+                    assert bool(b.burnable[r, c_idx])
+                    assigned_targets.append(p["target_cell"])
+            assert len(assigned_targets) == len(set(assigned_targets))

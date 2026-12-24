@@ -1,0 +1,74 @@
+{
+  "runs_compared": 2,
+  "numerical_summary_identical": true,
+  "forecast_sha256_identical": true,
+  "first": {
+    "source_reliability": {
+      "DRONE_A": 0.670294478352499,
+      "DRONE_B": 0.6411072613376118,
+      "GROUND_A": 0.6524048866195862,
+      "SAT_A": 0.6033315285989707
+    },
+    "cal01_loco_roc_auc": {
+      "burning_now": 0.8963659090254668,
+      "affected_now": 0.9783289936795472,
+      "new_affected_3": 0.8623747726496561,
+      "new_affected_6": 0.8661452976541727
+    },
+    "cal01_loco_pr_auc": {
+      "burning_now": 0.3612302421812771,
+      "affected_now": 0.9530760556972683,
+      "new_affected_3": 0.17514032270342578,
+      "new_affected_6": 0.2950539313522502
+    },
+    "cal01_loco_brier": {
+      "burning_now": 0.053043698320581825,
+      "affected_now": 0.05483144584708527,
+      "new_affected_3": 0.03838960607236769,
+      "new_affected_6": 0.06487791688979996
+    },
+    "cal01_loco_f1": {
+      "burning_now": 0.18900343642611683,
+      "affected_now": 0.8939565094606043,
+      "new_affected_3": 0.019736842105263157,
+      "new_affected_6": 0.07799145299145299
+    },
+    "blind_forecast_rows_written": 40960
+  },
+  "second": {
+    "source_reliability": {
+      "DRONE_A": 0.670294478352499,
+      "DRONE_B": 0.6411072613376118,
+      "GROUND_A": 0.6524048866195862,
+      "SAT_A": 0.6033315285989707
+    },
+    "cal01_loco_roc_auc": {
+      "burning_now": 0.8963659090254668,
+      "affected_now": 0.9783289936795472,
+      "new_affected_3": 0.8623747726496561,
+      "new_affected_6": 0.8661452976541727
+    },
+    "cal01_loco_pr_auc": {
+      "burning_now": 0.3612302421812771,
+      "affected_now": 0.9530760556972683,
+      "new_affected_3": 0.17514032270342578,
+      "new_affected_6": 0.2950539313522502
+    },
+    "cal01_loco_brier": {
+      "burning_now": 0.053043698320581825,
+      "affected_now": 0.05483144584708527,
+      "new_affected_3": 0.03838960607236769,
+      "new_affected_6": 0.06487791688979996
+    },
+    "cal01_loco_f1": {
+      "burning_now": 0.18900343642611683,
+      "affected_now": 0.8939565094606043,
+      "new_affected_3": 0.019736842105263157,
+      "new_affected_6": 0.07799145299145299
+    },
+    "blind_forecast_rows_written": 40960
+  },
+  "first_forecast_sha256": "6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1",
+  "second_forecast_sha256": "6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1",
+  "rerun_seconds": 44.7
+}

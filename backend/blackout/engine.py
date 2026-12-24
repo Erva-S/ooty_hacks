@@ -570,7 +570,7 @@ class BlackoutModel:
         }
 
     def reconstruct_and_forecast(self, scenario_id: str, cutoff_step: int) -> dict:
-        """Strictly causal checkpoint reconstruction with stateful capacity/cooldown constraint tracking across earlier steps."""
+        """Strictly causal checkpoint reconstruction with exact simulation-clock capacity & cooldown tracking."""
         cps = sorted(
             self.bundle.checkpoints[self.bundle.checkpoints["scenario_id"] == scenario_id]["cutoff_step"]
             .astype(int)
@@ -583,16 +583,14 @@ class BlackoutModel:
                 "current_col": u["start_col"],
                 "current_cell": u["start_cell"],
                 "remaining_capacity": int(u["capacity_cells"]),
-                "cooldown_remaining_min": 0,
+                "cooldown_ready_min": 0.0,
                 "cumulative_travel_m": 0.0,
             }
             for u in self.bundle.resources
         }
 
-        prev_cp = None
         for earlier_cp in prior_cps:
             fields_prev = self._reconstruct_fields(scenario_id, earlier_cp)
-            dt_min = (earlier_cp - prev_cp) * 10 if prev_cp is not None else 120
             next_idx = cps.index(earlier_cp) + 1
             interval_min = (cps[next_idx] - earlier_cp) * 10 if next_idx < len(cps) else 120
             self._plan_dispatch(
@@ -600,22 +598,20 @@ class BlackoutModel:
                 fields_prev["p_new_30m"],
                 fields_prev["uncertainty"],
                 unit_states=unit_states,
+                current_min=float(earlier_cp * 10),
                 interval_min=interval_min,
                 advance_state=True,
-                elapsed_since_last_min=dt_min if prev_cp is not None else 0,
             )
-            prev_cp = earlier_cp
 
         current_fields = self._reconstruct_fields(scenario_id, int(cutoff_step))
-        dt_now = (int(cutoff_step) - prev_cp) * 10 if prev_cp is not None else 0
         dispatch = self._plan_dispatch(
             current_fields["p_burning_now"],
             current_fields["p_new_30m"],
             current_fields["uncertainty"],
             unit_states=unit_states,
+            current_min=float(int(cutoff_step) * 10),
             interval_min=120,
             advance_state=False,
-            elapsed_since_last_min=dt_now,
         )
         return {**current_fields, "dispatch_plan": dispatch}
 
@@ -626,13 +622,17 @@ class BlackoutModel:
         uncertainty: np.ndarray,
         *,
         unit_states: dict[str, dict] | None = None,
+        current_min: float = 0.0,
         interval_min: int = 120,
         advance_state: bool = False,
-        elapsed_since_last_min: int = 0,
     ) -> list[dict]:
-        priority = p_new_3 + 0.6 * p_burn + 0.12 * (1.0 - np.clip(uncertainty, 0.0, 1.0)) * p_burn
+        priority = (p_new_3 + 0.6 * p_burn + 0.12 * (1.0 - np.clip(uncertainty, 0.0, 1.0)) * p_burn) * self.bundle.burnable
         flat_order = np.argsort(-priority.reshape(-1))[:40]
-        candidates = [divmod(int(i), GRID_COLS) for i in flat_order if priority.reshape(-1)[i] > 0.04]
+        candidates = [
+            divmod(int(i), GRID_COLS)
+            for i in flat_order
+            if priority.reshape(-1)[i] > 0.04 and bool(self.bundle.burnable.reshape(-1)[i])
+        ]
         used: set[tuple[int, int]] = set()
         plan = []
         for u in self.bundle.resources:
@@ -644,12 +644,12 @@ class BlackoutModel:
                     "current_col": u["start_col"],
                     "current_cell": u["start_cell"],
                     "remaining_capacity": int(u["capacity_cells"]),
-                    "cooldown_remaining_min": 0,
+                    "cooldown_ready_min": 0.0,
                     "cumulative_travel_m": 0.0,
                 }
             )
-            if elapsed_since_last_min > 0:
-                st["cooldown_remaining_min"] = max(0, st["cooldown_remaining_min"] - elapsed_since_last_min)
+            cd_left_exact = max(0.0, float(st["cooldown_ready_min"]) - float(current_min))
+            cd_left = int(round(cd_left_exact))
 
             if st["remaining_capacity"] <= 0:
                 plan.append({
@@ -658,26 +658,29 @@ class BlackoutModel:
                     "current_cell": st["current_cell"],
                     "target_cell": None,
                     "eta_min": None,
+                    "step_travel_m": 0.0,
+                    "cumulative_travel_m": round(float(st["cumulative_travel_m"]), 1),
+                    "spent_cells": 0,
                     "capacity_cells": u["capacity_cells"],
                     "remaining_capacity": 0,
                     "cooldown_min": u["cooldown_min"],
-                    "cooldown_remaining_min": st["cooldown_remaining_min"],
+                    "cooldown_remaining_min": cd_left,
                     "status": "DEPLETED",
                     "constraint_compliant": True,
                     "reason": "Operational suppression capacity exhausted (0 cells left)",
                 })
                 continue
 
-            if st["cooldown_remaining_min"] > 0:
-                cd_left = st["cooldown_remaining_min"]
-                if advance_state:
-                    st["cooldown_remaining_min"] = max(0, cd_left - interval_min)
+            if cd_left_exact > 0.5:
                 plan.append({
                     "unit_id": u["unit_id"],
                     "start_cell": u["start_cell"],
                     "current_cell": st["current_cell"],
                     "target_cell": None,
                     "eta_min": None,
+                    "step_travel_m": 0.0,
+                    "cumulative_travel_m": round(float(st["cumulative_travel_m"]), 1),
+                    "spent_cells": 0,
                     "capacity_cells": u["capacity_cells"],
                     "remaining_capacity": st["remaining_capacity"],
                     "cooldown_min": u["cooldown_min"],
@@ -701,6 +704,12 @@ class BlackoutModel:
             if best_cell is not None:
                 used.add(best_cell)
                 r, c = best_cell
+                if best_eta <= interval_min:
+                    planned_spent = min(st["remaining_capacity"], 2)
+                    step_travel = best_dist
+                else:
+                    planned_spent = 0
+                    step_travel = best_dist * (interval_min / max(1e-6, best_eta))
                 entry = {
                     "unit_id": u["unit_id"],
                     "start_cell": u["start_cell"],
@@ -709,6 +718,9 @@ class BlackoutModel:
                     "target_row": r,
                     "target_col": c,
                     "eta_min": best_eta,
+                    "step_travel_m": round(step_travel, 1),
+                    "cumulative_travel_m": round(float(st["cumulative_travel_m"]) + step_travel, 1),
+                    "spent_cells": int(planned_spent),
                     "capacity_cells": u["capacity_cells"],
                     "remaining_capacity": st["remaining_capacity"],
                     "cooldown_min": u["cooldown_min"],
@@ -723,15 +735,12 @@ class BlackoutModel:
                 plan.append(entry)
                 if advance_state:
                     if best_eta <= interval_min:
-                        spent = min(st["remaining_capacity"], 2)
-                        st["remaining_capacity"] = max(0, st["remaining_capacity"] - spent)
+                        st["remaining_capacity"] = max(0, st["remaining_capacity"] - planned_spent)
                         st["current_row"], st["current_col"] = r, c
                         st["current_cell"] = rc_to_cell_id(r, c)
                         st["cumulative_travel_m"] += best_dist
-                        cycle_end = best_eta + 20.0 + float(u["cooldown_min"])
-                        st["cooldown_remaining_min"] = max(0, int(round(cycle_end - interval_min)))
+                        st["cooldown_ready_min"] = float(current_min) + float(best_eta) + 20.0 + float(u["cooldown_min"])
                     else:
-                        # Move fractionally toward target during the checkpoint interval
                         frac = min(1.0, interval_min / max(1e-6, best_eta))
                         nr = int(round(st["current_row"] + frac * (r - st["current_row"])))
                         nc = int(round(st["current_col"] + frac * (c - st["current_col"])))
@@ -745,6 +754,9 @@ class BlackoutModel:
                     "current_cell": st["current_cell"],
                     "target_cell": None,
                     "eta_min": None,
+                    "step_travel_m": 0.0,
+                    "cumulative_travel_m": round(float(st["cumulative_travel_m"]), 1),
+                    "spent_cells": 0,
                     "capacity_cells": u["capacity_cells"],
                     "remaining_capacity": st["remaining_capacity"],
                     "cooldown_min": u["cooldown_min"],

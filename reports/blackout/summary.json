@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T15:03:56.250701+00:00",
+  "generated_at_utc": "2026-12-24T16:22:02.577794+00:00",
   "bonus_mission": "THE BLACKOUT \u2014 Resilient Wildfire Intelligence Under Partial Observability",
   "validation_scheme": "leave_one_checkpoint_out_cv on CAL01",
   "causality_enforced": "available_step <= cutoff_step strictly asserted at every checkpoint",

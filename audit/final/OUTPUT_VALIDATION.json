@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "official_schema_compliance_status": "UNVERIFIED",
+  "archive_defined_sample_output_schema": false,
+  "actual_columns_in_order": [
+    "scenario_id",
+    "cutoff_step",
+    "cell_id",
+    "p_burning_now",
+    "p_affected_now",
+    "p_new_30m",
+    "p_new_60m",
+    "uncertainty"
+  ],
+  "actual_dtypes": {
+    "scenario_id": "str",
+    "cutoff_step": "int64",
+    "cell_id": "str",
+    "p_burning_now": "float64",
+    "p_affected_now": "float64",
+    "p_new_30m": "float64",
+    "p_new_60m": "float64",
+    "uncertainty": "float64"
+  },
+  "rows": 40960,
+  "expected_rows_from_archive_checkpoints": 40960,
+  "scenario_checkpoint_counts": {
+    "BLIND01": {
+      "18": 4096,
+      "30": 4096,
+      "42": 4096,
+      "54": 4096,
+      "66": 4096
+    },
+    "BLIND02": {
+      "18": 4096,
+      "30": 4096,
+      "42": 4096,
+      "54": 4096,
+      "66": 4096
+    }
+  },
+  "checks": {
+    "required_categories_present": true,
+    "scenario_ids_are_blind_only": true,
+    "checkpoint_set_matches_archive": true,
+    "row_count_matches_grid_and_checkpoints": true,
+    "unique_scenario_checkpoint_cell_key": true,
+    "each_cell_id_exists_in_deduplicated_terrain": true,
+    "all_probabilities_finite_and_bounded": true,
+    "affected_probability_not_below_burning": true,
+    "60m_new_affected_not_below_30m": true,
+    "deterministic_documented_sort_order": true,
+    "official_sample_submission_schema_available": false
+  },
+  "probability_summary": {
+    "p_burning_now": {
+      "min": 0.0,
+      "max": 0.91946,
+      "mean": 0.07584933154296876
+    },
+    "p_affected_now": {
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.3369359968261719
+    },
+    "p_new_30m": {
+      "min": 0.0,
+      "max": 0.49125,
+      "mean": 0.04868102294921875
+    },
+    "p_new_60m": {
+      "min": 0.0,
+      "max": 0.7146,
+      "mean": 0.090772388671875
+    },
+    "uncertainty": {
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.48001881054687495
+    }
+  }
+}

@@ -90,6 +90,21 @@ def load_official_weather_baseline(root: Path | None = None) -> dict:
         "wind_from_degrees": round(wdeg, 1),
     }
 
+
+def load_official_resources(root: Path | None = None) -> list[dict]:
+    """Load the 6 official suppression unit specs from core_reference/resources.csv."""
+    from backend.blackout.data import DEFAULT_OFFICIAL_DIR, load_blackout_bundle
+    base = (root or DEFAULT_OFFICIAL_DIR).resolve()
+    bundle = load_blackout_bundle(base)
+    return [
+        {
+            **u,
+            "speed_m_s": float(u["speed_m_per_min"]) / 60.0,
+            "cooldown_steps": max(1, int(round(float(u["cooldown_min"]) / 10.0))),
+        }
+        for u in bundle.resources
+    ]
+
 @lru_cache(maxsize=8)
 def _cached_fixture(root,data_hash,spec_hash,vegetation):
     grid=SyntheticFixtureLoader(Path(root),vegetation)._load_uncached()

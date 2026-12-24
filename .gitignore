@@ -27,3 +27,4 @@ reports/*
 !reports/blackout/
 *.db
 pytest-cache-files-*/
+artifacts/adaption/local_benchmarks/

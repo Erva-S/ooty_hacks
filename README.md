@@ -84,7 +84,7 @@ Open `http://127.0.0.1:5180/` in your browser.
 
 Every core workspace renders without internet connectivity:
 - Terrain elevation, vegetation fuel, and fuel moisture render natively onto local `64 × 64` HTML5 Canvas tiles (`100 m` cartesian resolution, `10-minute` intervals) using `core_reference/terrain.csv`.
-- **Zero external font or tile CDN required**: `@fontsource` webfont binaries, imagery, and hero MP4 video (`public/assets/`) bundle directly into `dist/assets/`. MapLibre's optional online ESRI satellite toggle stays dormant offline.
+- **Zero external font, media, or tile CDN required**: `@fontsource` webfont binaries, imagery, local terrain renders, and hero MP4 video (`public/assets/final.mp4`) bundle directly into `dist/assets/` with zero external network requests.
 - Toggle **Force Offline Demonstration Mode** anytime in **Settings (`/settings`)** or launch Vite/Vitest without an active backend to run deterministically from bundled scientific fixtures.
 
 ---
@@ -93,7 +93,7 @@ Every core workspace renders without internet connectivity:
 
 | Route | Page | Core Capabilities |
 |---|---|---|
-| `/` | **Cinematic Landing Page** | Autoplay wildfire mountain video (`fireguard-home.mp4`), GSAP left editorial entrance, mute/reduced-motion toggle, narrative & architecture showcase |
+| `/` | **Cinematic Landing Page** | Autoplay wildfire mountain video (`final.mp4`), GSAP left editorial entrance, reduced-motion support, narrative & architecture showcase |
 | `/dashboard` | **01. Mission Overview** | Map-first 64×64 grid, 8 KPI telemetry cards, 8 switchable layers, unit markers, historical checkpoint playback bar |
 | `/simulation` | **02. Wildfire Digital Twin** | Scientific Canvas viewport + toggle to interactive 3D Twin & weather controls, **Temporal Intelligence Lens** across checkpoints `[18, 30, 42, 54, 66]` |
 | `/intelligence` | **03. AI Risk Intelligence** | Calibrated `NOW`, `+30m`, `+60m` forecasts, discrete Low/Moderate/High/Critical/**UNKNOWN** bands, and **Why This Prediction?** additive log-odds feature attribution |

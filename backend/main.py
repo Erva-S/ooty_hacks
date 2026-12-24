@@ -35,7 +35,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
     allow_headers=["*"],
 )
-session=Session()
+session=Session(official_weather=True,official_resources=True)
 lock=asyncio.Lock()
 clients=set()
 stress_lock=asyncio.Lock()
@@ -111,7 +111,7 @@ async def reset(request:Revision):
     global session
     async with lock:
         check(request);rev=session.revision+1
-        session=ScenarioSession(session.scenario,session.strategy_code) if isinstance(session,ScenarioSession) else Session(**session.initial);session.revision=rev
+        session=ScenarioSession(session.scenario,session.strategy_code,terrain_source="official") if isinstance(session,ScenarioSession) else Session(**session.initial);session.revision=rev
         return publish()
 @app.post("/api/weather",response_model=Snapshot)
 async def weather(request:WeatherUpdate):
@@ -191,7 +191,7 @@ async def load_stress(scenario_id:str,request:ScenarioLoad):
         check(request)
         if session.status=="running":raise HTTPException(409,"Pause or reset before loading a scenario")
         rev=session.revision+1
-        session=ScenarioSession(scenario,request.strategy);session.revision=rev;session.status="running"
+        session=ScenarioSession(scenario,request.strategy,terrain_source="official");session.revision=rev;session.status="running"
         return publish()
 
 @app.post("/api/stress/benchmarks")

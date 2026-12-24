@@ -232,17 +232,6 @@ export default function GridMap({
         style: {
           version: 8,
           sources: {
-            ...(layers.onlineTiles && (typeof navigator === 'undefined' || navigator.onLine)
-              ? {
-                  'esri-sat': {
-                    type: 'raster' as const,
-                    tiles: [
-                      'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                    ],
-                    tileSize: 256,
-                  },
-                }
-              : {}),
             'offline-sat': {
               type: 'image',
               url: satUrl,
@@ -272,17 +261,6 @@ export default function GridMap({
               type: 'background',
               paint: { 'background-color': '#091012' },
             },
-            ...(layers.onlineTiles && (typeof navigator === 'undefined' || navigator.onLine)
-              ? [
-                  {
-                    id: 'esri-sat-layer',
-                    type: 'raster' as const,
-                    source: 'esri-sat',
-                    layout: { visibility: 'visible' as const },
-                    paint: { 'raster-opacity': 0.85 },
-                  },
-                ]
-              : []),
             {
               id: 'offline-sat-layer',
               type: 'raster',
@@ -444,9 +422,6 @@ export default function GridMap({
     (map.getSource('highlight-cells') as maplibregl.GeoJSONSource | undefined)?.setData(highlightGeoJson as never);
     (map.getSource('unit-paths') as maplibregl.GeoJSONSource | undefined)?.setData(unitLinesGeoJson as never);
 
-    if (map.getLayer('esri-sat-layer')) {
-      map.setLayoutProperty('esri-sat-layer', 'visibility', layers.onlineTiles ? 'visible' : 'none');
-    }
     if (map.getLayer('offline-sat-layer')) {
       map.setLayoutProperty('offline-sat-layer', 'visibility', layers.satellite ? 'visible' : 'none');
     }
@@ -531,9 +506,7 @@ export default function GridMap({
         <small>CONTAINED</small>
       </div>
       <div className="terrain-corner">
-        {layers.onlineTiles
-          ? 'ONLINE SATELLITE OVERLAY · FALLBACK TO BUNDLED 64×64 ORTHO'
-          : 'OFFLINE 64×64 GIS · BUNDLED 100M ORTHO & DEM'}
+        OFFLINE 64×64 GIS · BUNDLED 100M ORTHO & DEM
       </div>
     </div>
   );

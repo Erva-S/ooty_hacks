@@ -223,8 +223,8 @@ describe('Mission command UI & simulation controls integration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'BASELINE' }));
     expect(useMission.getState().scenario).toBe('baseline');
 
-    fireEvent.click(screen.getByText('Online ESRI satellite'));
-    expect(useMission.getState().layers.onlineTiles).toBe(true);
+    fireEvent.click(screen.getByText('Fuel moisture'));
+    expect(useMission.getState().layers.moisture).toBe(true);
 
     const windShiftToggle = screen.getByLabelText('WIND SHIFT') as HTMLInputElement;
     expect(windShiftToggle.checked).toBe(false);
@@ -278,8 +278,8 @@ describe('FIRELINE AI 11-page platform verification', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /FIRELINE AI/i })).toBeInTheDocument();
     });
-    const video = screen.getByLabelText('Wildfire moving through a mountainous forest') as HTMLVideoElement;
-    expect(video).toHaveAttribute('src', '/assets/fireguard-home.mp4');
+    const video = screen.getByLabelText('Cinematic wildfire landscape') as HTMLVideoElement;
+    expect(video).toHaveAttribute('src', '/assets/final.mp4');
     expect(video.muted).toBe(true);
     expect(screen.queryByLabelText(/background video/i)).not.toBeInTheDocument();
 

@@ -1,0 +1,45 @@
+{
+  "frontend": {
+    "command": "npm test",
+    "result": "PASS",
+    "passed": 13,
+    "failed": 0,
+    "exit_code": 0,
+    "evidence": "prior completed root-project run"
+  },
+  "frontend_build": {
+    "command": "npm run build",
+    "result": "PASS",
+    "exit_code": 0,
+    "largest_chunk": "Dashboard-Do7Bfc9N.js",
+    "largest_chunk_minified_bytes": 1980230,
+    "largest_chunk_gzip_bytes": 527790,
+    "warning": "largest JS chunk exceeds 500 kB",
+    "evidence": "prior completed root-project run"
+  },
+  "backend_full_suite": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests -q",
+    "result": "UNVERIFIED",
+    "reason": "started in project venv but produced no completion output for over a minute and was interrupted; global Python attempt failed because pytest is not installed there"
+  },
+  "blackout_regressions": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests/test_blackout.py -vv -k 'not api_endpoints'",
+    "result": "PASS",
+    "passed": 3,
+    "deselected": 1,
+    "exit_code": 0,
+    "evidence": "prior completed root-project run"
+  },
+  "blackout_api_test": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests/test_blackout.py -vv -k api_endpoints",
+    "result": "UNVERIFIED",
+    "reason": "command exceeded several minutes without completing and was interrupted"
+  },
+  "benchmark": {
+    "command": "python -m backend.blackout.run",
+    "result": "PASS",
+    "exit_code": 0,
+    "rows": 40960,
+    "note": "two identical runs are compared in reproducibility_evidence.json"
+  }
+}

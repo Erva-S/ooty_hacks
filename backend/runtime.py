@@ -5,19 +5,52 @@ import numpy as np
 from backend.simulation.engine import Physics,Engine,BURNING,BURNED,UNBURNED,SUPPRESSED,NONBURNABLE
 from backend.agents.units import Agent
 from backend.agents.planner import PlannerConfig,default_config,allocate as optimized_allocate
-from backend.preprocessing.grid_loader import SyntheticFixtureLoader,ArrayLoader
+from backend.preprocessing.grid_loader import (
+    ArrayLoader,
+    OfficialTerrainLoader,
+    SyntheticFixtureLoader,
+    load_official_resources,
+    load_official_weather_baseline,
+)
 from backend.models.predict import PhysicsEstimator
 
 class Session:
-    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None,planner_config=None):
+    def __init__(self,seed=2026,strategy="optimized",adaptation=True,units=3,budget=10.,ignitions=((32,32),),physics=None,loader=None,estimator=None,planner_config=None,official_weather=False,official_resources=False):
         self.planner_config=PlannerConfig(**planner_config) if planner_config else default_config()
         self.decisions=[]
+        if loader is None:
+            try:
+                off = OfficialTerrainLoader()
+                if (off.root / "core_reference" / "terrain.csv").exists():
+                    loader = off
+            except Exception:
+                loader = None
         grid=(loader or SyntheticFixtureLoader()).load()
         self.estimator=estimator or PhysicsEstimator()
-        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator,planner_config=asdict(self.planner_config))
+        self.initial=dict(seed=seed,strategy=strategy,adaptation=adaptation,units=units,budget=budget,ignitions=ignitions,physics=physics,loader=ArrayLoader(grid),estimator=self.estimator,planner_config=asdict(self.planner_config),official_weather=official_weather,official_resources=official_resources)
         self.engine=Engine(seed,ignitions,Physics(**physics) if physics else None,grid=grid)
+        if official_weather:
+            wb=load_official_weather_baseline()
+            self.engine.weather.temperature_c=wb["temperature_c"]
+            self.engine.weather.relative_humidity_pct=wb["relative_humidity_pct"]
+            self.engine.weather.wind_speed_m_s=wb["wind_speed_m_s"]
+            self.engine.weather.wind_from_degrees=wb["wind_from_degrees"]
         if strategy=="optimized" and (physics is None or "horizon" not in physics):self.engine.physics.horizon=self.planner_config.horizon
-        self.agents=[Agent(i,(30,28+i),capacity=budget,resources=budget) for i in range(units)]
+        if official_resources:
+            res_specs=load_official_resources()
+            self.agents=[
+                Agent(
+                    i,
+                    (int(u["start_row"]),int(u["start_col"])),
+                    speed_m_s=u["speed_m_s"],
+                    capacity=float(u["capacity_cells"]),
+                    resources=float(u["capacity_cells"]),
+                    cooldown_steps=int(u["cooldown_steps"]),
+                )
+                for i,u in enumerate(res_specs)
+            ]
+        else:
+            self.agents=[Agent(i,(30,28+i),capacity=budget,resources=budget) for i in range(units)]
         self.strategy=strategy; self.adaptation=adaptation
         self.status="idle"; self.revision=0; self.events=[]
         self.last_weather=asdict(self.engine.weather)

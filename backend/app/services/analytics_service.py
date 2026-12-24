@@ -77,7 +77,7 @@ def get_causal_observations(
         return {
             "scenario_id": scenario_id,
             "cutoff_step": cutoff_step,
-            "causality_rule": "synthetic_ca_no_sensor_packets",
+            "causality_rule": "deterministic_ca_official_terrain_no_sensor_packets",
             "has_causal_packets": False,
             "thermal_packet_count": 0,
             "weather_packet_count": 0,
@@ -532,7 +532,7 @@ def get_intelligence_uncertainty(scenario_id: str, cutoff_step: int = 30) -> dic
             "conflict_cell_indices": [],
             "mean_uncertainty": round(float(np.mean(unc)), 4),
             "source_reliability": model.source_reliability,
-            "causality_rule": "synthetic_ca_no_sensor_packets",
+            "causality_rule": "deterministic_ca_official_terrain_no_sensor_packets",
             "uncertainty_breakdown": {},
         }
 

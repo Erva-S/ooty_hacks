@@ -1,0 +1,588 @@
+{
+  "status": "PARTIAL",
+  "official_archive": {
+    "filename": "backend/data/raw/official/PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip",
+    "bytes": 1250046,
+    "sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08"
+  },
+  "files": [
+    {
+      "filename": "backend/data/raw/official/extracted/calibration_truth.csv",
+      "bytes": 512096,
+      "sha256": "714e413e4e30ccad68e75dfad3582c51ed493f14183b1fc38169b50d390a41fa",
+      "rows": 20480,
+      "columns": 8,
+      "column_names": [
+        "scenario_id",
+        "cutoff_step",
+        "cell_id",
+        "burning_now",
+        "affected_now",
+        "new_affected_3",
+        "new_affected_6",
+        "burnable"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "cutoff_step": "int64",
+        "cell_id": "str",
+        "burning_now": "int64",
+        "affected_now": "int64",
+        "new_affected_3": "int64",
+        "new_affected_6": "int64",
+        "burnable": "int64"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "cutoff_step": 0,
+        "cell_id": 0,
+        "burning_now": 0,
+        "affected_now": 0,
+        "new_affected_3": 0,
+        "new_affected_6": 0,
+        "burnable": 0
+      },
+      "duplicate_rows": 0,
+      "scenario_ids": [
+        "CAL01"
+      ],
+      "timestamp_or_step_ranges": {
+        "cutoff_step": [
+          "18",
+          "66"
+        ]
+      },
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/checkpoints.csv",
+      "bytes": 363,
+      "sha256": "822e009f9234b89cec03f8d5c046615c6830458cf98e1792b0cfb9ce3937db77",
+      "rows": 15,
+      "columns": 5,
+      "column_names": [
+        "scenario_id",
+        "cutoff_step",
+        "cutoff_minute",
+        "forecast_horizon_steps_1",
+        "forecast_horizon_steps_2"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "cutoff_step": "int64",
+        "cutoff_minute": "int64",
+        "forecast_horizon_steps_1": "int64",
+        "forecast_horizon_steps_2": "int64"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "cutoff_step": 0,
+        "cutoff_minute": 0,
+        "forecast_horizon_steps_1": 0,
+        "forecast_horizon_steps_2": 0
+      },
+      "duplicate_rows": 0,
+      "scenario_ids": [
+        "BLIND01",
+        "BLIND02",
+        "CAL01"
+      ],
+      "timestamp_or_step_ranges": {
+        "cutoff_step": [
+          "18",
+          "66"
+        ]
+      },
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/core_reference/historical_transitions.csv",
+      "bytes": 422732,
+      "sha256": "6d9e1701bd7a789b891dc5e61c5715a72f71d27877876ae40f7bffce459e3744",
+      "rows": 12120,
+      "columns": 7,
+      "column_names": [
+        "scenario_id",
+        "fuel_density",
+        "moisture",
+        "slope_deg",
+        "wind_toward_target_ms",
+        "distance_m",
+        "ignited_next_step"
+      ],
+      "dtypes": {
+        "scenario_id": "int64",
+        "fuel_density": "float64",
+        "moisture": "float64",
+        "slope_deg": "float64",
+        "wind_toward_target_ms": "float64",
+        "distance_m": "float64",
+        "ignited_next_step": "int64"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "fuel_density": 0,
+        "moisture": 303,
+        "slope_deg": 0,
+        "wind_toward_target_ms": 0,
+        "distance_m": 0,
+        "ignited_next_step": 0
+      },
+      "duplicate_rows": 120,
+      "scenario_ids": [
+        "0",
+        "1",
+        "10",
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "11",
+        "110",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "119",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "2",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "3",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "4",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "5",
+        "50",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "6",
+        "60",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "7",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "8",
+        "80",
+        "81",
+        "82",
+        "83",
+        "84",
+        "85",
+        "86",
+        "87",
+        "88",
+        "89",
+        "9",
+        "90",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "98",
+        "99"
+      ],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/core_reference/resources.csv",
+      "bytes": 169,
+      "sha256": "97c6b4686413ea65eed007c21b7bf5c688ba43d4c2e9709f4e134b7fab1e3d7b",
+      "rows": 6,
+      "columns": 5,
+      "column_names": [
+        "unit_id",
+        "start_cell",
+        "speed_m_per_min",
+        "capacity_cells",
+        "cooldown_min"
+      ],
+      "dtypes": {
+        "unit_id": "str",
+        "start_cell": "str",
+        "speed_m_per_min": "int64",
+        "capacity_cells": "int64",
+        "cooldown_min": "int64"
+      },
+      "missing_values": {
+        "unit_id": 0,
+        "start_cell": 0,
+        "speed_m_per_min": 0,
+        "capacity_cells": 0,
+        "cooldown_min": 0
+      },
+      "duplicate_rows": 0,
+      "scenario_ids": [],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/core_reference/terrain.csv",
+      "bytes": 183777,
+      "sha256": "8429997840ac8ef97a2fe3c2a8e53d4553e62d5b45076f6bb939e1f9296e73ca",
+      "rows": 4186,
+      "columns": 8,
+      "column_names": [
+        "cell_id",
+        "x_m",
+        "y_m",
+        "elevation",
+        "elevation_unit",
+        "fuel_density",
+        "fuel_moisture",
+        "land_cover"
+      ],
+      "dtypes": {
+        "cell_id": "str",
+        "x_m": "int64",
+        "y_m": "int64",
+        "elevation": "float64",
+        "elevation_unit": "str",
+        "fuel_density": "float64",
+        "fuel_moisture": "float64",
+        "land_cover": "str"
+      },
+      "missing_values": {
+        "cell_id": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "elevation": 0,
+        "elevation_unit": 0,
+        "fuel_density": 0,
+        "fuel_moisture": 134,
+        "land_cover": 0
+      },
+      "duplicate_rows": 90,
+      "scenario_ids": [],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/core_reference/weather.csv",
+      "bytes": 70857,
+      "sha256": "0754c27a5d2428b8646ae12b848071268e60338eb886f53a8ae46dabf18233ab",
+      "rows": 1571,
+      "columns": 9,
+      "column_names": [
+        "station_id",
+        "hour",
+        "x_m",
+        "y_m",
+        "wind_speed",
+        "speed_unit",
+        "wind_from_deg",
+        "temp_c",
+        "humidity_pct"
+      ],
+      "dtypes": {
+        "station_id": "str",
+        "hour": "int64",
+        "x_m": "int64",
+        "y_m": "int64",
+        "wind_speed": "float64",
+        "speed_unit": "str",
+        "wind_from_deg": "float64",
+        "temp_c": "float64",
+        "humidity_pct": "float64"
+      },
+      "missing_values": {
+        "station_id": 0,
+        "hour": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "wind_speed": 75,
+        "speed_unit": 0,
+        "wind_from_deg": 0,
+        "temp_c": 0,
+        "humidity_pct": 0
+      },
+      "duplicate_rows": 35,
+      "scenario_ids": [],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/scenario_catalog.csv",
+      "bytes": 148,
+      "sha256": "540100748f91166cc35e2cc0b4a731c93c2ec1f11d9a56a948f528502fc9f166",
+      "rows": 3,
+      "columns": 5,
+      "column_names": [
+        "scenario_id",
+        "split",
+        "initial_step",
+        "last_truth_step",
+        "initial_ignition_cell"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "split": "str",
+        "initial_step": "int64",
+        "last_truth_step": "int64",
+        "initial_ignition_cell": "str"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "split": 0,
+        "initial_step": 0,
+        "last_truth_step": 0,
+        "initial_ignition_cell": 0
+      },
+      "duplicate_rows": 0,
+      "scenario_ids": [
+        "BLIND01",
+        "BLIND02",
+        "CAL01"
+      ],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/sensor_sources.csv",
+      "bytes": 409,
+      "sha256": "89c02ed44e4312fccf2f9d032e92047094d2f8caa26d962314a6f44cbb246975",
+      "rows": 4,
+      "columns": 4,
+      "column_names": [
+        "source_id",
+        "sensor_type",
+        "thermal_units",
+        "description"
+      ],
+      "dtypes": {
+        "source_id": "str",
+        "sensor_type": "str",
+        "thermal_units": "str",
+        "description": "str"
+      },
+      "missing_values": {
+        "source_id": 0,
+        "sensor_type": 0,
+        "thermal_units": 0,
+        "description": 0
+      },
+      "duplicate_rows": 0,
+      "scenario_ids": [],
+      "timestamp_or_step_ranges": {},
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/thermal_packets.csv",
+      "bytes": 3693413,
+      "sha256": "1ab771d23b1eb62fd5d2da2c8622960797a455d2cf562829a221edbd40bf8071",
+      "rows": 60533,
+      "columns": 9,
+      "column_names": [
+        "scenario_id",
+        "packet_id",
+        "source_id",
+        "cell_id",
+        "event_step",
+        "available_step",
+        "thermal_value",
+        "thermal_unit",
+        "quality_hint"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "packet_id": "str",
+        "source_id": "str",
+        "cell_id": "str",
+        "event_step": "int64",
+        "available_step": "int64",
+        "thermal_value": "float64",
+        "thermal_unit": "str",
+        "quality_hint": "float64"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "packet_id": 0,
+        "source_id": 0,
+        "cell_id": 0,
+        "event_step": 0,
+        "available_step": 0,
+        "thermal_value": 1977,
+        "thermal_unit": 0,
+        "quality_hint": 0
+      },
+      "duplicate_rows": 1354,
+      "scenario_ids": [
+        "BLIND01",
+        "BLIND02",
+        "CAL01"
+      ],
+      "timestamp_or_step_ranges": {
+        "event_step": [
+          "0",
+          "72"
+        ],
+        "available_step": [
+          "0",
+          "84"
+        ]
+      },
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/raw/official/extracted/weather_packets.csv",
+      "bytes": 298769,
+      "sha256": "038e5ea616394e53b2ee4a2889aa9b0b0474c5372277e16fe5e4cb5815347464",
+      "rows": 4087,
+      "columns": 12,
+      "column_names": [
+        "scenario_id",
+        "packet_id",
+        "station_id",
+        "event_step",
+        "available_step",
+        "x_m",
+        "y_m",
+        "wind_speed",
+        "speed_unit",
+        "wind_from_deg",
+        "temp_c",
+        "humidity_pct"
+      ],
+      "dtypes": {
+        "scenario_id": "str",
+        "packet_id": "str",
+        "station_id": "str",
+        "event_step": "int64",
+        "available_step": "int64",
+        "x_m": "int64",
+        "y_m": "int64",
+        "wind_speed": "float64",
+        "speed_unit": "str",
+        "wind_from_deg": "float64",
+        "temp_c": "float64",
+        "humidity_pct": "float64"
+      },
+      "missing_values": {
+        "scenario_id": 0,
+        "packet_id": 0,
+        "station_id": 0,
+        "event_step": 0,
+        "available_step": 0,
+        "x_m": 0,
+        "y_m": 0,
+        "wind_speed": 189,
+        "speed_unit": 0,
+        "wind_from_deg": 166,
+        "temp_c": 202,
+        "humidity_pct": 164
+      },
+      "duplicate_rows": 171,
+      "scenario_ids": [
+        "BLIND01",
+        "BLIND02",
+        "CAL01"
+      ],
+      "timestamp_or_step_ranges": {
+        "event_step": [
+          "0",
+          "72"
+        ],
+        "available_step": [
+          "0",
+          "84"
+        ]
+      },
+      "units": "See audit/DATA_DICTIONARY.md; retain source units; no inferred conversion is asserted here.",
+      "implementation_usage": "Read by backend/blackout/data.py and/or backend/blackout/run.py; actual use varies by file."
+    },
+    {
+      "filename": "backend/data/fixtures/synthetic_grid.csv",
+      "bytes": 116653,
+      "sha256": "798c835dae64f362be7196770206fedeee176f5264532d00736f2b021475f236",
+      "rows": 4096,
+      "role": "development fixture; used by main Fireline API/runtime, not a substitute for the separate Blackout benchmark input"
+    }
+  ],
+  "extracted_match": true,
+  "missing_records_and_invalid_values": "Per-file null and duplicate counts above; domain-specific invalid/sentinel treatment is in reports/blackout/data_audit.json.",
+  "terrain_verification": "Official core_reference/terrain.csv has duplicate source rows; Blackout deduplicates to 4096 cell IDs. Main API runtime still uses synthetic_grid.csv, so full Fireline terrain parity is PARTIAL.",
+  "integrity_score": {
+    "points": 8,
+    "out_of": 10,
+    "basis": "Archive hash and extracted member bytes match, source retained, but the primary Fireline runtime does not consume those official core tables and the original zip is not tracked."
+  }
+}

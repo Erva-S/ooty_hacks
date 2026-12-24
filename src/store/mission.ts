@@ -32,7 +32,6 @@ export interface LayerState {
   grid: boolean;
   risk: boolean;
   units: boolean;
-  onlineTiles: boolean;
 }
 
 export interface SelectedCoord {
@@ -96,7 +95,6 @@ export const useMission = create<MissionStore>((set, get) => ({
     grid: true,
     risk: true,
     units: true,
-    onlineTiles: false,
   },
 
   apiStatus: demoMode ? 'demo' : 'loading',

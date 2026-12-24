@@ -19,6 +19,7 @@ def test_v1_endpoints_and_state_mapping():
 
         ds = client.get("/api/v1/datasets").json()
         assert len(ds) >= 3
+        assert any("core_reference/terrain.csv" in d["source"] for d in ds)
         assert any("UCI #547" in d["name"] for d in ds)
 
         # In-distribution weather should return valid simulation & evaluation
@@ -51,9 +52,10 @@ def test_v1_endpoints_and_state_mapping():
         # Out-of-bounds cell rejected
         assert client.get("/api/v1/gis/cell/64/0").status_code == 422
 
-        # Resources match frame count
+        # Resources match official core_reference/resources.csv (6 units: U1..U6)
         res = client.get("/api/v1/resources?scenario=optimized&frame=0")
-        assert res.status_code == 200 and len(res.json()) == 4
+        assert res.status_code == 200 and len(res.json()) == 6
+        assert {u["id"] for u in res.json()} == {"U1", "U2", "U3", "U4", "U5", "U6"}
 
         # CORS allows 127.0.0.1:5173 and localhost:5180
         cors = client.options(
@@ -95,3 +97,10 @@ def test_v1_endpoints_and_state_mapping():
         assert exp.status_code == 200
         assert "attachment;" in exp.headers.get("content-disposition", "")
         assert "evaluation" in exp.json()
+
+        cfg = client.get("/api/config").json()
+        assert cfg["provenance"]["origin"] == "observed"
+        assert cfg["provenance"]["source_id"] == "core_reference/terrain.csv"
+        h_main = client.get("/api/health").json()
+        assert h_main["data"] == "observed"
+        assert min(g["elevation"]) > 1400 and max(g["elevation"]) > 2300

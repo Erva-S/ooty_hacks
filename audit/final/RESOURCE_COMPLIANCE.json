@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "source_records": [
+    {
+      "unit_id": "U1",
+      "start_cell": "C0000",
+      "speed_m_per_min": 90,
+      "capacity_cells": 8,
+      "cooldown_min": 30
+    },
+    {
+      "unit_id": "U2",
+      "start_cell": "C0063",
+      "speed_m_per_min": 80,
+      "capacity_cells": 10,
+      "cooldown_min": 40
+    },
+    {
+      "unit_id": "U3",
+      "start_cell": "C4032",
+      "speed_m_per_min": 70,
+      "capacity_cells": 12,
+      "cooldown_min": 45
+    },
+    {
+      "unit_id": "U4",
+      "start_cell": "C4095",
+      "speed_m_per_min": 100,
+      "capacity_cells": 6,
+      "cooldown_min": 25
+    },
+    {
+      "unit_id": "U5",
+      "start_cell": "C0032",
+      "speed_m_per_min": 60,
+      "capacity_cells": 14,
+      "cooldown_min": 50
+    },
+    {
+      "unit_id": "U6",
+      "start_cell": "C2048",
+      "speed_m_per_min": 85,
+      "capacity_cells": 9,
+      "cooldown_min": 35
+    }
+  ],
+  "dispatch_checks": [
+    {
+      "scenario_id": "BLIND01",
+      "checkpoints": [18, 30, 42, 54, 66],
+      "unit_records_per_checkpoint": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true,
+      "cooldown_blocks_enforced": true,
+      "observed_cooldown_events": ["step 30 U3 (1m remaining)"],
+      "capacity_monotone_and_bounded": true,
+      "speed_interval_bounded": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "checkpoints": [18, 30, 42, 54, 66],
+      "unit_records_per_checkpoint": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true,
+      "cooldown_blocks_enforced": true,
+      "observed_cooldown_events": ["step 30 U2 (6m remaining)", "step 30 U5 (4m remaining)"],
+      "capacity_monotone_and_bounded": true,
+      "speed_interval_bounded": true
+    }
+  ],
+  "benchmark_and_stress_replay": {
+    "multi_seed_runs": 132,
+    "stress_catalog_runs": 48,
+    "constraint_violations": 0,
+    "execution_failures": 0
+  },
+  "verified": [
+    "Official core_reference/resources.csv six units (U1..U6) wired into main runtime, /api/v1/resources, ResourcesPage, and Blackout dispatch planner",
+    "Cooldown double-subtraction bug resolved via exact simulation-clock cooldown_ready_min tracking",
+    "Full 5-checkpoint sequential replay verified in backend/tests/test_blackout.py::test_blackout_resource_constraints_full_replay",
+    "Zero constraint violations across 132 multi-seed benchmark runs and 48 stress benchmark runs over core_reference/terrain.csv"
+  ],
+  "official_limits_invented": false
+}

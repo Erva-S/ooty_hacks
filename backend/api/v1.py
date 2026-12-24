@@ -20,7 +20,11 @@ from backend.models.predict import HybridEstimator
 from backend.models.registry import list_models, load_registered_numpy_model
 from backend.models.train import NumpyLogisticRegression
 from backend.models.explain import check_ood, compute_input_bounds
-from backend.preprocessing.grid_loader import SyntheticFixtureLoader
+from backend.preprocessing.grid_loader import (
+    OfficialTerrainLoader,
+    load_official_resources,
+    load_official_weather_baseline,
+)
 from backend.runtime import Session
 from backend.simulation.engine import BURNED, BURNING, NONBURNABLE, SUPPRESSED, UNBURNED, Weather
 
@@ -178,7 +182,12 @@ def _load_real_validation_summary() -> dict:
     }
 
 
-def _agent_to_resource(agent, idx: int, ign_row: int, ign_col: int) -> dict:
+def _initial_v1_defaults() -> tuple[Weather, tuple[int, int]]:
+    wb = load_official_weather_baseline()
+    return Weather(**wb), (31, 31)
+
+
+def _agent_to_resource(agent, idx: int, ign_row: int, ign_col: int, unit_spec: dict | None = None) -> dict:
     r, c = int(agent.position[0]), int(agent.position[1])
     lat, lon = _cell_to_lat_lon(r, c)
     if agent.failed or agent.resources <= 0 or agent.cooldown > 0:
@@ -189,10 +198,11 @@ def _agent_to_resource(agent, idx: int, ign_row: int, ign_col: int) -> dict:
         status = "READY"
     cap_pct = round(100.0 * (agent.resources / agent.capacity), 1) if agent.capacity > 0 else 0.0
     dist_km = round(float(np.hypot(r - ign_row, c - ign_col)) * 0.1, 2)
-    unit_types = ["Ground Crew", "Hotshot Engine", "Air Tanker", "Scout Drone"]
+    unit_types = ["Ground Hotshot Crew", "Heavy Fire Engine", "Helitack Squad", "Dozer Strike Team", "Air Tanker Support", "Tactical Scout Crew"]
+    uid = unit_spec["unit_id"] if unit_spec else f"U{idx + 1}"
     return {
-        "id": f"UNIT-{idx + 1:02d}",
-        "name": f"Unit {idx + 1:02d}",
+        "id": uid,
+        "name": f"Unit {uid}",
         "type": unit_types[idx % len(unit_types)],
         "status": status,
         "capacityPct": cap_pct,
@@ -207,7 +217,7 @@ def _agent_to_resource(agent, idx: int, ign_row: int, ign_col: int) -> dict:
     }
 
 
-def _snapshot_frame(session: Session, index: int, ign_row: int, ign_col: int) -> dict:
+def _snapshot_frame(session: Session, index: int, ign_row: int, ign_col: int, res_specs: list[dict] | None = None) -> dict:
     e = session.engine
     fe_state = _STATE_TO_FE[e.state]
     active = int(np.sum(e.state == BURNING))
@@ -216,7 +226,8 @@ def _snapshot_frame(session: Session, index: int, ign_row: int, ign_col: int) ->
     total_affected = active + contained + burned
     contained_pct = round(100.0 * contained / max(1, total_affected), 1) if total_affected else 100.0
     burned_ha = float(e.history.sum())
-    resources = [_agent_to_resource(a, i, ign_row, ign_col) for i, a in enumerate(session.agents)]
+    specs = res_specs or []
+    resources = [_agent_to_resource(a, i, ign_row, ign_col, specs[i] if i < len(specs) else None) for i, a in enumerate(session.agents)]
     events = []
     if index == 0:
         events.append({
@@ -272,35 +283,34 @@ def _compute_bundle(req: V1RunRequest) -> dict:
         wind_from_degrees=wind_deg,
     )
     est = _load_frozen_ignition_estimator()
-    loader = SyntheticFixtureLoader()
+    loader = OfficialTerrainLoader()
+    res_specs = load_official_resources()
 
     base_session = Session(
         seed=2026,
         strategy="nearest",
         adaptation=False,
-        units=4,
-        budget=10.0,
         ignitions=((req.ignitionRow, req.ignitionCol),),
         loader=loader,
         estimator=None,
+        official_resources=True,
     )
     opt_session = Session(
         seed=2026,
         strategy="optimized",
         adaptation=True,
-        units=4,
-        budget=10.0,
         ignitions=((req.ignitionRow, req.ignitionCol),),
         loader=loader,
         estimator=est,
+        official_resources=True,
     )
     for s in (base_session, opt_session):
         s.engine.weather = Weather(**vars(weather))
         s.last_weather = vars(s.engine.weather).copy()
         s.last_risk = s.predict_risk()
 
-    base_frames = [_snapshot_frame(base_session, 0, req.ignitionRow, req.ignitionCol)]
-    opt_frames = [_snapshot_frame(opt_session, 0, req.ignitionRow, req.ignitionCol)]
+    base_frames = [_snapshot_frame(base_session, 0, req.ignitionRow, req.ignitionCol, res_specs)]
+    opt_frames = [_snapshot_frame(opt_session, 0, req.ignitionRow, req.ignitionCol, res_specs)]
     shift_step = max(2, req.steps // 3)
     for step_idx in range(1, req.steps + 1):
         if req.dynamicWeather and step_idx == shift_step:
@@ -315,8 +325,8 @@ def _compute_bundle(req: V1RunRequest) -> dict:
                 s.last_risk = s.predict_risk()
         base_session.step()
         opt_session.step()
-        base_frames.append(_snapshot_frame(base_session, step_idx, req.ignitionRow, req.ignitionCol))
-        opt_frames.append(_snapshot_frame(opt_session, step_idx, req.ignitionRow, req.ignitionCol))
+        base_frames.append(_snapshot_frame(base_session, step_idx, req.ignitionRow, req.ignitionCol, res_specs))
+        opt_frames.append(_snapshot_frame(opt_session, step_idx, req.ignitionRow, req.ignitionCol, res_specs))
 
     grid = loader.load()
     opt_risk = np.asarray(opt_frames[0]["riskGrid"], dtype=float)
@@ -354,10 +364,13 @@ def _compute_bundle(req: V1RunRequest) -> dict:
 
     unit_metrics = []
     for i, a in enumerate(opt_session.agents):
+        us = res_specs[i] if i < len(res_specs) else None
+        uid = us["unit_id"] if us else f"U{i + 1}"
+        utype = ["Ground Hotshot Crew", "Heavy Fire Engine", "Helitack Squad", "Dozer Strike Team", "Air Tanker Support", "Tactical Scout Crew"][i % 6]
         unit_metrics.append({
-            "id": f"UNIT-{i + 1:02d}",
-            "name": f"Unit {i + 1:02d}",
-            "type": ["Ground Crew", "Hotshot Engine", "Air Tanker", "Scout Drone"][i % 4],
+            "id": uid,
+            "name": f"Unit {uid}",
+            "type": utype,
             "travelKm": round(a.travel_m / 1000.0, 2),
             "capacityUsedPct": round(100.0 * (a.consumed / a.capacity), 1) if a.capacity > 0 else 0.0,
             "cellsContained": int(a.consumed),
@@ -380,7 +393,7 @@ def _compute_bundle(req: V1RunRequest) -> dict:
         "observedAt": datetime.now(timezone.utc).isoformat(),
         "ignitionRow": req.ignitionRow,
         "ignitionCol": req.ignitionCol,
-        "sectorName": "Sector 07 (Synthetic Grid + Real Backend)",
+        "sectorName": "Core Reference Terrain (64x64 · core_reference/terrain.csv)",
         "bounds": SECTOR_BOUNDS,
         "dynamicWeather": req.dynamicWeather,
     }
@@ -427,7 +440,18 @@ _CACHE: dict | None = None
 def _get_bundle() -> dict:
     global _CACHE
     if _CACHE is None:
-        _CACHE = _compute_bundle(V1RunRequest())
+        w, ign = _initial_v1_defaults()
+        wdir = min(WIND_DIR_TO_DEG.items(), key=lambda kv: abs(((kv[1] - w.wind_from_degrees + 180) % 360) - 180))[0]
+        _CACHE = _compute_bundle(
+            V1RunRequest(
+                temperatureC=round(w.temperature_c, 1),
+                humidityPct=round(w.relative_humidity_pct, 1),
+                windKph=round(w.wind_speed_m_s * 3.6, 1),
+                windDirection=wdir,  # type: ignore[arg-type]
+                ignitionRow=ign[0],
+                ignitionCol=ign[1],
+            )
+        )
     return _CACHE
 
 
@@ -454,16 +478,28 @@ def v1_datasets():
     reg_models = list_models()
     return [
         {
-            "id": "synthetic-grid-v1",
-            "name": "Sector 07 Synthetic 64×64 Terrain Grid",
-            "source": "Local deterministic fixture (synthetic_grid.csv)",
-            "status": "SYNTHETIC ACTIVE",
+            "id": "core-terrain-v1",
+            "name": "Core Reference Terrain Grid (terrain.csv)",
+            "source": "core_reference/terrain.csv (4096 deduplicated 100m cells)",
+            "status": "OFFICIAL ACTIVE",
             "updatedAt": now,
             "category": "CORE",
             "recordsTotal": 4096,
-            "missingImputed": 0,
-            "duplicatesRemoved": 0,
+            "missingImputed": 204,
+            "duplicatesRemoved": 90,
             "resolution": "100m / cell",
+        },
+        {
+            "id": "core-weather-resources-v1",
+            "name": "Core Reference Weather & Resources (weather.csv, resources.csv)",
+            "source": "core_reference/weather.csv & core_reference/resources.csv",
+            "status": "OFFICIAL ACTIVE",
+            "updatedAt": now,
+            "category": "CORE",
+            "recordsTotal": 1577,
+            "missingImputed": 75,
+            "duplicatesRemoved": 35,
+            "resolution": "64 stations · 6 units",
         },
         {
             "id": "uci-algerian-547",
@@ -506,7 +542,7 @@ def v1_datasets():
 
 @router.get("/gis/grid")
 def v1_gis_grid():
-    grid = SyntheticFixtureLoader().load()
+    grid = OfficialTerrainLoader().load()
     gy, gx = np.gradient(grid.elevation_m, CELL_SIZE_M)
     slope_deg = np.degrees(np.arctan(np.hypot(gx, gy)))
     fuel_labels = [
@@ -517,7 +553,7 @@ def v1_gis_grid():
         "rows": GRID_ROWS,
         "cols": GRID_COLS,
         "cellResolutionM": CELL_SIZE_M,
-        "sectorName": "Sector 07 (64×64 Live Backend)",
+        "sectorName": "Core Reference Terrain (64x64 · core_reference/terrain.csv)",
         "bounds": SECTOR_BOUNDS,
         "elevation": np.round(grid.elevation_m.reshape(-1), 2).tolist(),
         "slope": np.round(slope_deg.reshape(-1), 2).tolist(),
@@ -614,7 +650,7 @@ def v1_gis_cell(row: int, col: int, scenario: Literal["baseline", "optimized"] =
     bundle = _get_bundle()
     frames = bundle["baselineFrames" if scenario == "baseline" else "optimizedFrames"]
     f = frames[min(frame, len(frames) - 1)]
-    grid = SyntheticFixtureLoader().load()
+    grid = OfficialTerrainLoader().load()
     gy, gx = np.gradient(grid.elevation_m, CELL_SIZE_M)
     slope_deg = float(np.degrees(np.arctan(np.hypot(gx[row, col], gy[row, col]))))
     idx = row * GRID_COLS + col

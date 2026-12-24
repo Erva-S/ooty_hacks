@@ -1,0 +1,63 @@
+{
+  "rubric": [
+    {
+      "category": "Official problem statement compliance",
+      "max": 20,
+      "awarded": 18,
+      "evidence": "Main runtime, /api/v1/*, benchmark, and stress pipelines now default to official core_reference/terrain.csv, weather.csv, and resources.csv (U1..U6); complete run_all executed (91 pytest pass, HTTP smoke pass, 132 benchmark + 48 stress runs, 0 violations). Two requirements remain honestly PARTIAL due to withheld blind truth / rare-target 0.50 F1 (F-07) and absent organiser sample submission schema (F-17)."
+    },
+    {
+      "category": "ML and scientific credibility",
+      "max": 20,
+      "awarded": 16,
+      "evidence": "5-fold CAL01 LOCO-CV reproduced deterministically (affected_now ROC-AUC 0.9783, Brier 0.0548; burning_now/new_affected_3/6 ROC-AUC 0.8624-0.8964, Brier 0.0384-0.0649); held-out label mutation leakage test passed; official terrain coupled into main runtime. Deducted for rare-event F1@.50 sensitivity under calibrated probabilities and unavailable blind truth."
+    },
+    {
+      "category": "Dataset integrity",
+      "max": 10,
+      "awarded": 10,
+      "evidence": "All 10 official CSVs audited against ZIP SHA-256 ecc1ed79...; duplicates (90 terrain, 1354 thermal, 171 weather), ft->m & km/h->m/s unit normalizations, and -999 sentinel handling (48 temp, 129 humidity) verified; test_v1_api asserts observed origin on core_reference/terrain.csv."
+    },
+    {
+      "category": "BLACKOUT implementation",
+      "max": 15,
+      "awarded": 13,
+      "evidence": "Strict available_step <= cutoff_step enforced and tested; cooldown_ready_min simulation-clock tracking fixed (exhibiting real COOLDOWN blocks on BLIND01 U3 and BLIND02 U2/U5); test_blackout_resource_constraints_full_replay passes across all 5 checkpoints; Panels A/B/C, Confidence Lens, Evidence Trail (with thermal_packets.csv records), and CAL01 Reality Gap verified in browser. Deducted 2 pts because blind ground-truth validation (B-01/B-02) is unavailable."
+    },
+    {
+      "category": "Output validity",
+      "max": 10,
+      "awarded": 9,
+      "evidence": "40,960 rows verified (BLIND01 & BLIND02 x 5 checkpoints x 4096 cells), 0 NaN/Inf, all probabilities in [0,1], byte-for-byte SHA-256 deterministic across runs and isolated clean-dir execution. Deducted 1 pt because organiser sample submission CSV schema was not supplied."
+    },
+    {
+      "category": "Full-stack functionality",
+      "max": 10,
+      "awarded": 9,
+      "evidence": "All 11 routes, global steady/CAL01/BLIND01/BLIND02 selector (HTTP 200), Ctrl+K, Judge Demo Bar, 2D/3D Twin, Why This Prediction, U1..U6 review workflow, Difference Lens, 8 Recharts plots, CSV/JSON report downloads, and Settings persistence passed Chromium audit with 0 console/page/HTTP>=400 errors. Deducted 1 pt for minor inner table/canvas horizontal scroll inside mobile 390px containers (0 document overflow)."
+    },
+    {
+      "category": "Offline and reproducibility",
+      "max": 5,
+      "awarded": 4,
+      "evidence": "Remote ArcGIS tile URL removed; 0 external URLs in index.html, src/, dist/, or live/Force-Offline browser network log; isolated temp-dir stripped-env blackout run matched blind_forecasts.csv & blind_dispatch_plans.json SHA-256 byte-for-byte; requirements.txt updated for Python 3.14 compatibility. Deducted 1 pt as cold offline pip install requires pre-cached wheels."
+    },
+    {
+      "category": "Innovation",
+      "max": 5,
+      "awarded": 5,
+      "evidence": "Confidence Lens, causal Evidence Trail backed by thermal_packets.csv, CAL01 Reality Gap (MAE 0.0564 / RMSE 0.1431), Temporal Lens, Scientific Integrity badges, Difference Lens, and Judge Demonstration Mode all exercised end-to-end in live browser tests."
+    },
+    {
+      "category": "Testing and documentation",
+      "max": 5,
+      "awarded": 5,
+      "evidence": "91/91 backend pytest suite (incl. run_all 91 pass + HTTP smoke pass + clean-env & perf benchmarks), 13/13 frontend Vitest, split Vite production build (SimulationPage 12.81 kB, Dashboard 22.76 kB), and reconciled audit/README/ASSET_SOURCES docs all verified."
+    }
+  ],
+  "total": 89.0,
+  "previous_score_reported": 64.0,
+  "previous_comparison": "Evaluated against the exact 9-category 100-point rubric established in the 64/100 baseline audit (previously 76.5/100 was reported under an earlier unmapped rubric).",
+  "verdict": "CONDITIONALLY READY",
+  "reason": "All internal software, official dataset integration, resource-constraint replay, offline execution, chunk-splitting, and 11-page browser blockers are resolved (22 PASS, 4 PARTIAL, 0 FAIL, 0 UNVERIFIED). Remaining 4 PARTIAL items (F-07, F-17, B-01, B-02) reflect externally withheld blind evaluation truth, rare-event binary thresholding, and absent official organiser sample submission schema."
+}

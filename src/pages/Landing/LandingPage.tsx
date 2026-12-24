@@ -151,14 +151,14 @@ export default function LandingPage() {
       <section className="relative min-h-[100svh] flex items-end pb-16 pt-28 overflow-hidden border-b border-[#29372D]">
         <video
           className="absolute inset-0 w-full h-full object-cover object-center"
-          src="/assets/fireguard-home.mp4"
+          src="/assets/final.mp4"
           poster="/assets/mountain-reference.png"
           preload="auto"
           autoPlay={!reducedMotion}
           loop
           muted
           playsInline
-          aria-label="Wildfire moving through a mountainous forest"
+          aria-label="Cinematic wildfire landscape"
         />
         <div
           className="absolute inset-0 bg-gradient-to-r from-[#0B100D]/90 via-[#0B100D]/55 to-[#0B100D]/25"

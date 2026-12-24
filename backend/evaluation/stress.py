@@ -89,12 +89,12 @@ def check_constraints(session,before):
         if (old[2]>0 or old[3]) and a.consumed>old[1]:add("cooldown_or_failure",a.id)
     return errors
 
-def run_scenario(scenario,planner_config=None):
+def run_scenario(scenario,planner_config=None,terrain_source:str="synthetic"):
     results=[]
     for strategy in "ABCD":
         s=None
         try:
-            s=ScenarioSession(scenario,strategy,planner_config=planner_config)
+            s=ScenarioSession(scenario,strategy,planner_config=planner_config,terrain_source=terrain_source)
             for _ in range(scenario.horizon_steps):s.step()
             metrics=s.metrics()
             metrics["adaptation_response_latency_steps"]=float(np.mean(s.response_delays)) if s.response_delays else None
@@ -107,11 +107,12 @@ def run_scenario(scenario,planner_config=None):
                 constraint_violations=s.violations,constraint_violation_count=len(s.violations),
                 run_status=status,error=None,**metrics))
         except Exception as exc:
+            prov="observed_core_benchmark" if terrain_source=="official" else "synthetic_development"
             results.append(dict(scenario=scenario.name,scenario_id=identity(scenario),category=scenario.category,
                 strategy=strategy,seed=scenario.seed,scenario_origin=scenario.origin,
                 initial_fingerprint=s.initial_fingerprint if s else None,scenario_fingerprint=fingerprint(scenario),
                 constraint_violations=s.violations if s else [],constraint_violation_count=len(s.violations) if s else 0,
-                run_status="execution_failure",error=f"{type(exc).__name__}: {exc}",provenance="synthetic_development"))
+                run_status="execution_failure",error=f"{type(exc).__name__}: {exc}",provenance=prov))
     baseline=results[1]
     for row in results:
         for metric in ("burned_area_ha","containment_time_s","resource_consumption","travel_distance_m"):
@@ -120,8 +121,8 @@ def run_scenario(scenario,planner_config=None):
             row[metric+"_improvement_pct_vs_B"]=100*(base-value)/base if value is not None and base is not None and base!=0 else None
     return results
 
-def benchmark(scenarios,planner_config=None):
-    rows=[r for scenario in scenarios for r in run_scenario(scenario,planner_config=planner_config)]
+def benchmark(scenarios,planner_config=None,terrain_source:str="synthetic"):
+    rows=[r for scenario in scenarios for r in run_scenario(scenario,planner_config=planner_config,terrain_source=terrain_source)]
     aggregates=[]
     for strategy in "ABCD":
         group=[r for r in rows if r["strategy"]==strategy]
@@ -130,4 +131,5 @@ def benchmark(scenarios,planner_config=None):
             values=[r[key] for r in group if r.get(key) is not None]
             stats[key]={"mean":float(np.mean(values)) if values else None,"std":float(np.std(values,ddof=1)) if len(values)>1 else None,"n":len(values)}
         aggregates.append(dict(strategy=strategy,metrics=stats,failures=sum(r["run_status"] in ("execution_failure","constraint_failure") for r in group),uncontained=sum(r["run_status"]=="uncontained" for r in group)))
-    return dict(provenance="synthetic_development_not_real_world_validation",scenarios=[s.model_dump() for s in scenarios],runs=rows,aggregates=aggregates)
+    prov="observed_core_benchmark_not_real_world_validation" if terrain_source=="official" else "synthetic_development_not_real_world_validation"
+    return dict(provenance=prov,scenarios=[s.model_dump() for s in scenarios],runs=rows,aggregates=aggregates)

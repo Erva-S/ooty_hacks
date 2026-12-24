@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "frontend_build": {
+    "entry_chunk": "index-CmJIXn5G.js (360.82 kB / 114.79 kB gzip)",
+    "dashboard_chunk": "Dashboard-Ba4jCa2U.js (22.76 kB / 8.18 kB gzip)",
+    "simulation_page_chunk": "SimulationPage-DtluL38b.js (12.81 kB / 4.28 kB gzip)",
+    "landing_page_chunk": "LandingPage-D7AV8V9a.js (87.93 kB / 32.95 kB gzip)",
+    "async_vendor_chunks": {
+      "vendor-charts": "468.84 kB (131.22 kB gzip)",
+      "vendor-three": "935.93 kB (247.74 kB gzip)",
+      "vendor-maplibre": "1,008.41 kB (267.05 kB gzip)"
+    },
+    "note": "Removed 1.98 MB / 2.14 MB monolithic route chunk by lazy-loading GridMap, Terrain, FireScrollStory and splitting vendor chunks."
+  },
+  "blackout_clean_env_elapsed_seconds": 43.624,
+  "backend_startup": {
+    "import_seconds": 5.488,
+    "boot_with_testclient_seconds": 5.631,
+    "working_set_rss_mb": 158.42,
+    "peak_rss_mb": 185.42
+  },
+  "api_response_latency_ms": {
+    "GET /api/health (cold DB init)": 934.92,
+    "GET /api/health (warm)": 111.14,
+    "GET /api/scenarios": 16.16,
+    "GET /api/simulation/steady/state?step=10": 118.53,
+    "GET /api/intelligence/predictions?scenario_id=steady": 600.81,
+    "GET /api/blackout/status": 17.56,
+    "GET /api/blackout/checkpoint/BLIND01/30 (cold model fit)": 7785.21,
+    "GET /api/blackout/checkpoint/BLIND02/42 (cached model)": 1087.26,
+    "GET /api/observations?scenario_id=BLIND01&cutoff_step=30": 4969.18,
+    "GET /api/v1/gis/grid": 24.4,
+    "GET /api/analytics": 359.4,
+    "GET /api/resources": 39.87,
+    "POST /api/reports": 102.88
+  },
+  "official_runtime_or_memory_limits": "No numeric limit was located in supplied source documents"
+}

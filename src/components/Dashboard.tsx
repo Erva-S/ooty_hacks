@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -22,9 +22,9 @@ import {
   Thermometer,
   Wind,
 } from 'lucide-react';
-import GridMap from './GridMap';
-import Terrain from './Terrain';
-import FireScrollStory from './FireScrollStory';
+const GridMap = lazy(() => import('./GridMap'));
+const Terrain = lazy(() => import('./Terrain'));
+const FireScrollStory = lazy(() => import('./FireScrollStory'));
 import { useMission, type LayerState } from '../store/mission';
 import type { ScenarioId, ViewMode, WindDirection } from '../types';
 
@@ -36,7 +36,6 @@ const LAYER_OPTIONS: [keyof LayerState, string][] = [
   ['moisture', 'Fuel moisture'],
   ['grid', '100m spatial grid (64×64)'],
   ['units', 'Fleet markers & paths'],
-  ['onlineTiles', 'Online ESRI satellite'],
 ];
 
 const WIND_DIRS: WindDirection[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -364,18 +363,20 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
 
       <section className={`command-view ${viewMode === 'split' ? 'split-view' : ''}`}>
         <div className="command-map-stage">
-          {viewMode === '2d' && <GridMap onSelectIgnition={handleIgnitionPick} />}
-          {viewMode === '3d' && <Terrain onSelectIgnition={handleIgnitionPick} />}
-          {viewMode === 'split' && (
-            <div className="split-panes">
-              <div className="split-pane">
-                <GridMap onSelectIgnition={handleIgnitionPick} />
+          <Suspense fallback={<div className="terrain" />}>
+            {viewMode === '2d' && <GridMap onSelectIgnition={handleIgnitionPick} />}
+            {viewMode === '3d' && <Terrain onSelectIgnition={handleIgnitionPick} />}
+            {viewMode === 'split' && (
+              <div className="split-panes">
+                <div className="split-pane">
+                  <GridMap onSelectIgnition={handleIgnitionPick} />
+                </div>
+                <div className="split-pane">
+                  <Terrain onSelectIgnition={handleIgnitionPick} />
+                </div>
               </div>
-              <div className="split-pane">
-                <Terrain onSelectIgnition={handleIgnitionPick} />
-              </div>
-            </div>
-          )}
+            )}
+          </Suspense>
 
           <div className="view-label">
             <MapIcon size={12} /> {viewMode === '3d' ? '3D DIGITAL TWIN' : 'GIS 64×64 GRID'}{' '}
@@ -696,7 +697,11 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
           </div>
         )}
       </section>
-      {variant === 'dashboard' && <FireScrollStory />}
+      {variant === 'dashboard' && (
+        <Suspense fallback={null}>
+          <FireScrollStory />
+        </Suspense>
+      )}
     </main>
   );
 }
