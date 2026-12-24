@@ -6,7 +6,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "excludeFiles": "{node_modules/**,dist/**,public/**,tests/**,src/**,.venv/**,.git/**,.remote-inspect/**,branch-snapshots/**,alternative-ps1-site/**,full-stack-ridhhi-main/**,backend/tests/**,backend/data/raw/official/*.zip,artifacts/final_evaluation/charts/**,*.mp4,*.png,*.pdf}"
+      "excludeFiles": "{dist/**,public/**,src/**,tests/**,backend/tests/**}"
     }
   },
   "rewrites": [

@@ -38,6 +38,8 @@ def test_v1_endpoints_and_state_mapping():
         body = run.json()
         assert len(body["prediction"]["riskGrid"]) == 4096
         assert len(body["evaluation"]["timeline"]) == 11
+        assert len(body["baselineFrames"]) == 11
+        assert len(body["optimizedFrames"]) == 11
         assert len(body["evaluation"]["baselineFinalStateGrid"]) == 4096
         assert len(body["evaluation"]["optimizedFinalStateGrid"]) == 4096
 

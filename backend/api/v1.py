@@ -255,8 +255,8 @@ def _snapshot_frame(session: Session, index: int, ign_row: int, ign_col: int) ->
         "containedCells": contained,
         "burnedCells": burned,
         "stateGrid": fe_state.reshape(-1).tolist(),
-        "riskGrid": np.round(session.last_risk.reshape(-1), 4).tolist(),
-        "intensityGrid": np.round(e.intensity.reshape(-1), 4).tolist(),
+        "riskGrid": np.round(session.last_risk.reshape(-1), 2).tolist(),
+        "intensityGrid": np.round(e.intensity.reshape(-1), 2).tolist(),
         "resources": resources,
         "events": events,
     }
@@ -644,8 +644,13 @@ def v1_gis_cell(row: int, col: int, scenario: Literal["baseline", "optimized"] =
 def v1_run_simulation(req: V1RunRequest):
     global _CACHE
     _CACHE = _compute_bundle(req)
-    return {
+    resp = {
         "environment": _CACHE["environment"],
         "evaluation": _CACHE["evaluation"],
         "prediction": _CACHE["prediction"],
     }
+    # Keep single-response payload safely under serverless 4.5 MB limit while avoiding split-instance GETs.
+    if req.steps <= 24:
+        resp["baselineFrames"] = _CACHE["baselineFrames"]
+        resp["optimizedFrames"] = _CACHE["optimizedFrames"]
+    return resp

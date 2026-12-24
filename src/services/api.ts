@@ -255,6 +255,8 @@ export function createApiClient(overrideBase?: string) {
       return {
         ...res,
         prediction: normalizePrediction(res.prediction),
+        baselineFrames: res.baselineFrames ? normalizeFrames(res.baselineFrames) : undefined,
+        optimizedFrames: res.optimizedFrames ? normalizeFrames(res.optimizedFrames) : undefined,
       };
     },
     stressScenarios: () =>

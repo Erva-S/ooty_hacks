@@ -258,6 +258,8 @@ export interface RunSimulationResponse {
   environment: Environment;
   evaluation: Evaluation;
   prediction: PredictionResult;
+  baselineFrames?: SimulationFrame[];
+  optimizedFrames?: SimulationFrame[];
 }
 
 export type BlackoutScenarioId = 'CAL01' | 'BLIND01' | 'BLIND02';

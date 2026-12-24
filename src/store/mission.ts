@@ -265,10 +265,10 @@ export const useMission = create<MissionStore>((set, get) => ({
     }
     try {
       const res = await api.runSimulation(params);
-      const [baselineFrames, optimizedFrames] = await Promise.all([
-        api.frames('baseline'),
-        api.frames('optimized'),
-      ]);
+      const [baselineFrames, optimizedFrames] =
+        res.baselineFrames && res.optimizedFrames
+          ? [res.baselineFrames, res.optimizedFrames]
+          : await Promise.all([api.frames('baseline'), api.frames('optimized')]);
       const activeList = get().scenario === 'baseline' ? baselineFrames : optimizedFrames;
       set({
         simRunning: false,
