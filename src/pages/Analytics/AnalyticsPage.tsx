@@ -99,8 +99,8 @@ export default function AnalyticsPage() {
             Model Accuracy &amp; Data Trust
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Real accuracy scores checked against CAL01 fire records (`calibration_truth.csv`), paired with clear labels
-            showing what is measured fact vs. AI estimate.
+            Real accuracy scores checked against CAL01 fire records (<code className="font-mono">calibration_truth.csv</code>),
+            paired with clear labels showing what is measured fact vs. AI estimate.
           </p>
         </div>
 
