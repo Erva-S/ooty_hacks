@@ -17,7 +17,6 @@ import numpy as np
 from backend.blackout.data import load_blackout_bundle, rc_to_cell_id
 from backend.blackout.engine import BlackoutModel
 from backend.config import GRID_COLS, GRID_ROWS
-from backend.models.train import NumpyLogisticRegression
 from backend.models.validate import classification_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,12 +59,9 @@ def run_all(output_dir: Path = OUT_DIR) -> dict:
                 raw_meta[s] = meta_s
                 raw_feats[s] = X_s
         X_tr = np.vstack([fold_feats[s] for s in train_cps])
-        fold_models = {}
-        for k in target_map:
-            y_tr = np.concatenate([targets[s][k] for s in train_cps])
-            fold_models[k] = NumpyLogisticRegression(lr=0.2, l2=0.05, max_iter=500, class_weight=None).fit(
-                X_tr, y_tr, seed=2026
-            )
+        targets_tr = {k: np.concatenate([targets[s][k] for s in train_cps]) for k in target_map}
+        burn_tiled = np.tile(bundle.burnable.reshape(-1), len(train_cps))
+        fold_models = model.fit_targets(X_tr, targets_tr, burnable_mask=burn_tiled)
         X_va = fold_feats[hold_step]
         meta = raw_meta[hold_step]
         preds = model.predict_from_features(X_va, fold_models, scenario_id="CAL01")

@@ -47,11 +47,12 @@ class NumpyLogisticRegression:
     task_type = "classification"
     classes_ = np.array([0, 1])
 
-    def __init__(self, *, lr: float = 0.2, l2: float = 1e-2, max_iter: int = 300, class_weight: str | None = "balanced"):
+    def __init__(self, *, lr: float = 0.2, l2: float = 1e-2, max_iter: int = 300, class_weight: str | None = "balanced", optimizer: str = "gd"):
         self.lr = lr
         self.l2 = l2
         self.max_iter = max_iter
         self.class_weight = class_weight
+        self.optimizer = optimizer
         self.weights: np.ndarray | None = None
         self.bias: float = 0.0
         self.medians: np.ndarray | None = None
@@ -70,20 +71,37 @@ class NumpyLogisticRegression:
         self.medians, self.mean, self.std = medians, stats[0], stats[1]
         n, d = Xs.shape
         w = np.zeros(d, dtype=float)
-        b = 0.0
+        p0 = float(np.clip(y_arr.mean(), 1e-4, 1.0 - 1e-4))
+        b = float(np.log(p0 / (1.0 - p0))) if self.optimizer == "nesterov" else 0.0
         sample_w = np.ones(n, dtype=float)
         if self.class_weight == "balanced":
             n_pos = float(np.sum(y_arr == 1.0))
             n_neg = float(np.sum(y_arr == 0.0))
             if n_pos > 0 and n_neg > 0:
                 sample_w = np.where(y_arr == 1.0, n / (2.0 * n_pos), n / (2.0 * n_neg))
-        for _ in range(self.max_iter):
-            p = _sigmoid(Xs @ w + b)
-            diff = (p - y_arr) * sample_w
-            grad_w = (Xs.T @ diff) / n + self.l2 * w
-            grad_b = float(np.mean(diff))
-            w -= self.lr * grad_w
-            b -= self.lr * grad_b
+        if self.optimizer == "nesterov":
+            vw = np.zeros(d, dtype=float)
+            vb = 0.0
+            mu = 0.85
+            for _ in range(self.max_iter):
+                w_look = w + mu * vw
+                b_look = b + mu * vb
+                p = _sigmoid(Xs @ w_look + b_look)
+                diff = (p - y_arr) * sample_w
+                grad_w = (Xs.T @ diff) / n + self.l2 * w_look
+                grad_b = float(np.mean(diff))
+                vw = mu * vw - self.lr * grad_w
+                vb = mu * vb - self.lr * grad_b
+                w += vw
+                b += vb
+        else:
+            for _ in range(self.max_iter):
+                p = _sigmoid(Xs @ w + b)
+                diff = (p - y_arr) * sample_w
+                grad_w = (Xs.T @ diff) / n + self.l2 * w
+                grad_b = float(np.mean(diff))
+                w -= self.lr * grad_w
+                b -= self.lr * grad_b
         self.weights, self.bias = w, b
         return self
 

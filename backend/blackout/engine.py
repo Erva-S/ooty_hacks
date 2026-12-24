@@ -13,7 +13,7 @@ import numpy as np
 
 from backend.blackout.data import BlackoutBundle, cell_id_to_rc, rc_to_cell_id
 from backend.config import CELL_SIZE_M, GRID_COLS, GRID_ROWS
-from backend.models.train import NumpyLogisticRegression
+from backend.models.train import NumpyLogisticRegression, _sigmoid
 
 TRANSITION_FEATURES = ["fuel_density", "moisture", "slope_deg", "wind_toward_target_ms", "distance_m"]
 
@@ -39,6 +39,27 @@ CHECKPOINT_FEATURE_NAMES = [
     "therm_frontier_3",
     "has_thermal_obs",
     "cutoff_step",
+    "therm_vrec",
+    "therm_vrec_sq",
+    "therm_last_val",
+    "therm_last_age",
+    "therm_cool_signal",
+    "confirmed_burned_out",
+    "therm_high_conf_burn",
+    "assimilated_burn_est",
+    "assimilated_aff_est",
+    "assimilated_new_30m",
+    "assimilated_new_60m",
+    "log_assimilated_new_30m",
+    "log_assimilated_new_60m",
+    "upwind_active_exposure",
+    "upwind_frontier_hazard",
+    "nbr3_high_conf_burn",
+    "nbr5_high_conf_burn",
+    "nbr5_assimilated_burn",
+    "nbr5_assimilated_aff",
+    "nbr3_therm_vrec",
+    "nbr5_therm_vrec",
 ]
 
 
@@ -130,26 +151,31 @@ class BlackoutModel:
         self._ign_rc = (ign_r, ign_c)
         self._dist_ign_m = np.sqrt((rr - ign_r) ** 2 + (cc - ign_c) ** 2) * CELL_SIZE_M
 
-    def estimate_wind(self, scenario_id: str, cutoff_step: int, max_age: float = 6.0) -> dict:
-        """Causal circular vector average of valid weather packets with available_step <= cutoff_step."""
+    def estimate_wind(self, scenario_id: str, cutoff_step: int, max_age: float = 2.0) -> dict:
+        """Robust outlier-filtered causal circular vector average of valid weather packets (available_step <= cutoff_step)."""
         wp = self.bundle.weather_clean
         avail = wp[(wp["scenario_id"] == scenario_id) & (wp["available_step"] <= cutoff_step)]
         if avail.empty:
             return {"wind_speed_m_s": 5.0, "wind_from_deg": 90.0, "packet_count": 0, "mean_age_steps": None}
-        ages = (cutoff_step - avail["event_step"]).to_numpy(dtype=float)
-        weights = np.exp(-ages / max_age)
-        ws = avail["wind_ms"].to_numpy(dtype=float)
-        deg = avail["wind_from_deg"].to_numpy(dtype=float)
+        ws_raw = avail["wind_ms"].to_numpy(dtype=float)
+        ws_med = float(np.median(ws_raw))
+        inlier = np.abs(ws_raw - ws_med) <= max(4.5, 0.55 * ws_med)
+        avail_in = avail[inlier] if int(np.sum(inlier)) >= 3 else avail
+        ages_in = np.maximum(0.0, cutoff_step - avail_in["event_step"].to_numpy(dtype=float))
+        weights = np.exp(-ages_in / max_age)
+        ws = avail_in["wind_ms"].to_numpy(dtype=float)
+        deg = avail_in["wind_from_deg"].to_numpy(dtype=float)
         rad = np.deg2rad(deg)
         sin_m = float(np.average(np.sin(rad), weights=weights))
         cos_m = float(np.average(np.cos(rad), weights=weights))
         est_deg = float(np.degrees(np.arctan2(sin_m, cos_m)) % 360.0)
         est_ws = float(np.average(ws, weights=weights))
+        ages_all = cutoff_step - avail["event_step"].to_numpy(dtype=float)
         return {
             "wind_speed_m_s": round(est_ws, 3),
             "wind_from_deg": round(est_deg, 2),
             "packet_count": int(len(avail)),
-            "mean_age_steps": round(float(ages.mean()), 2),
+            "mean_age_steps": round(float(ages_all.mean()), 2),
         }
 
     def _causal_wind_schedule(self, scenario_id: str, cutoff_step: int) -> list[tuple[float, float]]:
@@ -171,7 +197,8 @@ class BlackoutModel:
 
     def _edge_probs(self, wind_ms: float, wind_from_deg: float) -> dict[tuple[int, int], np.ndarray]:
         to_rad = np.deg2rad(wind_from_deg + 180.0)
-        w_vec = np.array([-np.cos(to_rad), np.sin(to_rad)], dtype=float)
+        # Standard North-up grid mapping: r = y_m / 100 (+cos), c = x_m / 100 (+sin)
+        w_vec = np.array([np.cos(to_rad), np.sin(to_rad)], dtype=float)
         fuel = self.bundle.fuel
         moist = self.bundle.moisture
         edge_probs: dict[tuple[int, int], np.ndarray] = {}
@@ -263,6 +290,8 @@ class BlackoutModel:
             rel = np.array([rel_map.get(str(s), 0.7) for s in srcs], dtype=float)
             ages = (cutoff_step - causal["event_step"]).to_numpy(dtype=float)
             w_rec = rel * qh * np.exp(-ages / 4.0)
+            w15 = rel * qh * np.exp(-ages / 1.5)
+            w25 = rel * qh * np.exp(-ages / 2.5)
 
             np.add.at(rec_num, idxs, w_rec * vals)
             np.add.at(rec_den, idxs, w_rec)
@@ -271,11 +300,39 @@ class BlackoutModel:
             np.add.at(hist_cnt, idxs, 1.0)
             np.maximum.at(hist_max, idxs, vals)
 
+            vrec_num = np.zeros(n_cells, dtype=float)
+            vrec_den = np.zeros(n_cells, dtype=float)
+            v2_num = np.zeros(n_cells, dtype=float)
+            v2_den = np.zeros(n_cells, dtype=float)
+            np.add.at(vrec_num, idxs, w15 * vals)
+            np.add.at(vrec_den, idxs, w15)
+            np.add.at(v2_num, idxs, w25 * (vals ** 2))
+            np.add.at(v2_den, idxs, w25)
+
+            latest = causal.sort_values(["event_step", "available_step"]).drop_duplicates("cell_idx", keep="last")
+            l_idx = latest["cell_idx"].to_numpy(dtype=int)
+            l_val = latest["value"].to_numpy(dtype=float)
+            l_age = (cutoff_step - latest["event_step"].to_numpy(dtype=float))
+            last_val = np.zeros(n_cells, dtype=float)
+            last_age = np.full(n_cells, float(cutoff_step + 5), dtype=float)
+            high_conf_burn = np.zeros(n_cells, dtype=float)
+            last_val[l_idx] = l_val
+            last_age[l_idx] = l_age
+            high_conf_burn[l_idx] = _sigmoid((l_val - 0.58) * 7.0) * np.exp(-l_age / 3.0)
+
             grp = causal.groupby(["cell_idx", "event_step"])["value"].agg(["count", "min", "max"])
             conf = grp[(grp["count"] >= 2) & ((grp["max"] - grp["min"]) > 0.4)]
             conflict_count = int(len(conf))
             for cid_idx, _ in conf.index:
                 conflict_mask_flat[int(cid_idx)] = True
+        else:
+            vrec_num = np.zeros(n_cells, dtype=float)
+            vrec_den = np.zeros(n_cells, dtype=float)
+            v2_num = np.zeros(n_cells, dtype=float)
+            v2_den = np.zeros(n_cells, dtype=float)
+            last_val = np.zeros(n_cells, dtype=float)
+            last_age = np.full(n_cells, float(cutoff_step + 5), dtype=float)
+            high_conf_burn = np.zeros(n_cells, dtype=float)
 
         t_rec_mean = np.where(rec_den > 0, rec_num / np.maximum(rec_den, 1e-9), 0.0).reshape(GRID_ROWS, GRID_COLS)
         t_rec_max = rec_max.reshape(GRID_ROWS, GRID_COLS)
@@ -286,6 +343,12 @@ class BlackoutModel:
         recency_grid = np.clip(rec_den.reshape(GRID_ROWS, GRID_COLS) / 0.65, 0.0, 1.0)
         conflict_mask_grid = conflict_mask_flat.reshape(GRID_ROWS, GRID_COLS)
 
+        t_vrec = np.where(vrec_den > 0, vrec_num / np.maximum(vrec_den, 1e-9), 0.0).reshape(GRID_ROWS, GRID_COLS)
+        t_v2 = np.where(v2_den > 0, v2_num / np.maximum(v2_den, 1e-9), 0.0).reshape(GRID_ROWS, GRID_COLS)
+        t_last = last_val.reshape(GRID_ROWS, GRID_COLS)
+        t_lage = last_age.reshape(GRID_ROWS, GRID_COLS)
+        t_hc_burn = high_conf_burn.reshape(GRID_ROWS, GRID_COLS)
+
         nbr3_rec = _box_mean(t_rec_mean, 1)
         nbr5_hmax = _box_mean(t_hist_max, 2)
 
@@ -294,8 +357,45 @@ class BlackoutModel:
         phys_burned_out = np.clip(phys_aff - phys_burn, 0.0, 1.0)
         phys_frontier_3 = _box_mean(phys_aff, 1) * (1.0 - phys_aff) * burnable_f
         therm_frontier_3 = _box_mean(t_rec_max, 1) * np.maximum(0.0, 1.0 - t_hist_max) * burnable_f
-        wind = self.estimate_wind(scenario_id, cutoff_step)
+        wind = self.estimate_wind(scenario_id, cutoff_step, max_age=2.0)
         dist_ign_m = self._dist_ign_by_scenario.get(scenario_id, self._dist_ign_m)
+
+        # Causal state assimilation & cooling-drop detection before multi-step horizon rollout
+        cool_sig = np.maximum(0.0, t_hist_max - t_last) * has_obs * np.exp(-t_lage / 4.0)
+        confirmed_burned = _sigmoid((t_hist_max - 0.55) * 6.0) * (1.0 - _sigmoid((t_last - 0.42) * 7.0)) * np.exp(-t_lage / 4.0) * has_obs
+        burn_est = np.where(has_obs > 0, 0.45 * phys_burn + 0.55 * t_hc_burn, phys_burn) * burnable_f
+        burn_est = np.clip(burn_est * (1.0 - 0.55 * confirmed_burned), 0.0, 1.0)
+        aff_est = np.clip(
+            np.maximum(phys_aff, np.where(has_obs > 0, _sigmoid((t_hist_max - 0.52) * 6.0) * 0.90, 0.0)),
+            0.0,
+            1.0,
+        ) * burnable_f
+
+        edges_now = self._edge_probs(wind["wind_speed_m_s"], wind["wind_from_deg"])
+        a_f, af_f = burn_est.copy(), aff_est.copy()
+        af_3 = af_f.copy()
+        for s in range(1, 7):
+            a_f, af_f = self._step_belief(a_f, af_f, edges_now)
+            if s == 3:
+                af_3 = af_f.copy()
+        ass_n3 = np.clip(af_3 - aff_est, 0.0, 1.0)
+        ass_n6 = np.clip(af_f - aff_est, 0.0, 1.0)
+
+        to_rad = np.deg2rad(wind["wind_from_deg"] + 180.0)
+        wv = np.array([np.cos(to_rad), np.sin(to_rad)], dtype=float)
+        up1 = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
+        up_w = np.zeros((GRID_ROWS, GRID_COLS), dtype=float)
+        ws_now = float(wind["wind_speed_m_s"])
+        for (dr, dc) in self._slopes:
+            align = max(0.0, float(np.dot(wv, [dr, dc]) / np.hypot(dr, dc)))
+            w_dir = 0.25 + align * (ws_now / 8.0)
+            sr = slice(max(0, -dr), min(GRID_ROWS, GRID_ROWS - dr))
+            sc = slice(max(0, -dc), min(GRID_COLS, GRID_COLS - dc))
+            tr = slice(max(0, dr), min(GRID_ROWS, GRID_ROWS + dr))
+            tc = slice(max(0, dc), min(GRID_COLS, GRID_COLS + dc))
+            up1[tr, tc] += w_dir * burn_est[sr, sc]
+            up_w[tr, tc] += w_dir
+        up1 = (up1 / np.maximum(up_w, 1e-6)) * burnable_f
 
         planes = [
             phys_burn,
@@ -319,6 +419,27 @@ class BlackoutModel:
             therm_frontier_3,
             has_obs,
             np.full((GRID_ROWS, GRID_COLS), float(cutoff_step)),
+            t_vrec,
+            t_v2,
+            t_last,
+            t_lage,
+            cool_sig,
+            confirmed_burned,
+            t_hc_burn,
+            burn_est,
+            aff_est,
+            ass_n3,
+            ass_n6,
+            np.log1p(ass_n3 * 10.0),
+            np.log1p(ass_n6 * 10.0),
+            up1,
+            up1 * (1.0 - aff_est),
+            _box_mean(t_hc_burn, 1),
+            _box_mean(t_hc_burn, 2),
+            _box_mean(burn_est, 2),
+            _box_mean(aff_est, 2),
+            _box_mean(t_vrec, 1),
+            _box_mean(t_vrec, 2),
         ]
         X = np.stack(planes, axis=-1).reshape(n_cells, -1)
         meta = {
@@ -331,6 +452,35 @@ class BlackoutModel:
             "conflict_mask_grid": conflict_mask_grid,
         }
         return X, meta
+
+    def fit_targets(
+        self,
+        X_tr: np.ndarray,
+        targets_tr: dict[str, np.ndarray],
+        *,
+        burnable_mask: np.ndarray | None = None,
+    ) -> dict[str, NumpyLogisticRegression]:
+        """Fit Bayes-conditional CAL01 heads: P(affected), P(burn|affected=1), and P(new_h|affected=0)."""
+        y_aff = targets_tr["affected_now"]
+        burn_vec = burnable_mask if burnable_mask is not None else np.ones(len(y_aff), dtype=bool)
+        cfg = {"lr": 0.35, "l2": 0.02, "max_iter": 600, "class_weight": None, "optimizer": "nesterov"}
+
+        models: dict[str, NumpyLogisticRegression] = {}
+        models["affected_now"] = NumpyLogisticRegression(**cfg).fit(X_tr, y_aff, seed=2026)
+
+        mask_aff1 = y_aff == 1.0
+        if int(mask_aff1.sum()) >= 10 and np.unique(targets_tr["burning_now"][mask_aff1]).size > 1:
+            models["burning_now"] = NumpyLogisticRegression(**cfg).fit(X_tr[mask_aff1], targets_tr["burning_now"][mask_aff1], seed=2026)
+        else:
+            models["burning_now"] = NumpyLogisticRegression(**cfg).fit(X_tr, targets_tr["burning_now"], seed=2026)
+
+        mask_aff0 = (y_aff == 0.0) & burn_vec
+        for k in ("new_affected_3", "new_affected_6"):
+            if int(mask_aff0.sum()) >= 10 and np.unique(targets_tr[k][mask_aff0]).size > 1:
+                models[k] = NumpyLogisticRegression(**cfg).fit(X_tr[mask_aff0], targets_tr[k][mask_aff0], seed=2026)
+            else:
+                models[k] = NumpyLogisticRegression(**cfg).fit(X_tr, targets_tr[k], seed=2026)
+        return models
 
     def fit_cal01_models(self) -> None:
         """Fit final calibrated models on all 5 CAL01 checkpoints for BLIND01/BLIND02 inference."""
@@ -347,11 +497,9 @@ class BlackoutModel:
             for k in ys:
                 ys[k].append(t_step[k].to_numpy(dtype=float))
         X_all = np.vstack(Xs)
-        for k in ys:
-            y_all = np.concatenate(ys[k])
-            self.target_models[k] = NumpyLogisticRegression(lr=0.2, l2=0.05, max_iter=500, class_weight=None).fit(
-                X_all, y_all, seed=2026
-            )
+        targets_tr = {k: np.concatenate(ys[k]) for k in ys}
+        burn_tiled = np.tile(self.bundle.burnable.reshape(-1), len(cps))
+        self.target_models = self.fit_targets(X_all, targets_tr, burnable_mask=burn_tiled)
 
     def predict_from_features(
         self,
@@ -360,13 +508,15 @@ class BlackoutModel:
         scenario_id: str = "CAL01",
     ) -> dict[str, np.ndarray]:
         burnable = self.bundle.burnable
-        pb = np.clip(models["burning_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         pa = np.clip(models["affected_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         ign_r, ign_c = self._scenario_ignitions.get(scenario_id, self._ign_rc)
         pa[ign_r, ign_c] = 1.0
+        pb_cond = np.clip(models["burning_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0)
+        pb = np.clip(pa * pb_cond, 0.0, 1.0) * burnable
+        unburned = 1.0 - pa
+        p3 = np.clip(unburned * models["new_affected_3"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
+        p6 = np.clip(unburned * models["new_affected_6"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         pa = np.maximum(pa, pb)
-        p3 = np.clip(models["new_affected_3"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
-        p6 = np.clip(models["new_affected_6"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         p6 = np.maximum(p6, p3)
         return {"p_burning_now": pb, "p_affected_now": pa, "p_new_30m": p3, "p_new_60m": p6}
 

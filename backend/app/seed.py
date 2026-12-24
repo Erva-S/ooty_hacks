@@ -228,16 +228,16 @@ def ensure_seeded(db: Session) -> None:
         cal = json.loads(cal_path.read_text(encoding="utf-8"))
         db.merge(
             ModelMetadataEntity(
-                id="blackout_causal_forecaster@1.0.0",
-                version="1.0.0",
+                id="blackout_causal_forecaster@2.0.0",
+                version="2.0.0",
                 task="blackout_partial_observability",
-                algorithm="NumpyLogisticRegression + causal_physics_prior",
+                algorithm="Bayes-conditional Nesterov Logistic Regression + causal_assimilated_physics",
                 provenance="CAL01_LOCO_CV",
                 training_dataset="CAL01 + historical_transitions.csv",
                 evaluation_dataset="CAL01 Leave-One-Checkpoint-Out (steps 18,30,42,54,66)",
                 metrics_json=json.dumps(cal.get("pooled_loco_cv_metrics", {})),
                 feature_importance_json=json.dumps(cal.get("source_reliability_calibrated_on_cal01", {})),
-                limitations="Rare positive classes (burning_now, +30m/+60m spread) calibrated under class imbalance; blind truth unavailable offline.",
+                limitations="Rare positive classes (burning_now, +30m/+60m spread) calibrated under class imbalance; unobserved/conflicting blackout sectors remain bounded by causal evidence.",
             )
         )
         db.add(

@@ -302,7 +302,7 @@ export const platformApi = {
         cutoff_step: cutoffStep,
         horizon_minutes: horizonMinutes,
         target_key: horizonMinutes >= 60 ? 'p_new_60m' : 'p_new_30m',
-        model_version: 'blackout-causal-logreg-1.0.0',
+        model_version: 'blackout-causal-bayes-2.0.0',
         risk_grid: radialProbGrid(horizonMinutes / 30),
         risk_classes: radialProbGrid(1).map((v) => (v > 0.75 ? 'critical' : v > 0.5 ? 'high' : v > 0.25 ? 'moderate' : 'low')),
         class_counts: { low: 3680, moderate: 210, high: 120, critical: 46, unknown: 40 },

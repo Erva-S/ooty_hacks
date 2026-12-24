@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -177,3 +178,31 @@ def test_audit_phase1_to_phase8_regressions(tmp_path: Path, monkeypatch):
         # Phase 8: Tightened CORS policy blocks arbitrary Vercel apps
         bad_cors = client.options("/api/health", headers={"Origin": "https://evil-app.vercel.app", "Access-Control-Request-Method": "GET"})
         assert bad_cors.headers.get("access-control-allow-origin") is None
+
+
+def test_blackout_wind_axis_and_bayes_accuracy_floors():
+    from pathlib import Path
+    from backend.blackout.data import load_blackout_bundle
+    from backend.blackout.engine import BlackoutModel, CHECKPOINT_FEATURE_NAMES
+
+    b = load_blackout_bundle()
+    m = BlackoutModel(b)
+    # 180 deg = from South, blowing North (+dr on North-up r=y_m/100 terrain)
+    ep_south = m._edge_probs(wind_ms=10.0, wind_from_deg=180.0)
+    assert float(ep_south[(1, 0)].mean()) > float(ep_south[(-1, 0)].mean())
+    # 270 deg = from West, blowing East (+dc)
+    ep_west = m._edge_probs(wind_ms=10.0, wind_from_deg=270.0)
+    assert float(ep_west[(0, 1)].mean()) > float(ep_west[(0, -1)].mean())
+
+    X_cal, _ = m.build_features("CAL01", 30)
+    assert X_cal.shape == (4096, len(CHECKPOINT_FEATURE_NAMES))
+
+    cal_eval = json.loads((Path(__file__).resolve().parents[2] / "reports" / "blackout" / "cal01_evaluation.json").read_text(encoding="utf-8"))
+    pooled = cal_eval["pooled_loco_cv_metrics"]
+    assert pooled["affected_now"]["roc_auc"] >= 0.975
+    assert pooled["burning_now"]["roc_auc"] >= 0.88
+    assert pooled["burning_now"]["pr_auc"] >= 0.34
+    assert pooled["new_affected_3"]["roc_auc"] >= 0.85
+    assert pooled["new_affected_6"]["roc_auc"] >= 0.85
+    step66 = [s for s in cal_eval["per_checkpoint"] if s["held_out_cutoff_step"] == 66][0]["metrics"]
+    assert step66["burning_now"]["roc_auc"] >= 0.80

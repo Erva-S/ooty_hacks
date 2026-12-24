@@ -1,37 +1,42 @@
-# MODEL_VALIDATION.md — Scientific Model Verification & Calibration Audit (V2)
+# MODEL_VALIDATION.md — Scientific Model Verification & Calibration Audit (V2.1 · `bayes-2.0.0`)
 
-Verified directly from updated `CAL01` fold-isolated Leave-One-Checkpoint-Out Cross-Validation (`n = 20,480` cell-steps across `[18, 30, 42, 54, 66]`) using [blackout/run.py](file:///d:/fireline/backend/blackout/run.py) and [cal01_evaluation.json](file:///d:/fireline/reports/blackout/cal01_evaluation.json).
-
----
-
-## 1. Model Upgrades Verified
-- Added explicit binary missingness indicator (`has_thermal_obs`) to `CHECKPOINT_FEATURE_NAMES` (`21` features) alongside continuous recent/historical thermal and physics rollout planes (*Josse et al. 2019/2024*, *Rubin 1976*).
-- Lowered forward rollout wind recency decay (`max_age=2.5`) inside `_physics_prior` to weight the newest arrived causal wind packets more accurately during wind shifts.
-- Isolated `_calibrate_source_reliability(allowed_cutoff_steps=train_cps)` inside every LOCO training fold (`cal_cps \ {hold_step}`) to eliminate residual pooled correlation leakage.
-- Decoupled epistemic blackout uncertainty (`unobs_gap`, conflict override `>= 0.85`) from aleatoric `4p(1-p)` variance.
+Verified directly from regenerated `CAL01` fold-isolated Leave-One-Checkpoint-Out Cross-Validation (`n = 20,480` cell-steps across `[18, 30, 42, 54, 66]`) using [blackout/run.py](file:///d:/fireline/backend/blackout/run.py) and [cal01_evaluation.json](file:///d:/fireline/reports/blackout/cal01_evaluation.json).
 
 ---
 
-## 2. Quantitative Validation Results (`CAL01` Fold-Isolated LOCO-CV, $n = 20{,}480$)
-
-| Target | Prevalence | Mean Prob | Max Prob | ROC-AUC | PR-AUC | Brier | Log Loss | 10-Bin ECE | F1 @0.50 | Best F1 (@Threshold) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **`affected_now`** | `33.84%` | `0.3345` | `1.0000` | **0.9689** | **0.9395** | `0.0694` | `0.2323` | `0.0393` | **0.8518** | `0.8598` (`@0.40`, `P=0.817 R=0.908`) |
-| **`burning_now`** | `7.05%` | `0.0726` | `0.3081` | `0.7706` | `0.1779` | `0.0614` | `0.2202` | **0.0081** | `0.0000` | `0.2261` (`@0.10`, `P=0.136 R=0.678`) |
-| **`new_affected_3`** | `4.38%` | `0.0448` | `0.1601` | `0.7493` | `0.0821` | `0.0408` | `0.1640` | **0.0023** | `0.0000` | `0.1541` (`@0.05`, `P=0.085 R=0.866`) |
-| **`new_affected_6`** | `8.27%` | `0.0822` | `0.3800` | `0.7770` | `0.1674` | `0.0717` | `0.2513` | `0.0283` | `0.0000` | `0.2898` (`@0.10`, `P=0.184 R=0.676`) |
-
-### Confusion Matrices (`threshold = 0.50` vs Best F1 Operating Point)
-- `affected_now @ 0.50`: `TP=5,853`, `FP=959`, `TN=12,591`, `FN=1,077` (`@0.40`: `TP=6,290, FP=1,411, TN=12,139, FN=640`)
-- `burning_now @ 0.50`: `TP=0`, `FP=0`, `TN=19,037`, `FN=1,443` (`@0.10`: `TP=978, FP=6,229, TN=12,808, FN=465`)
-- `new_affected_3 @ 0.50`: `TP=0`, `FP=0`, `TN=19,583`, `FN=897` (`@0.05`: `TP=777, FP=8,413, TN=11,170, FN=120`)
-- `new_affected_6 @ 0.50`: `TP=0`, `FP=0`, `TN=18,787`, `FN=1,693` (`@0.10`: `TP=1,144, FP=5,059, TN=13,728, FN=549`)
+## 1. Scientific Upgrades Verified (`blackout-causal-bayes-2.0.0`)
+- **Fixed North-Up Wind Coordinate Sign Bug (`backend/blackout/engine.py`)**: Aligned `_edge_probs` `w_vec` with `core_reference/terrain.csv` (`C0000 -> y_m=0`, `C4032 -> y_m=6300`, i.e., `[+cos(to_rad), +sin(to_rad)]`), reversing a prior North-South inversion that degraded Step 66 `burning_now` ROC-AUC to `0.4631`.
+- **Outlier-Filtered Weather Estimation**: `estimate_wind` filters station speed glitches around the causal median before circular recency weighting (`max_age = 2.0`).
+- **Causal Fire-State Assimilation & 42-Feature Representation**: Expanded `CHECKPOINT_FEATURE_NAMES` to `42` domain features incorporating short-horizon recency (`therm_vrec`), cooling-drop detection (`therm_cool_signal`, `confirmed_burned_out` separating dead interiors from active flames), high-confidence recent flame masks (`therm_high_conf_burn`), assimilated `+30m/+60m` CA rollouts, and 1-hop downwind propagation exposure (`upwind_active_exposure`, `upwind_frontier_hazard`).
+- **Bayes Conditional Probability Decomposition + Nesterov Optimization**: Fits $P(\text{burning} \mid \text{affected}=1)$ and $P(\text{new}_h \mid \text{affected}=0)$ separately using Nesterov-accelerated L2 cross-entropy minimization (`optimizer="nesterov"`), preserving $P(\text{burning}) \le P(\text{affected})$ and avoiding wasted capacity on burned-out cells.
+- **Leakage-Free LOCO-CV & Epistemic Blackout Isolation**: `_calibrate_source_reliability(allowed_cutoff_steps=train_cps)` fits strictly inside training checkpoints per fold, while epistemic blackout gaps (`1,465` burnable unobserved cells on `BLIND02 Step 30`) remain tagged `unknown`.
 
 ---
 
-## 3. Clear Statistical Explanation for Technical Judges
-Why are `burning_now`, `+30m`, and `+60m` `F1` equal to `0.000` at threshold `0.50` even though `ROC-AUC` is `0.75–0.78` and `ECE` is `< 3%`?
-1. **Proper Probability Calibration**: Unweighted logistic regression minimizes cross-entropy (`Log Loss`), forcing average predicted risk to match the empirical rare base rate (`mean_pred = 0.0448 ≈ prevalence = 0.0438` on `+30m`). Because spread across any frontier annulus is diffuse under noisy observations, individual cells peak at `0.16–0.38`.
-2. **Threshold Mismatch (`0.50`)**: Cutting well-calibrated rare probabilities (`max = 0.16`) at `0.50` predicts zero positives (`F1 = 0`).
-3. **Honest Resolution**: Instead of inflating weights (`class_weight='balanced'`) to push rare scores falsely above `50%` (which ruins probability calibration / ECE), **FIRELINE AI reports BOTH raw calibrated scores (`ECE`, `Brier`, `Log Loss`) AND cost/F1-tuned watch thresholds (`@0.05–0.10`)** (`IntelligencePage` highlights `1,108` watch cells on `BLIND02 Step 30` alongside `PR-AUC` / `Tuned F1` on `/analytics`).
-4. **Known Boundary**: Late `CAL01` wind shifts (Step 66) remain difficult for linear decision boundaries trained on only 5 `CAL01` snapshots; blind forecasts on `BLIND01`/`BLIND02` remain research estimates because ground truth is withheld.
+## 2. Quantitative Comparison: Old Baseline vs Upgraded `bayes-2.0.0` (`CAL01` LOCO-CV, $n = 20{,}480$)
+
+| Target | Prevalence | Previous ROC / PR-AUC | **Updated ROC-AUC** | **Updated PR-AUC** | **Brier** | **Log Loss** | **10-Bin ECE** | **F1 @0.50** | **Best F1 (@Threshold)** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **`affected_now`** | `33.84%` | `0.9689` / `0.9395` | **0.9783** | **0.9531** | **0.0548** | **0.1826** | **0.0214** | **0.8940** | `0.8940` (`@0.50`, `P=0.875 R=0.914`) |
+| **`burning_now`** | `7.05%` | `0.7706` / `0.1779` | **0.8964** | **0.3612** | **0.0530** | **0.1743** | **0.0100** | **0.1890** | `0.4101` (`@0.20`, `P=0.298 R=0.656`) |
+| **`new_affected_3`** | `4.38%` | `0.7493` / `0.0821` | **0.8624** | **0.1751** | **0.0384** | **0.1413** | **0.0090** | **0.0197** | `0.2573` (`@0.10`, `P=0.164 R=0.603`) |
+| **`new_affected_6`** | `8.27%` | `0.7770` / `0.1674` | **0.8661** | **0.2951** | **0.0649** | **0.2133** | **0.0226** | **0.0780** | `0.3886` (`@0.15`, `P=0.270 R=0.694`) |
+
+### Step 66 Wind-Shift Recovery
+- `burning_now` Step 66 `ROC-AUC`: `0.4631` → **`0.8283`** (`PR-AUC 0.1084 → 0.3200`)
+- `new_affected_3` Step 66 `ROC-AUC`: `0.4810` → **`0.8083`** (`PR-AUC 0.0514 → 0.1899`)
+- `new_affected_6` Step 66 `ROC-AUC`: `0.6396` → **`0.8522`** (`PR-AUC 0.1302 → 0.3227`)
+
+### Confusion Matrices (`threshold = 0.50` / Overall Binary Accuracy @ `0.50`)
+- `affected_now @ 0.50`: `TP=6,331`, `FP=903`, `TN=12,647`, `FN=599` (**`92.67%` accuracy**)
+- `burning_now @ 0.50`: `TP=165`, `FP=138`, `TN=18,899`, `FN=1,278` (`93.09%` accuracy; `@0.20`: `TP=946, FP=2,225, TN=16,812, FN=497`)
+- `new_affected_3 @ 0.50`: `TP=9`, `FP=6`, `TN=19,577`, `FN=888` (`95.64%` accuracy; `@0.10`: `TP=541, FP=2,767, TN=16,816, FN=356`)
+- `new_affected_6 @ 0.50`: `TP=73`, `FP=106`, `TN=18,681`, `FN=1,620` (`91.57%` accuracy; `@0.15`: `TP=1,175, FP=3,179, TN=15,608, FN=518`)
+
+---
+
+## 3. Why Literal "100% Accuracy" Is Mathematically Impossible Under THE BLACKOUT
+Reporting `100%` accuracy on causal blackout forecasting would be scientifically false unless future evaluation truth were leaked or overfit. Three hard physical/information limits bound achievable causal accuracy:
+1. **Unobserved Sensor Blackouts**: Across `CAL01` checkpoints, **`15.8%–33.9%`** of actively burning cells and **`15.7%–35.5%`** of `+30m` new ignitions have **zero causal thermal observations (`available_step <= cutoff_step`)** at decision time (`66.1%` coverage at Step 66).
+2. **Noisy Cross-Sensor Measurements & Stochastic CA Ignition**: Thermal readings on actively burning vs recently burned vs unburned cells overlap probabilistically (`aff=0` mean `0.204 ± 0.229` vs `burn=1` mean `0.763 ± 0.217`), and wildfire CA cell-to-cell spread includes stochastic ignition draws.
+3. **Unforeseen Future Wind Shifts**: By official causal rules (`available_step <= cutoff_step`), future meteorological shifts occurring *after* `cutoff_step` (over the next `30–60` minutes) cannot be observed before they happen (`Step 54–66`).

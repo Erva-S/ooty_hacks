@@ -42,21 +42,21 @@
 
 ## 3. Remaining Known Gaps & Limitations (Honest Disclosure)
 
-1. **Late Step 54–66 Wind-Shift Decay on `CAL01` (`Unchanged Architecture Boundary`)**: Because `BlackoutModel` uses `NumpyLogisticRegression` over cumulative thermal features and smoothed wind estimates trained on only 5 `CAL01` snapshots, sudden late directional reversals (`step 66`) remain genuinely difficult (`burning_now` Step 66 `ROC-AUC < 0.55`). Adding non-linear gradient-boosted spatio-temporal models would require broader multi-incident training splits unavailable in the official `CAL01` package.
+1. **Theoretical Irreducible Uncertainty Ceiling (`Why 100% Causal Accuracy Is Impossible`)**: Even after resolving the coordinate wind-axis sign bug (`Step 66 burning_now ROC-AUC: 0.4631 -> 0.8283`) and upgrading to Bayes-conditional `2.0.0`, **`15.8%–33.9%` of active burning cells sit in unobserved blackout sectors**, sensor feeds contain stochastic overlap noise (`std ~ 0.22`), and unannounced post-cutoff wind shifts over `+30m/+60m` create genuine irreducible prediction entropy.
 2. **Direct PDF Binary Download (`Low Risk / P3`)**: Exported JSON & OWASP-safe CSV files download directly; PDF report export invokes browser Print-to-PDF layout (`window.print()`) with print-specific CSS styling rather than server/client PDF byte synthesis.
 3. **Host OS Adapter-Off Verification**: Local Fontsource assets, `0` external URLs, backend socket-blocked tests (`monkeypatch`), and UI `Force Offline Demonstration Mode` all passed. True Chromium CDP `setOffline(true)` is unsupported inside the webview sandbox, so a physical Wi-Fi-off rehearsal on the presentation laptop is recommended.
 4. **Serverless Ephemeral Database**: Vercel Hobby deployment (`/tmp/fireline.db`) resets submitted report/comparison/review rows across cold container recycles unless an external `DATABASE_URL` PostgreSQL connection string is set.
 
 ---
 
-## 4. Scientific Evaluation Summary (`CAL01` Fold-Isolated LOCO-CV, $n = 20{,}480$)
+## 4. Scientific Evaluation Summary (`CAL01` Fold-Isolated LOCO-CV, $n = 20{,}480$ · `blackout-causal-bayes-2.0.0`)
 
 | Target | Prevalence | ROC-AUC | PR-AUC | Brier Score | Log Loss | 10-Bin ECE | F1 @0.50 | Best F1 (@Threshold) |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| **`affected_now`** | `33.84%` | **0.9689** | **0.9395** | `0.0694` | `0.2323` | `0.0393` | **0.8518** | `0.8598` (`@0.40`) |
-| **`burning_now`** | `7.05%` | `0.7706` | `0.1779` | `0.0614` | `0.2202` | **0.0081** | `0.0000` | `0.2261` (`@0.10`) |
-| **`new_affected_3` (+30m)** | `4.38%` | `0.7493` | `0.0821` | `0.0408` | `0.1640` | **0.0023** | `0.0000` | `0.1541` (`@0.05`) |
-| **`new_affected_6` (+60m)** | `8.27%` | `0.7770` | `0.1674` | `0.0717` | `0.2513` | `0.0283` | `0.0000` | `0.2898` (`@0.10`) |
+| **`affected_now`** | `33.84%` | **0.9783** | **0.9531** | `0.0548` | `0.1826` | `0.0214` | **0.8940** | `0.8940` (`@0.50`) |
+| **`burning_now`** | `7.05%` | **0.8964** | **0.3612** | `0.0530` | `0.1743` | **0.0100** | `0.1890` | `0.4101` (`@0.20`) |
+| **`new_affected_3` (+30m)** | `4.38%` | **0.8624** | **0.1751** | `0.0384` | `0.1413` | **0.0090** | `0.0197` | `0.2573` (`@0.10`) |
+| **`new_affected_6` (+60m)** | `8.27%` | **0.8661** | **0.2951** | `0.0649` | `0.2133` | `0.0226` | `0.0780` | `0.3886` (`@0.15`) |
 
 ---
 

@@ -439,7 +439,7 @@ def get_intelligence_predictions(
     obs_grid = obs["observed_grid"]
     burnable_flat = model.bundle.burnable.reshape(-1)
 
-    tuned_thresholds = {"p_burning_now": 0.10, "p_new_30m": 0.05, "p_new_60m": 0.10}
+    tuned_thresholds = {"p_burning_now": 0.20, "p_new_30m": 0.10, "p_new_60m": 0.15}
     base_rates = {"p_burning_now": 0.0705, "p_new_30m": 0.0438, "p_new_60m": 0.0827}
     tuned_th = tuned_thresholds[target_key]
 
@@ -484,6 +484,8 @@ def get_intelligence_predictions(
             X_all, _ = model.build_features(scenario_id, cutoff_step)
             idx = row * GRID_COLS + col
             exp = explain_logistic_prediction(lr_model, X_all[idx], CHECKPOINT_FEATURE_NAMES)
+            exp["conditional_probability"] = exp["probability"]
+            exp["probability"] = round(float(grid_vals[idx]), 4)
             exp["row"] = row
             exp["col"] = col
             exp["observed_thermal"] = obs_grid[idx]
@@ -493,7 +495,7 @@ def get_intelligence_predictions(
                 if exp["conflict_detected"]
                 else ("OBSERVED_CAUSAL" if obs_grid[idx] is not None else "UNOBSERVED_BLACKOUT")
             )
-            exp["limitations"] = "Calibrated log-odds on physics prior & causal packets; unobserved cells with weak confirmation stay marked UNKNOWN."
+            exp["limitations"] = "Calibrated log-odds on conditional stage given fire state & causal packets; final probability applies Bayes chain rule; unobserved cells stay UNKNOWN."
             cell_explanation = exp
 
     return {
@@ -501,7 +503,7 @@ def get_intelligence_predictions(
         "cutoff_step": cutoff_step,
         "horizon_minutes": horizon_minutes,
         "target_key": target_key,
-        "model_version": "blackout-causal-logreg-1.1.0",
+        "model_version": "blackout-causal-bayes-2.0.0",
         "target_base_rate": base_rates[target_key],
         "f1_tuned_threshold": tuned_th,
         "above_tuned_watch_count": int(np.sum(grid_vals >= tuned_th)),
