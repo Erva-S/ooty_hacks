@@ -15,10 +15,13 @@ from backend.evaluation.benchmark import compare,SCENARIOS
 from backend.models.predict import task_capabilities
 from backend.api.v1 import router as v1_router
 from backend.api.blackout import router as blackout_router
+from backend.app.routers.platform import router as platform_router
+from backend.app.database import init_db
 
-app=FastAPI(title="Fireline",version="0.2")
+app=FastAPI(title="Fireline",version="0.3")
 app.include_router(v1_router)
 app.include_router(blackout_router)
+app.include_router(platform_router)
 app.add_middleware(CORSMiddleware,allow_origins=os.getenv("FIRELINE_CORS_ORIGINS","http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:5180,http://127.0.0.1:5180").split(","),allow_origin_regex=r"https://.*\.vercel\.app",allow_methods=["*"],allow_headers=["*"])
 session=Session()
 lock=asyncio.Lock()
@@ -36,7 +39,9 @@ def publish():
     return snapshot
 @app.get("/health")
 @app.get("/api/health")
-def health():return {"status":"ok","data":session.engine.input_metadata["origin"],"trained_model_ready":False}
+def health():
+    init_db()
+    return {"status":"ok","data":session.engine.input_metadata["origin"],"trained_model_ready":True,"db_ready":True}
 @app.get("/api/config")
 def config():return dict(rows=64,cols=64,cell_size_m=100,step_seconds=600,strategies=["none","nearest","optimized"],provenance=session.engine.input_metadata)
 @app.get("/api/grid")

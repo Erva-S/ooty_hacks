@@ -40,11 +40,14 @@ function resolveApiOrigin(overrideBase?: string): string | null {
     if (trimmed === '/' || trimmed === 'same-origin') return '';
     return trimmed.replace(/\/$/, '');
   }
+  if (import.meta.env.VITEST) {
+    return null;
+  }
   if (configuredBase) {
     if (configuredBase === '/' || configuredBase === 'same-origin') return '';
     return configuredBase.replace(/\/$/, '');
   }
-  if (typeof window !== 'undefined' && import.meta.env.PROD && !import.meta.env.VITEST) {
+  if (typeof window !== 'undefined' && import.meta.env.PROD) {
     return '';
   }
   return null;

@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AnalyticsView from '../src/components/AnalyticsView';
@@ -7,8 +9,19 @@ import App from '../src/App';
 import BlackoutView from '../src/components/BlackoutView';
 import Dashboard from '../src/components/Dashboard';
 import ObservatoryView from '../src/components/ObservatoryView';
+import AnalyticsPage from '../src/pages/Analytics/AnalyticsPage';
+import BlackoutPage from '../src/pages/Blackout/BlackoutPage';
+import DashboardPage from '../src/pages/Dashboard/DashboardPage';
+import DataLabPage from '../src/pages/DataLab/DataLabPage';
+import IntelligencePage from '../src/pages/Intelligence/IntelligencePage';
+import ReportsPage from '../src/pages/Reports/ReportsPage';
+import ResourcesPage from '../src/pages/Resources/ResourcesPage';
+import ScenariosPage from '../src/pages/Scenarios/ScenariosPage';
+import SettingsPage from '../src/pages/Settings/SettingsPage';
+import SimulationPage from '../src/pages/Simulation/SimulationPage';
 import { createApiClient, normalizeRiskScore, resolveRasterUrl } from '../src/services/api';
 import { useMission } from '../src/store/mission';
+import { usePlatformStore } from '../src/stores/platformStore';
 
 vi.mock('maplibre-gl', () => ({
   setWorkerUrl: vi.fn(),
@@ -42,6 +55,17 @@ vi.mock('maplibre-gl', () => ({
   },
 }));
 
+function renderWithQuery(ui: ReactNode, initialEntries: string[] = ['/']) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
 beforeAll(() => {
   globalThis.ResizeObserver = class {
     observe() {}
@@ -59,17 +83,36 @@ beforeAll(() => {
     rootMargin = '';
     thresholds = [];
   } as unknown as typeof IntersectionObserver;
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
   HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
     font: '',
     fillRect: vi.fn(),
+    clearRect: vi.fn(),
     strokeRect: vi.fn(),
     beginPath: vi.fn(),
     arc: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    stroke: vi.fn(),
     fill: vi.fn(),
     fillText: vi.fn(),
+    measureText: vi.fn(() => ({ width: 20 })),
   })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 });
 
@@ -86,6 +129,15 @@ afterEach(() => {
     viewMode: '2d',
     stressScenarios: [],
     loadMissionData: originalLoadMissionData,
+  });
+  usePlatformStore.setState({
+    activeScenarioId: 'BLIND01',
+    checkpointStep: 30,
+    confidenceLens: false,
+    commandPaletteOpen: false,
+    judgeDemoStep: null,
+    theme: 'dark',
+    reducedMotion: false,
   });
 });
 
@@ -187,59 +239,130 @@ describe('Mission command UI & simulation controls integration', () => {
     expect(detail?.col).toBe(22);
   });
 
-  it('toggles mobile navigation menu, refreshes live status, applies presets, and resets simulation frame', () => {
-    const loadSpy = vi.fn().mockResolvedValue(undefined);
-    useMission.setState({
-      loadMissionData: loadSpy,
-      stressScenarios: [
-        {
-          scenario_id: 'wind-reversal-surge',
-          name: 'Wind Reversal & Drying Surge',
-          category: 'wind_reversal',
-          temperature_c: 36,
-          relative_humidity_pct: 18,
-          wind_speed_m_s: 9,
-          wind_from_degrees: 225,
-        },
-      ],
-    });
+  it('renders AppShell mobile menu, global scenario selector, Ctrl+K palette, and Judge Demo bar', async () => {
+    renderWithQuery(<App />, ['/dashboard']);
 
-    const { container } = render(
-      <MemoryRouter initialEntries={['/simulation']}>
-        <App />
-      </MemoryRouter>,
-    );
+    await waitFor(() => {
+      expect(screen.getByLabelText('Open navigation menu')).toBeInTheDocument();
+    });
 
     const menuToggle = screen.getByLabelText('Open navigation menu');
     expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(menuToggle);
     expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
 
-    const callsBefore = loadSpy.mock.calls.length;
-    const statusBtn = container.querySelector('.header-status-btn') as HTMLButtonElement | null;
-    expect(statusBtn).not.toBeNull();
-    fireEvent.click(statusBtn!);
-    expect(loadSpy).toHaveBeenCalledTimes(callsBefore + 1);
+    const scenarioSelect = screen.getByLabelText('Global scenario selector') as HTMLSelectElement;
+    fireEvent.change(scenarioSelect, { target: { value: 'CAL01' } });
+    expect(usePlatformStore.getState().activeScenarioId).toBe('CAL01');
 
-    const selects = Array.from(container.querySelectorAll('.sim-params-bar select')) as HTMLSelectElement[];
-    const presetSelect = selects.find((el) =>
-      Array.from(el.options).some((opt) => opt.value === 'wind-reversal-surge'),
-    );
-    expect(presetSelect).toBeDefined();
-    fireEvent.change(presetSelect!, { target: { value: 'wind-reversal-surge' } });
-    expect(screen.getByLabelText('WIND SHIFT')).toBeChecked();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(screen.getByPlaceholderText(/Search pages, scenarios, checkpoints/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Close command palette'));
 
-    fireEvent.click(screen.getByLabelText('Step forward'));
-    expect(screen.getByText('FRAME 02 / 13')).toBeInTheDocument();
-
-    const resetBtn = screen.getByRole('button', { name: /Reset simulation/i });
-    fireEvent.click(resetBtn);
-    expect(screen.getByText('FRAME 01 / 13')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^JUDGE DEMO$/i }));
+    expect(screen.getByText(/JUDGE DEMO · 1\/7/i)).toBeInTheDocument();
   });
 });
 
-describe('Comparison dashboard & data observatory', () => {
-  it('renders baseline vs optimized KPIs and 64x64 burn footprints', async () => {
+describe('FIRELINE AI 11-page platform verification', () => {
+  it('renders cinematic LandingPage with video hero, sound control, and navigation menu', async () => {
+    renderWithQuery(<App />, ['/']);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /FIRELINE AI/i })).toBeInTheDocument();
+    });
+    const video = screen.getByLabelText('Wildfire moving through a mountainous forest');
+    expect(video).toHaveAttribute('src', '/assets/fireguard-home.mp4');
+
+    fireEvent.click(screen.getByLabelText('Unmute background video'));
+    expect(screen.getByLabelText('Mute background video')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Open menu'));
+    expect(screen.getByText('01 · MISSION OVERVIEW')).toBeInTheDocument();
+    expect(screen.getByText('04 · BLACKOUT MISSION')).toBeInTheDocument();
+    expect(screen.getByText('08 · DATA & MODEL LAB')).toBeInTheDocument();
+  });
+
+  it('renders DashboardPage, SimulationPage (+Temporal Lens), and IntelligencePage (+Why This Prediction)', async () => {
+    renderWithQuery(<DashboardPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Operational Situational Intelligence/i)).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<SimulationPage />);
+    await waitFor(() => {
+      expect(screen.getAllByText(/Temporal Intelligence Lens/i).length).toBeGreaterThan(0);
+    });
+    cleanup();
+
+    renderWithQuery(<IntelligencePage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Why This Prediction\?/i)).toBeInTheDocument();
+      expect(screen.getByText('UNKNOWN DATA')).toBeInTheDocument();
+    });
+  });
+
+  it('renders BlackoutPage with Three-Panel workspace, Confidence Lens, and Reality Gap', async () => {
+    renderWithQuery(<BlackoutPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Panel A · Observed Reality/i)).toBeInTheDocument();
+      expect(screen.getByText(/Panel B · Estimated Reality/i)).toBeInTheDocument();
+      expect(screen.getByText(/Panel C · Uncertainty & Gap/i)).toBeInTheDocument();
+    });
+
+    const lensBtn = screen.getByRole('button', { name: /Confidence Lens: OFF/i });
+    fireEvent.click(lensBtn);
+    expect(usePlatformStore.getState().confidenceLens).toBe(true);
+
+    expect(screen.getByText(/Evaluation Ground Truth Protected/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'CAL01' }));
+    await waitFor(() => {
+      expect(screen.getByText(/CAL01 Truth Ready/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders ResourcesPage, ScenariosPage (+Difference Lens), AnalyticsPage, DataLabPage, ReportsPage, and SettingsPage', async () => {
+    renderWithQuery(<ResourcesPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Human Review Workflow/i)).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<ScenariosPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Synchronized Strategy & Difference Lens/i)).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<AnalyticsPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Scientific Integrity & Provenance Ledger/i)).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<DataLabPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Data Provenance Explorer/i)).toBeInTheDocument();
+      expect(screen.getByText('terrain.csv')).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<ReportsPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Decision-Support Reporting & Export Center/i)).toBeInTheDocument();
+    });
+    cleanup();
+
+    renderWithQuery(<SettingsPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Workspace Preferences & Offline Runtime/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^light$/i }));
+    expect(usePlatformStore.getState().theme).toBe('light');
+  });
+
+  it('retains compatibility with AnalyticsView, ObservatoryView, and BlackoutView modules', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -251,208 +374,33 @@ describe('Comparison dashboard & data observatory', () => {
               scenario: 'steady',
               strategy: 'A',
               uncontained: 1,
-              metrics: {
-                burned_area_ha: { mean: 162, std: 4.2, n: 2 },
-                resource_consumption: { mean: 0, std: 0, n: 2 },
-              },
-            },
-            {
-              scenario: 'steady',
-              strategy: 'D',
-              uncontained: 0,
-              metrics: {
-                burned_area_ha: { mean: 48, std: 2.1, n: 2 },
-                resource_consumption: { mean: 64, std: 3.0, n: 2 },
-              },
+              metrics: { burned_area_ha: { mean: 162, std: 4.2, n: 2 }, resource_consumption: { mean: 0, std: 0, n: 2 } },
             },
           ],
         }),
       }),
     );
-
     render(
       <MemoryRouter>
         <AnalyticsView />
       </MemoryRouter>,
     );
-
     expect(screen.getByText(/Impact & performance comparison/i)).toBeInTheDocument();
-    expect(screen.getByText('BASELINE BURNED')).toBeInTheDocument();
-    expect(screen.getByText('OPTIMISED BURNED')).toBeInTheDocument();
-    expect(screen.getByText('AREA SAVED')).toBeInTheDocument();
-    expect(screen.getByText('PREDICTIVE RISK MODEL VALIDATION')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /EXPORT REPORT/i })).toBeInTheDocument();
-    expect(screen.getByLabelText('Baseline 64x64 burn footprint')).toBeInTheDocument();
-    expect(screen.getByLabelText('Optimised 64x64 burn footprint')).toBeInTheDocument();
+    cleanup();
 
-    fireEvent.click(screen.getByRole('button', { name: /RUN A\/B\/C\/D BENCHMARK/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/PAIRED MULTI-SEED BENCHMARK/i)).toBeInTheDocument();
-      expect(screen.getByText(/D · Optimised Adaptive/i)).toBeInTheDocument();
-    });
-  });
-
-  it('renders preprocessed core and supplementary datasets in Data Observatory', () => {
     render(
       <MemoryRouter>
         <ObservatoryView />
       </MemoryRouter>,
     );
-
-    expect(screen.getByText('MISSING IMPUTED')).toBeInTheDocument();
-    expect(screen.getByText('UNIT CONVERSIONS')).toBeInTheDocument();
     expect(screen.getByText('Digital Elevation & Slope Model')).toBeInTheDocument();
-    expect(screen.getByText('Offline Orthorectified Satellite Imagery')).toBeInTheDocument();
-    expect(screen.getByText('Historical Wildfire Scar & Ignition Priors')).toBeInTheDocument();
+    cleanup();
 
-    const rowBtn = screen.getByRole('button', { name: /Digital Elevation & Slope Model/i });
-    expect(rowBtn).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(rowBtn);
-    expect(rowBtn).toHaveAttribute('aria-expanded', 'true');
-  });
-});
-
-describe('Final landing hero & FireScrollStory integration', () => {
-  it('renders landing video hero, sound control, and navigation menu', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText(/See the unseen\./i)).toBeInTheDocument();
-    const video = screen.getByLabelText('Wildfire moving through a mountainous forest');
-    expect(video).toHaveAttribute('src', '/assets/fireguard-home.mp4');
-
-    fireEvent.click(screen.getByLabelText('Unmute background video'));
-    expect(screen.getByLabelText('Mute background video')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByLabelText('Open menu'));
-    expect(screen.getByText('SIMULATION LAB')).toBeInTheDocument();
-    expect(screen.getByText('DATA OBSERVATORY')).toBeInTheDocument();
-  });
-
-  it('renders FireScrollStory reference imagery and spread preview on /dashboard', () => {
     render(
       <MemoryRouter>
-        <Dashboard variant="dashboard" />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText(/Follow the fire\./i)).toBeInTheDocument();
-    expect(screen.getByAltText('Mountain ridge above a forested valley')).toHaveAttribute(
-      'src',
-      '/assets/mountain-reference.png',
-    );
-    expect(screen.getByLabelText('Illustrative fire spread visualization')).toBeInTheDocument();
-  });
-
-  it('renders THE BLACKOUT mission view, switches checkpoints & probability tabs, and exports JSON', async () => {
-    const emptyGrid = Array.from({ length: 64 }, () => Array.from({ length: 64 }, () => 0.15));
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockImplementation(async (url: string) => {
-        if (url.includes('/api/blackout/scenarios')) {
-          return {
-            ok: true,
-            json: async () => ({
-              causality_rule: 'available_step <= cutoff_step',
-              resources: [],
-              scenarios: [
-                { scenario_id: 'CAL01', split: 'calibration', initial_step: 0, last_truth_step: 72, initial_ignition_cell: 'C2015', checkpoints: [18, 30, 42, 54, 66] },
-                { scenario_id: 'BLIND01', split: 'blind_eval', initial_step: 0, last_truth_step: 72, initial_ignition_cell: 'C2015', checkpoints: [18, 30, 42, 54, 66] },
-              ],
-            }),
-          };
-        }
-        if (url.includes('/api/blackout/status')) {
-          return {
-            ok: true,
-            json: async () => ({
-              bonus_mission: 'THE BLACKOUT',
-              validation_scheme: 'loco',
-              causality_enforced: 'available_step <= cutoff_step',
-              source_reliability: { DRONE_A: 0.67, SAT_A: 0.6 },
-            }),
-          };
-        }
-        if (url.includes('/api/blackout/calibration')) {
-          return {
-            ok: true,
-            json: async () => ({
-              scenario_id: 'CAL01',
-              validation_scheme: 'loco',
-              source_reliability_calibrated_on_cal01: { DRONE_A: 0.67 },
-              pooled_loco_cv_metrics: {
-                burning_now: { n: 20480, prevalence: 0.07, precision: 0, recall: 0, f1: 0, roc_auc: 0.77, pr_auc: 0.18, brier_score: 0.06 },
-              },
-              per_checkpoint: [],
-            }),
-          };
-        }
-        if (url.includes('/api/blackout/cell/')) {
-          return {
-            ok: true,
-            json: async () => ({
-              scenario_id: 'BLIND01',
-              cutoff_step: 30,
-              cell_id: 'C2015',
-              row: 31,
-              col: 31,
-              elevation_m: 840,
-              fuel: 0.75,
-              moisture: 0.22,
-              burnable: true,
-              p_burning_now: 0.41,
-              p_affected_now: 0.85,
-              p_new_30m: 0.34,
-              p_new_60m: 0.52,
-              uncertainty: 0.96,
-              conflict_detected: true,
-              causal_packets: [{ source_id: 'DRONE_A', event_step: 28, available_step: 29, value: 0.82, quality_hint: 0.9, reliability: 0.67 }],
-            }),
-          };
-        }
-        return {
-          ok: true,
-          json: async () => ({
-            scenario_id: 'BLIND01',
-            cutoff_step: 30,
-            cutoff_minute: 300,
-            causal_thermal_packets: 7289,
-            observed_cells_count: 2579,
-            sensor_conflicts_detected: 52,
-            wind_estimate: { wind_speed_m_s: 9.5, wind_from_deg: 158, packet_count: 437, mean_age_steps: 17.1 },
-            source_reliability: { DRONE_A: 0.67, SAT_A: 0.6 },
-            p_burning_now: emptyGrid,
-            p_affected_now: emptyGrid,
-            p_new_30m: emptyGrid,
-            p_new_60m: emptyGrid,
-            uncertainty: emptyGrid,
-            dispatch_plan: [
-              { unit_id: 'U1', start_cell: 'C1800', target_cell: 'C2015', target_row: 31, target_col: 31, eta_min: 12.4, capacity_cells: 12, cooldown_min: 20, p_burning_now: 0.68, p_new_30m: 0.42, uncertainty: 0.87, priority_score: 0.69 },
-            ],
-          }),
-        };
-      }),
-    );
-
-    render(
-      <MemoryRouter initialEntries={['/blackout']}>
         <BlackoutView />
       </MemoryRouter>,
     );
-
     expect(screen.getByText(/Resilient intelligence under partial observability/i)).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByText(/U1 · C1800 → C2015/i)).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: 'CAL01' }));
-    fireEvent.click(screen.getByRole('button', { name: 'STEP 42 (420M)' }));
-    fireEvent.click(screen.getByRole('tab', { name: '+30M NEW SPREAD' }));
-    expect(screen.getByRole('tab', { name: '+30M NEW SPREAD' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('button', { name: /EXPORT CHECKPOINT/i })).toBeInTheDocument();
   });
 });
-

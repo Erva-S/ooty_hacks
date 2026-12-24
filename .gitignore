@@ -25,4 +25,5 @@ backend/data/processed/*
 backend/models/artifacts/
 reports/*
 !reports/blackout/
+*.db
 pytest-cache-files-*/
