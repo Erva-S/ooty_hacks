@@ -1,0 +1,72 @@
+{
+  "scoring_rule": "PASS=1; PARTIAL=.5; FAIL=0; UNVERIFIED=0 within each fixed item list; criteria equally weighted.",
+  "criteria": [
+    {
+      "id": "C1",
+      "name": "Data quality, preprocessing effectiveness and simulation consistency",
+      "items": 6,
+      "earned_points": 5.0,
+      "completion_percent": 83.33333333333333,
+      "counts": {
+        "PASS": 4,
+        "PARTIAL": 2,
+        "FAIL": 0,
+        "UNVERIFIED": 0
+      }
+    },
+    {
+      "id": "C2",
+      "name": "Predictive model accuracy, validation and resource coordination efficiency",
+      "items": 7,
+      "earned_points": 6.5,
+      "completion_percent": 92.85714285714286,
+      "counts": {
+        "PASS": 6,
+        "PARTIAL": 1,
+        "FAIL": 0,
+        "UNVERIFIED": 0
+      }
+    },
+    {
+      "id": "C3",
+      "name": "Reduction in total burned area, containment time and unit travel distance",
+      "items": 5,
+      "earned_points": 4,
+      "completion_percent": 80.0,
+      "counts": {
+        "PASS": 4,
+        "PARTIAL": 0,
+        "FAIL": 1,
+        "UNVERIFIED": 0
+      }
+    },
+    {
+      "id": "C4",
+      "name": "Adaptability to changing environmental conditions and technical understanding",
+      "items": 6,
+      "earned_points": 3.5,
+      "completion_percent": 58.333333333333336,
+      "counts": {
+        "PASS": 2,
+        "PARTIAL": 3,
+        "FAIL": 0,
+        "UNVERIFIED": 1
+      }
+    }
+  ],
+  "overall_equal_weight_percent": 78.63095238095238,
+  "previous_estimates": {
+    "C1": 60,
+    "C2": 65,
+    "C3": 20,
+    "C4": 55,
+    "overall": 50
+  },
+  "previous_comprehensive_audit_score": 64,
+  "mandatory_requirement_fully_passed": 21,
+  "documented_requirement_rows": 26,
+  "mandatory_full_pass_percent": 80.76923076923077,
+  "important_qualification": "The 26 traceability rows are the previous audit's source-derived Fireline/BLACKOUT rows; not all are separately labelled mandatory by the source. Reported full-pass fraction is therefore a strict traceability fraction, not an organizer official score.",
+  "verdict": "CONDITIONALLY READY",
+  "reason": "Reproducibility and full backend verification now pass; criterion 3 still has a measured burned-area failure, and full browser coverage is not independently re-run."
+}

@@ -300,7 +300,7 @@ export default function BlackoutPage() {
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-[#66716B]" /> Unobserved Gap
               </span>
-              {confidenceLens && <span className="text-[#EAB54D]">Shaded where AI confidence is low</span>}
+              {confidenceLens && <span className="text-[#EAB54D]">Shading shows heuristic uncertainty, not a calibrated confidence probability.</span>}
             </div>
           </PanelCard>
 

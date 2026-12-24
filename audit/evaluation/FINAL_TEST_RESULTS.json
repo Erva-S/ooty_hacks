@@ -1,0 +1,96 @@
+{
+  "stored_evaluation_summary": {
+    "claimed": "91 passed, 1 warning in 99.49s; smoke pass; 132 benchmark runs",
+    "source": "reports/evaluation_summary.json",
+    "status": "HISTORICAL_ARTIFACT_NOT_RERUN"
+  },
+  "current_backend_full": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests -vv",
+    "status": "PASS",
+    "collected": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "exit_code": 0,
+    "duration_seconds": 47.66,
+    "warning": "Starlette TestClient httpx deprecation."
+  },
+  "focused_blackout": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests/test_blackout.py -vv -k 'not api_endpoints'",
+    "status": "PASS_RECORDED_PRIOR",
+    "passed": 3,
+    "failed": 0,
+    "deselected": 1,
+    "exit_code": 0
+  },
+  "blackout_api_test": {
+    "status": "UNVERIFIED_INTERRUPTED",
+    "detail": "Prior API-specific run exceeded several minutes; interrupted."
+  },
+  "frontend_unit": {
+    "command": "npm test",
+    "status": "PASS",
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "duration_seconds": 9.84
+  },
+  "frontend_build": {
+    "command": "npm run build",
+    "status": "PASS",
+    "exit_code": 0,
+    "vite_build_seconds": 5.54,
+    "largest_chunk": "vendor-maplibre-zdVQ41cU.js",
+    "largest_chunk_minified_bytes": 1008410,
+    "largest_chunk_gzip_bytes": 267050,
+    "other_chunk_over_500kb": {
+      "name": "vendor-three-6-GyLRpX.js",
+      "minified_bytes": 935930,
+      "gzip_bytes": 247740
+    },
+    "warning": "Vite reports chunks over 500 kB after minification."
+  },
+  "browser_all_pages": {
+    "status": "UNVERIFIED",
+    "detail": "No complete browser automation run was completed."
+  },
+  "offline": {
+    "status": "UNVERIFIED",
+    "detail": "No network-disabled end-to-end run."
+  },
+  "benchmark_artifact_validation": {
+    "status": "PASS_ARTIFACT_CHECKS",
+    "run_rows": 132,
+    "paired_B_D": 33,
+    "same_initial": 33,
+    "rerun_this_turn": false
+  },
+  "api_test": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest backend/tests/test_api.py -vv",
+    "status": "PASS",
+    "passed": 2,
+    "failed": 0,
+    "exit_code": 0,
+    "duration_seconds": 9.56
+  },
+  "blackout_resource_replay": {
+    "test": "test_blackout_resource_constraints_full_replay",
+    "status": "PASS",
+    "suite": "backend/tests",
+    "suite_passed": 91
+  },
+  "complete_evaluation_workflow": {
+    "command": "backend/.venv/Scripts/python.exe -m backend.evaluation.run_all --steps 20 --seeds 1 2 3",
+    "status": "PASS",
+    "exit_code": 0,
+    "elapsed_seconds": 230.156,
+    "backend_tests": "91 passed, 1 warning",
+    "live_http_smoke": "PASS",
+    "benchmark_runs": 132,
+    "stress_runs": 48,
+    "constraint_violations": 0,
+    "execution_failures": 0
+  }
+}

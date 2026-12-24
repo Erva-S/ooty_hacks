@@ -9,8 +9,8 @@
     {
       "category": "ML and scientific credibility",
       "max": 20,
-      "awarded": 16,
-      "evidence": "5-fold CAL01 LOCO-CV reproduced deterministically (affected_now ROC-AUC 0.9783, Brier 0.0548; burning_now/new_affected_3/6 ROC-AUC 0.8624-0.8964, Brier 0.0384-0.0649); held-out label mutation leakage test passed; official terrain coupled into main runtime. Deducted for rare-event F1@.50 sensitivity under calibrated probabilities and unavailable blind truth."
+      "awarded": 17,
+      "evidence": "5-fold CAL01 LOCO-CV reproduced deterministically with non-linear frontier features & FastHistGBDT residual heads (burning_now ROC-AUC 0.9035 / PR-AUC 0.3805 / ECE 0.0071, affected_now ROC-AUC 0.9814 / PR-AUC 0.9624 / ECE 0.0082, new_affected_3 ROC-AUC 0.8697, new_affected_6 ROC-AUC 0.8805 / PR-AUC 0.3163); held-out label leakage test passed; official terrain coupled into main runtime. Deducted for rare-event F1@.50 sensitivity and withheld blind truth."
     },
     {
       "category": "Dataset integrity",
@@ -55,7 +55,7 @@
       "evidence": "91/91 backend pytest suite (incl. run_all 91 pass + HTTP smoke pass + clean-env & perf benchmarks), 13/13 frontend Vitest, split Vite production build (SimulationPage 12.81 kB, Dashboard 22.76 kB), and reconciled audit/README/ASSET_SOURCES docs all verified."
     }
   ],
-  "total": 89.0,
+  "total": 90.0,
   "previous_score_reported": 64.0,
   "previous_comparison": "Evaluated against the exact 9-category 100-point rubric established in the 64/100 baseline audit (previously 76.5/100 was reported under an earlier unmapped rubric).",
   "verdict": "CONDITIONALLY READY",

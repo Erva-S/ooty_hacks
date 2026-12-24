@@ -1,0 +1,29 @@
+{
+  "command": "backend/.venv/Scripts/python.exe -m backend.blackout.run",
+  "runs": [
+    {
+      "run": 1,
+      "exit_code": 0,
+      "duration_seconds": 23.749,
+      "stdout_tail": "{\n  \"source_reliability\": {\n    \"DRONE_A\": 0.670294478352499,\n    \"DRONE_B\": 0.6411072613376118,\n    \"GROUND_A\": 0.6524048866195862,\n    \"SAT_A\": 0.6033315285989707\n  },\n  \"cal01_loco_roc_auc\": {\n    \"burning_now\": 0.8963659090254668,\n    \"affected_now\": 0.9783289936795472,\n    \"new_affected_3\": 0.8623747726496561,\n    \"new_affected_6\": 0.8661452976541727\n  },\n  \"cal01_loco_pr_auc\": {\n    \"burning_now\": 0.3612302421812771,\n    \"affected_now\": 0.9530760556972683,\n    \"new_affected_3\": 0.17514032270342578,\n    \"new_affected_6\": 0.2950539313522502\n  },\n  \"cal01_loco_brier\": {\n    \"burning_now\": 0.053043698320581825,\n    \"affected_now\": 0.05483144584708527,\n    \"new_affected_3\": 0.03838960607236769,\n    \"new_affected_6\": 0.06487791688979996\n  },\n  \"cal01_loco_f1\": {\n    \"burning_now\": 0.18900343642611683,\n    \"affected_now\": 0.8939565094606043,\n    \"new_affected_3\": 0.019736842105263157,\n    \"new_affected_6\": 0.07799145299145299\n  },\n  \"blind_forecast_rows_written\": 40960\n}\n",
+      "stderr_tail": "",
+      "outputs": {
+        "reports/blackout/blind_forecasts.csv": "6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1",
+        "reports/blackout/blind_dispatch_plans.json": "cd0065f62e48c3e160c55cfb8f946a40938c0beb6d964d8a499097dc7eb93395"
+      }
+    },
+    {
+      "run": 2,
+      "exit_code": 0,
+      "duration_seconds": 25.664,
+      "stdout_tail": "{\n  \"source_reliability\": {\n    \"DRONE_A\": 0.670294478352499,\n    \"DRONE_B\": 0.6411072613376118,\n    \"GROUND_A\": 0.6524048866195862,\n    \"SAT_A\": 0.6033315285989707\n  },\n  \"cal01_loco_roc_auc\": {\n    \"burning_now\": 0.8963659090254668,\n    \"affected_now\": 0.9783289936795472,\n    \"new_affected_3\": 0.8623747726496561,\n    \"new_affected_6\": 0.8661452976541727\n  },\n  \"cal01_loco_pr_auc\": {\n    \"burning_now\": 0.3612302421812771,\n    \"affected_now\": 0.9530760556972683,\n    \"new_affected_3\": 0.17514032270342578,\n    \"new_affected_6\": 0.2950539313522502\n  },\n  \"cal01_loco_brier\": {\n    \"burning_now\": 0.053043698320581825,\n    \"affected_now\": 0.05483144584708527,\n    \"new_affected_3\": 0.03838960607236769,\n    \"new_affected_6\": 0.06487791688979996\n  },\n  \"cal01_loco_f1\": {\n    \"burning_now\": 0.18900343642611683,\n    \"affected_now\": 0.8939565094606043,\n    \"new_affected_3\": 0.019736842105263157,\n    \"new_affected_6\": 0.07799145299145299\n  },\n  \"blind_forecast_rows_written\": 40960\n}\n",
+      "stderr_tail": "",
+      "outputs": {
+        "reports/blackout/blind_forecasts.csv": "6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1",
+        "reports/blackout/blind_dispatch_plans.json": "cd0065f62e48c3e160c55cfb8f946a40938c0beb6d964d8a499097dc7eb93395"
+      }
+    }
+  ],
+  "both_passed": true,
+  "outputs_identical": true
+}

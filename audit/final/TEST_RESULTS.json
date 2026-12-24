@@ -6,14 +6,14 @@
     "failed": 0,
     "skipped": 0,
     "exit_code": 0,
-    "duration_s": 15.82,
+    "duration_s": 7.65,
     "evidence": "Vitest v5.1.2 run after final frontend edits"
   },
   "frontend_build": {
     "command": "npm run build",
     "result": "PASS",
     "exit_code": 0,
-    "duration_s": 3.74,
+    "duration_s": 2.41,
     "largest_route_chunk": "LandingPage-D7AV8V9a.js (87.93 kB / 32.95 kB gzip); Dashboard-Ba4jCa2U.js (22.76 kB / 8.18 kB gzip); SimulationPage-DtluL38b.js (12.81 kB / 4.28 kB gzip)",
     "largest_async_vendor_chunk": "vendor-maplibre-zdVQ41cU.js (1,008.41 kB / 267.05 kB gzip); vendor-three (935.93 kB / 247.74 kB gzip); vendor-charts (468.84 kB / 131.22 kB gzip)",
     "evidence": "tsc -b && vite build after lazy-loading GridMap, Terrain, FireScrollStory and adding Rolldown manualChunks"
@@ -21,36 +21,35 @@
   "backend_full_suite_standalone": {
     "command": "d:\\fireline\\backend\\.venv\\Scripts\\python.exe -m pytest backend/tests -vv --durations=10",
     "result": "PASS",
-    "collected": 91,
-    "passed": 91,
+    "collected": 94,
+    "passed": 94,
     "failed": 0,
     "skipped": 0,
     "warnings": 1,
     "exit_code": 0,
-    "duration_s": 101.38
+    "duration_s": 50.02
   },
   "full_evaluation_pipeline": {
     "command": "d:\\fireline\\backend\\.venv\\Scripts\\python.exe -m backend.evaluation.run_all",
     "result": "PASS",
     "exit_code": 0,
-    "total_wall_time_s": 255.919,
-    "embedded_pytest_summary": "91 passed, 1 warning in 99.49s",
+    "total_wall_time_s": 128.424,
+    "embedded_pytest_summary": "94 passed, 1 warning in 50.02s",
     "smoke_passed": true,
-    "smoke_elapsed_s": 6.525,
+    "smoke_elapsed_s": 3.919,
     "multi_seed_runs": 132,
     "stress_runs": 48,
     "constraint_violations": 0,
     "execution_failures": 0
   },
   "blackout_pipeline_and_determinism": {
-    "command": "python -m backend.blackout.run (x2 consecutive runs + isolated clean-dir run)",
+    "command": "python -m backend.blackout.run (x2 consecutive runs)",
     "result": "PASS",
     "exit_code": 0,
     "rows": 40960,
     "nan_count": 0,
     "inf_count": 0,
-    "blind_forecasts_csv_sha256": "6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1",
-    "blind_dispatch_plans_sha256": "cd0065f62e48c3e160c55cfb8f946a40938c0beb6d964d8a499097dc7eb93395",
+    "blind_forecasts_csv_sha256": "32c43935f01ac1309938e5b73c9368af8e33edd8aa8df9ed031234f47c73d389",
     "byte_for_byte_match": true
   },
   "browser_e2e_and_offline": {

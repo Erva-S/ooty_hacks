@@ -13,7 +13,7 @@ import numpy as np
 
 from backend.blackout.data import BlackoutBundle, cell_id_to_rc, rc_to_cell_id
 from backend.config import CELL_SIZE_M, GRID_COLS, GRID_ROWS
-from backend.models.train import NumpyLogisticRegression, _sigmoid
+from backend.models.train import FastHistGBDT, NumpyLogisticRegression, _sigmoid
 
 TRANSITION_FEATURES = ["fuel_density", "moisture", "slope_deg", "wind_toward_target_ms", "distance_m"]
 
@@ -60,6 +60,15 @@ CHECKPOINT_FEATURE_NAMES = [
     "nbr5_assimilated_aff",
     "nbr3_therm_vrec",
     "nbr5_therm_vrec",
+    "ring_aff_frontier",
+    "ring_nbr3_frontier",
+    "ring_nbr5_frontier",
+    "unburned_front_hazard",
+    "burn_vs_core_decay",
+    "phys_burn_frontier",
+    "ass3_unburned_fuel",
+    "ass6_unburned_fuel",
+    "phys_aff_frontier",
 ]
 
 
@@ -397,6 +406,15 @@ class BlackoutModel:
             up_w[tr, tc] += w_dir
         up1 = (up1 / np.maximum(up_w, 1e-6)) * burnable_f
 
+        nbr3_aff = _box_mean(aff_est, 1)
+        nbr5_aff = _box_mean(aff_est, 2)
+        nbr3_burn_est = _box_mean(burn_est, 1)
+        ring_aff = 4.0 * aff_est * (1.0 - aff_est) * burnable_f
+        ring_nbr3 = 4.0 * nbr3_aff * (1.0 - nbr3_aff) * burnable_f
+        ring_nbr5 = 4.0 * nbr5_aff * (1.0 - nbr5_aff) * burnable_f
+        unburned_hazard = nbr3_burn_est * (1.0 - aff_est) * self.bundle.fuel * (1.0 - self.bundle.moisture) * burnable_f
+        burn_vs_core = burn_est * (1.0 - 0.65 * nbr3_aff) * burnable_f
+
         planes = [
             phys_burn,
             phys_aff,
@@ -440,6 +458,15 @@ class BlackoutModel:
             _box_mean(aff_est, 2),
             _box_mean(t_vrec, 1),
             _box_mean(t_vrec, 2),
+            ring_aff,
+            ring_nbr3,
+            ring_nbr5,
+            unburned_hazard,
+            burn_vs_core,
+            phys_burn * (1.0 - 0.5 * nbr3_aff) * burnable_f,
+            ass_n3 * (1.0 - aff_est) * self.bundle.fuel * burnable_f,
+            ass_n6 * (1.0 - aff_est) * self.bundle.fuel * burnable_f,
+            phys_aff * (1.0 - phys_aff) * burnable_f,
         ]
         X = np.stack(planes, axis=-1).reshape(n_cells, -1)
         meta = {
@@ -466,9 +493,9 @@ class BlackoutModel:
         cfg = {"lr": 0.35, "l2": 0.02, "max_iter": 600, "class_weight": None, "optimizer": "nesterov"}
 
         models: dict[str, NumpyLogisticRegression] = {}
-        models["affected_now"] = NumpyLogisticRegression(**cfg).fit(X_tr, y_aff, seed=2026)
+        models["affected_now"] = NumpyLogisticRegression(**cfg).fit(X_tr[burn_vec], y_aff[burn_vec], seed=2026) if int(burn_vec.sum()) >= 10 else NumpyLogisticRegression(**cfg).fit(X_tr, y_aff, seed=2026)
 
-        mask_aff1 = y_aff == 1.0
+        mask_aff1 = (y_aff == 1.0) & burn_vec
         if int(mask_aff1.sum()) >= 10 and np.unique(targets_tr["burning_now"][mask_aff1]).size > 1:
             models["burning_now"] = NumpyLogisticRegression(**cfg).fit(X_tr[mask_aff1], targets_tr["burning_now"][mask_aff1], seed=2026)
         else:
@@ -480,6 +507,33 @@ class BlackoutModel:
                 models[k] = NumpyLogisticRegression(**cfg).fit(X_tr[mask_aff0], targets_tr[k][mask_aff0], seed=2026)
             else:
                 models[k] = NumpyLogisticRegression(**cfg).fit(X_tr, targets_tr[k], seed=2026)
+
+        # Residual non-linear depth-3 trees capture fire frontier rings while preserving additive LogReg attributions
+        subsets = {
+            "affected_now": burn_vec,
+            "burning_now": mask_aff1 if int(mask_aff1.sum()) >= 10 else np.ones(len(y_aff), dtype=bool),
+            "new_affected_3": mask_aff0 if int(mask_aff0.sum()) >= 10 else np.ones(len(y_aff), dtype=bool),
+            "new_affected_6": mask_aff0 if int(mask_aff0.sum()) >= 10 else np.ones(len(y_aff), dtype=bool),
+        }
+        gb_cfg = {
+            "affected_now": (20, 0.10, 3, 60, 18.0, 1.0),
+            "burning_now": (15, 0.08, 3, 90, 30.0, 0.45),
+            "new_affected_3": (18, 0.09, 3, 70, 22.0, 0.65),
+            "new_affected_6": (22, 0.10, 3, 60, 18.0, 0.90),
+        }
+        for k, lr_head in models.items():
+            mk = subsets[k]
+            Xk, yk = X_tr[mk], targets_tr[k][mk]
+            nt, lr_gb, md, ml, l2v, weight = gb_cfg[k]
+            if len(Xk) >= 2 * ml and np.unique(yk).size > 1:
+                gb = FastHistGBDT(n_trees=nt, lr=lr_gb, max_depth=md, min_leaf=ml, l2=l2v, n_bins=10).fit(
+                    Xk, yk, lr_head._logits(Xk)
+                )
+                lr_head.residual_gbdt = gb
+                lr_head.residual_weight = weight
+            else:
+                lr_head.residual_gbdt = None
+                lr_head.residual_weight = 0.0
         return models
 
     def fit_cal01_models(self) -> None:
@@ -501,6 +555,14 @@ class BlackoutModel:
         burn_tiled = np.tile(self.bundle.burnable.reshape(-1), len(cps))
         self.target_models = self.fit_targets(X_all, targets_tr, burnable_mask=burn_tiled)
 
+    @staticmethod
+    def _head_probs(model: NumpyLogisticRegression, X: np.ndarray) -> np.ndarray:
+        gb = getattr(model, "residual_gbdt", None)
+        w = float(getattr(model, "residual_weight", 0.0))
+        if gb is not None and w > 0.0:
+            return np.clip(_sigmoid(model._logits(X) + w * gb.predict_delta(X)), 0.0, 1.0)
+        return np.clip(model.predict_proba(X)[:, 1], 0.0, 1.0)
+
     def predict_from_features(
         self,
         X: np.ndarray,
@@ -508,14 +570,14 @@ class BlackoutModel:
         scenario_id: str = "CAL01",
     ) -> dict[str, np.ndarray]:
         burnable = self.bundle.burnable
-        pa = np.clip(models["affected_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
+        pa = self._head_probs(models["affected_now"], X).reshape(GRID_ROWS, GRID_COLS) * burnable
         ign_r, ign_c = self._scenario_ignitions.get(scenario_id, self._ign_rc)
         pa[ign_r, ign_c] = 1.0
-        pb_cond = np.clip(models["burning_now"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0)
+        pb_cond = self._head_probs(models["burning_now"], X).reshape(GRID_ROWS, GRID_COLS)
         pb = np.clip(pa * pb_cond, 0.0, 1.0) * burnable
         unburned = 1.0 - pa
-        p3 = np.clip(unburned * models["new_affected_3"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
-        p6 = np.clip(unburned * models["new_affected_6"].predict_proba(X)[:, 1].reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
+        p3 = np.clip(unburned * self._head_probs(models["new_affected_3"], X).reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
+        p6 = np.clip(unburned * self._head_probs(models["new_affected_6"], X).reshape(GRID_ROWS, GRID_COLS), 0.0, 1.0) * burnable
         pa = np.maximum(pa, pb)
         p6 = np.maximum(p6, p3)
         return {"p_burning_now": pb, "p_affected_now": pa, "p_new_30m": p3, "p_new_60m": p6}

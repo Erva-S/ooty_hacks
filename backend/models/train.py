@@ -161,6 +161,128 @@ class NumpyLogisticRegression:
         return obj
 
 
+class FastHistGBDT:
+    """Deterministic pure-NumPy histogrammed gradient boosted trees over baseline logits."""
+
+    def __init__(self, n_trees: int = 20, lr: float = 0.10, max_depth: int = 3, min_leaf: int = 60, l2: float = 20.0, n_bins: int = 10):
+        self.n_trees = n_trees
+        self.lr = lr
+        self.max_depth = max_depth
+        self.min_leaf = min_leaf
+        self.l2 = l2
+        self.n_bins = n_bins
+        self.edges: list[np.ndarray] = []
+        self.trees: list[tuple] = []
+
+    def _quantize_t(self, X: np.ndarray) -> np.ndarray:
+        n_rows, n_feat = X.shape
+        Qt = np.zeros((n_feat, n_rows), dtype=np.uint8)
+        for f, e in enumerate(self.edges):
+            if len(e):
+                Qt[f] = np.searchsorted(e, np.nan_to_num(X[:, f], nan=0.0), side="right")
+        return Qt
+
+    def fit(self, X: np.ndarray, y: np.ndarray, init_logits: np.ndarray) -> "FastHistGBDT":
+        self.edges = [
+            np.unique(np.quantile(X[np.isfinite(X[:, f]), f], np.linspace(0.06, 0.94, self.n_bins - 1)))
+            if np.isfinite(X[:, f]).any()
+            else np.array([])
+            for f in range(X.shape[1])
+        ]
+        Qt = self._quantize_t(X)
+        Xt = np.ascontiguousarray(np.nan_to_num(X, nan=0.0).T, dtype=np.float32)
+        active_feats = [f for f in range(X.shape[1]) if len(self.edges[f]) > 0]
+        logits = np.asarray(init_logits, dtype=float).copy()
+        self.trees = []
+        n_rows = X.shape[0]
+
+        def build(idx: np.ndarray, grad: np.ndarray, hess: np.ndarray, depth: int) -> tuple:
+            G = float(grad[idx].sum())
+            H = float(hess[idx].sum())
+            if depth >= self.max_depth or len(idx) < 2 * self.min_leaf or H < 1e-6:
+                return ("leaf", float(-G / (H + self.l2)))
+            parent = (G * G) / (H + self.l2)
+            best_gain, best_f, best_b = 1e-7, -1, -1
+            g_sub = grad[idx]
+            h_sub = hess[idx]
+            n_sub = len(idx)
+            for f in active_feats:
+                nb = len(self.edges[f]) + 1
+                q_sub = Qt[f, idx]
+                c_cum = np.cumsum(np.bincount(q_sub, minlength=nb)[:-1])
+                valid = (c_cum >= self.min_leaf) & ((n_sub - c_cum) >= self.min_leaf)
+                if not valid.any():
+                    continue
+                g_cum = np.cumsum(np.bincount(q_sub, weights=g_sub, minlength=nb)[:-1])
+                h_cum = np.cumsum(np.bincount(q_sub, weights=h_sub, minlength=nb)[:-1])
+                gain = np.where(
+                    valid,
+                    (g_cum * g_cum) / (h_cum + self.l2) + ((G - g_cum) ** 2) / ((H - h_cum) + self.l2) - parent,
+                    -1.0,
+                )
+                b_idx = int(np.argmax(gain))
+                if gain[b_idx] > best_gain:
+                    best_gain, best_f, best_b = float(gain[b_idx]), f, b_idx
+            if best_f < 0:
+                return ("leaf", float(-G / (H + self.l2)))
+            m_left = Qt[best_f, idx] <= best_b
+            return (
+                "node",
+                best_f,
+                float(self.edges[best_f][best_b]),
+                build(idx[m_left], grad, hess, depth + 1),
+                build(idx[~m_left], grad, hess, depth + 1),
+            )
+
+        def apply_t(tree: tuple, idx_all: np.ndarray) -> np.ndarray:
+            out = np.empty(len(idx_all), dtype=float)
+
+            def walk(node: tuple, ids: np.ndarray) -> None:
+                if node[0] == "leaf":
+                    out[ids] = node[1]
+                    return
+                _, f, thr, lc, rc = node
+                m_l = Xt[f, ids] <= thr
+                walk(lc, ids[m_l])
+                walk(rc, ids[~m_l])
+
+            walk(tree, idx_all)
+            return out
+
+        all_idx = np.arange(n_rows)
+        for _ in range(self.n_trees):
+            p = _sigmoid(logits)
+            tr = build(all_idx, p - y, np.maximum(p * (1.0 - p), 1e-4), 0)
+            if tr[0] == "leaf" and abs(tr[1]) < 1e-6:
+                break
+            logits += self.lr * apply_t(tr, all_idx)
+            self.trees.append(tr)
+        del Qt, Xt
+        return self
+
+    def predict_delta(self, X: np.ndarray) -> np.ndarray:
+        delta = np.zeros(len(X), dtype=float)
+        if not self.trees:
+            return delta
+        all_idx = np.arange(len(X))
+        for tr in self.trees:
+            out = np.empty(len(X), dtype=float)
+
+            def walk(node: tuple, ids: np.ndarray) -> None:
+                if node[0] == "leaf":
+                    out[ids] = node[1]
+                    return
+                _, f, thr, lc, rc = node
+                col = X[ids, f]
+                m_l = np.where(np.isfinite(col), col, 0.0) <= thr
+                walk(lc, ids[m_l])
+                walk(rc, ids[~m_l])
+
+            walk(tr, all_idx)
+            delta += self.lr * out
+        return delta
+
+
 class NumpyRidgeRegression:
     """Closed-form L2 linear regression baseline for continuous targets."""
 

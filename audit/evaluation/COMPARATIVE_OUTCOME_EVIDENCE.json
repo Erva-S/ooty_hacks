@@ -1,0 +1,107 @@
+{
+  "status": "PARTIAL",
+  "runs": 132,
+  "scenario_seed_pairs": 33,
+  "strategies": "A none, B nearest baseline, C fixed optimized, D adaptive optimized",
+  "comparisons": [
+    {
+      "metric": "burned_area_ha",
+      "unit": "ha",
+      "baseline_strategy": "B nearest",
+      "project_strategy": "D adaptive",
+      "baseline_mean": 2.909090909090909,
+      "project_mean": 3.0,
+      "percent_change_project_vs_baseline": 3.1249999999999973,
+      "reduction_percent": -3.1249999999999973,
+      "n_baseline": 33,
+      "n_project": 33,
+      "matched_scenario_seed_pairs": 33,
+      "same_initial_conditions_all_pairs": true,
+      "status": "FAIL",
+      "source": "reports/benchmark/results.json; summaries cross-checked against reports/evaluation_summary.json",
+      "limitations": "Synthetic benchmark; no confidence interval/paired significance analysis; only 3 seeds per each of 11 scenarios."
+    },
+    {
+      "metric": "containment_time_s",
+      "unit": "s",
+      "baseline_strategy": "B nearest",
+      "project_strategy": "D adaptive",
+      "baseline_mean": 2175.0,
+      "project_mean": 2043.75,
+      "percent_change_project_vs_baseline": -6.0344827586206895,
+      "reduction_percent": 6.0344827586206895,
+      "n_baseline": 32,
+      "n_project": 32,
+      "matched_scenario_seed_pairs": 33,
+      "same_initial_conditions_all_pairs": true,
+      "status": "PASS",
+      "source": "reports/benchmark/results.json; summaries cross-checked against reports/evaluation_summary.json",
+      "limitations": "Synthetic benchmark; no confidence interval/paired significance analysis; only 3 seeds per each of 11 scenarios."
+    },
+    {
+      "metric": "travel_distance_m",
+      "unit": "m",
+      "baseline_strategy": "B nearest",
+      "project_strategy": "D adaptive",
+      "baseline_mean": 3921.212121212121,
+      "project_mean": 2730.3030303030305,
+      "percent_change_project_vs_baseline": -30.370942812982992,
+      "reduction_percent": 30.370942812982992,
+      "n_baseline": 33,
+      "n_project": 33,
+      "matched_scenario_seed_pairs": 33,
+      "same_initial_conditions_all_pairs": true,
+      "status": "PASS",
+      "source": "reports/benchmark/results.json; summaries cross-checked against reports/evaluation_summary.json",
+      "limitations": "Synthetic benchmark; no confidence interval/paired significance analysis; only 3 seeds per each of 11 scenarios."
+    }
+  ],
+  "paired_counts": {
+    "burned_area_ha": {
+      "D_better": 1,
+      "same": 31,
+      "D_worse": 1
+    },
+    "containment_time_s": {
+      "D_better": 2,
+      "same": 30,
+      "D_worse": 0,
+      "valid_pairs": 32
+    },
+    "travel_distance_m": {
+      "D_better": 30,
+      "same": 3,
+      "D_worse": 0
+    }
+  },
+  "raw_data": "reports/benchmark/results.json",
+  "paired_cluster_bootstrap": {
+    "method": "Resample 11 scenario clusters with replacement; within-cluster paired B minus D mean; 50,000 bootstrap samples; numpy default_rng seed 20261224.",
+    "ci_level": 0.95,
+    "results": {
+      "burned_area_ha": {
+        "mean_difference_B_minus_D": -0.0909090909,
+        "ci": [
+          -0.2727272727,
+          0.0
+        ]
+      },
+      "containment_time_s": {
+        "mean_difference_B_minus_D": 154.5454545455,
+        "ci": [
+          0.0,
+          381.8181818182
+        ],
+        "valid_pair_n": 32
+      },
+      "travel_distance_m": {
+        "mean_difference_B_minus_D": 1190.9090909091,
+        "ci": [
+          757.5757575758,
+          1639.3939393939
+        ]
+      }
+    },
+    "interpretation": "Synthetic scenario-cluster descriptive intervals only; not proof of real-world benefit. Burned-area CI does not support a reduction claim; containment evidence is weak at the lower bound; travel reduction is positive in this sample."
+  }
+}

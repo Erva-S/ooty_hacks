@@ -1,6 +1,6 @@
 {
-  "risk_weight": 0.0,
-  "distance_power": 1.0,
-  "proactive_weight": 0.0,
-  "horizon": 1
+  "risk_weight": 1.2,
+  "distance_power": 1.25,
+  "proactive_weight": 0.4,
+  "horizon": 3
 }

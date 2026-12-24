@@ -32,7 +32,7 @@ def run_all(output_dir: Path = OUT_DIR) -> dict:
     # 1. Run strict Leave-One-Checkpoint-Out CV with fold-isolated source reliability calibration
     truth_df = bundle.cal_truth
     cal_cps = sorted(bundle.checkpoints[bundle.checkpoints["scenario_id"] == "CAL01"]["cutoff_step"].astype(int).tolist())
-    raw_feats, raw_meta = {}, {}
+    raw_meta = {}
     targets: dict[int, dict[str, np.ndarray]] = {}
     target_map = {
         "burning_now": "p_burning_now",
@@ -57,7 +57,6 @@ def run_all(output_dir: Path = OUT_DIR) -> dict:
             fold_feats[s] = X_s
             if s == hold_step:
                 raw_meta[s] = meta_s
-                raw_feats[s] = X_s
         X_tr = np.vstack([fold_feats[s] for s in train_cps])
         targets_tr = {k: np.concatenate([targets[s][k] for s in train_cps]) for k in target_map}
         burn_tiled = np.tile(bundle.burnable.reshape(-1), len(train_cps))
@@ -81,6 +80,7 @@ def run_all(output_dir: Path = OUT_DIR) -> dict:
             "wind_estimate": meta["wind_estimate"],
             "metrics": step_metrics,
         })
+        del fold_feats, X_tr, targets_tr, fold_models, X_va, preds
 
     # Cache full CAL01 features after LOCO finishes so blind training uses clean full CAL01 reliability
     for step in cal_cps:

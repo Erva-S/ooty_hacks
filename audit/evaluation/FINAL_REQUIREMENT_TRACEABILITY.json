@@ -1,0 +1,78 @@
+{
+  "summary": {
+    "passed": 21,
+    "partial": 5,
+    "failed": 0,
+    "unverified": 0,
+    "total": 26
+  },
+  "remaining_rows": [
+    {
+      "requirement_id": "F-07",
+      "requirement": "Develop a predictive model capable of estimating wildfire ignition probabilities, propagation patterns and vulnerable regions under changing environmental conditions.",
+      "source": "PS1_1.pdf",
+      "mapped_criteria": [
+        "C2"
+      ],
+      "status": "PARTIAL",
+      "evidence": "Five-fold leave-one-checkpoint-out CAL01 metrics generated; rare-task F1 is 0 at threshold 0.5.",
+      "limitation": "Blind scenario truth is not used for evaluation and no blind accuracy is claimed."
+    },
+    {
+      "requirement_id": "F-15",
+      "requirement": "Visualise wildfire progression, predicted risk zones, firefighting unit movements and containment operations.",
+      "source": "PS1_1.pdf",
+      "mapped_criteria": [
+        "C4"
+      ],
+      "status": "PARTIAL",
+      "evidence": "Dashboard and simulation routes render grids and terrain; Blackout and sensor views exist.",
+      "limitation": "Frontend tests/build pass; no current full 11-route browser run was available in this tool session."
+    },
+    {
+      "requirement_id": "F-17",
+      "requirement": "Expected deliverables: functional wildfire simulation and decision-support platform; reproducible data preprocessing and predictive modelling pipeline; interactive simulation and resource management interface; quantitative comparison of baseline and optimised scenarios; source code and technical documentation explaining methodologies, assumptions and limitations.",
+      "source": "PS1_1.pdf",
+      "mapped_criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "status": "PARTIAL",
+      "evidence": "Source, interface, data processing, evaluation artifacts and docs are present.",
+      "limitation": "Clean-environment and offline delivery are not completely verified; submission requirements beyond the supplied brief are unavailable."
+    },
+    {
+      "requirement_id": "B-01",
+      "requirement": "Reconstruct the hidden wildfire state from incomplete and conflicting observations.",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "mapped_criteria": [
+        "C4"
+      ],
+      "status": "PARTIAL",
+      "evidence": "Sensor fusion uses causal available packets; report records conflicts and coverage.",
+      "limitation": "No separate hidden-state classification report is provided for blind scenarios."
+    },
+    {
+      "requirement_id": "B-02",
+      "requirement": "Detect and manage unreliable multi-source data under changing environmental conditions.",
+      "source": "PS1_THE_BLACKOUT_Participant_Release.pdf",
+      "mapped_criteria": [
+        "C4"
+      ],
+      "status": "PARTIAL",
+      "evidence": "Sources are reliability-weighted and conflicts counted.",
+      "limitation": "No independent ground-truth reliability validation for blind cases is available."
+    }
+  ],
+  "runtime_path_finding": {
+    "finding": "Singleton startup enables official weather/resources, but /api/simulation/start constructs Session without explicit official baseline flags. The route-created session therefore does not inherit that singleton configuration.",
+    "evidence_files": [
+      "backend/main.py:38,83",
+      "backend/runtime.py:18,32,39"
+    ],
+    "impact": "Official terrain can load via runtime fallback; official weather and resource baseline are not consistently selected on this route.",
+    "verification": "Source path inspection; no code change."
+  }
+}

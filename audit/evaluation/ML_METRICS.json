@@ -1,0 +1,143 @@
+{
+  "scenario": "CAL01",
+  "method": "leave_one_checkpoint_out_cv",
+  "metrics": {
+    "burning_now": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.070458984375,
+      "mean_predicted_prob": 0.08044068885766846,
+      "max_predicted_prob": 0.883812837434754,
+      "threshold": 0.5,
+      "precision": 0.5445544554455446,
+      "recall": 0.11434511434511435,
+      "f1": 0.18900343642611683,
+      "roc_auc": 0.8963659090254668,
+      "pr_auc": 0.3612302421812771,
+      "brier_score": 0.053043698320581825,
+      "log_loss": 0.17427560583891868,
+      "ece_10bin": 0.00998170448266846,
+      "confusion_matrix": {
+        "tp": 165,
+        "fp": 138,
+        "tn": 18899,
+        "fn": 1278
+      },
+      "best_f1_summary": {
+        "threshold": 0.2,
+        "precision": 0.2983,
+        "recall": 0.6556,
+        "f1": 0.4101,
+        "confusion_matrix": {
+          "tp": 946,
+          "fp": 2225,
+          "tn": 16812,
+          "fn": 497
+        }
+      }
+    },
+    "affected_now": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.33837890625,
+      "mean_predicted_prob": 0.33035279182398314,
+      "max_predicted_prob": 1.0,
+      "threshold": 0.5,
+      "precision": 0.8751727951340891,
+      "recall": 0.9135642135642136,
+      "f1": 0.8939565094606043,
+      "roc_auc": 0.9783289936795472,
+      "pr_auc": 0.9530760556972683,
+      "brier_score": 0.05483144584708527,
+      "log_loss": 0.18264074389306018,
+      "ece_10bin": 0.02143636633304582,
+      "confusion_matrix": {
+        "tp": 6331,
+        "fp": 903,
+        "tn": 12647,
+        "fn": 599
+      },
+      "best_f1_summary": {
+        "threshold": 0.5,
+        "precision": 0.8751727951340891,
+        "recall": 0.9135642135642136,
+        "f1": 0.8939565094606043,
+        "confusion_matrix": {
+          "tp": 6331,
+          "fp": 903,
+          "tn": 12647,
+          "fn": 599
+        }
+      }
+    },
+    "new_affected_3": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.043798828125,
+      "mean_predicted_prob": 0.04852993549661889,
+      "max_predicted_prob": 0.6500560306796564,
+      "threshold": 0.5,
+      "precision": 0.6,
+      "recall": 0.010033444816053512,
+      "f1": 0.019736842105263157,
+      "roc_auc": 0.8623747726496561,
+      "pr_auc": 0.17514032270342578,
+      "brier_score": 0.03838960607236769,
+      "log_loss": 0.1412546304211962,
+      "ece_10bin": 0.009021211836232574,
+      "confusion_matrix": {
+        "tp": 9,
+        "fp": 6,
+        "tn": 19577,
+        "fn": 888
+      },
+      "best_f1_summary": {
+        "threshold": 0.1,
+        "precision": 0.1635,
+        "recall": 0.6031,
+        "f1": 0.2573,
+        "confusion_matrix": {
+          "tp": 541,
+          "fp": 2767,
+          "tn": 16816,
+          "fn": 356
+        }
+      }
+    },
+    "new_affected_6": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.082666015625,
+      "mean_predicted_prob": 0.08857318292673372,
+      "max_predicted_prob": 0.78749374768223,
+      "threshold": 0.5,
+      "precision": 0.40782122905027934,
+      "recall": 0.04311872415829888,
+      "f1": 0.07799145299145299,
+      "roc_auc": 0.8661452976541727,
+      "pr_auc": 0.2950539313522502,
+      "brier_score": 0.06487791688979996,
+      "log_loss": 0.21330528388360603,
+      "ece_10bin": 0.022629116807663104,
+      "confusion_matrix": {
+        "tp": 73,
+        "fp": 106,
+        "tn": 18681,
+        "fn": 1620
+      },
+      "best_f1_summary": {
+        "threshold": 0.15,
+        "precision": 0.2699,
+        "recall": 0.694,
+        "f1": 0.3886,
+        "confusion_matrix": {
+          "tp": 1175,
+          "fp": 3179,
+          "tn": 15608,
+          "fn": 518
+        }
+      }
+    }
+  },
+  "blind_truth_metrics": "not computed; restricted truth not accessed"
+}

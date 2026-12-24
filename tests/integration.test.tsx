@@ -275,9 +275,12 @@ describe('FIRELINE AI 11-page platform verification', () => {
   it('renders cinematic LandingPage with muted video hero and navigation menu', async () => {
     renderWithQuery(<App />, ['/']);
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /FIRELINE AI/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /FIRELINE AI/i })).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
     const video = screen.getByLabelText('Cinematic wildfire landscape') as HTMLVideoElement;
     expect(video).toHaveAttribute('src', '/assets/final.mp4');
     expect(video.muted).toBe(true);

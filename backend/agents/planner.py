@@ -66,28 +66,52 @@ def allocate(session,risk):
     active=[a for a in session.agents if not a.failed and a.resources>0 and a.cooldown==0]
     burning=[tuple(map(int,p)) for p in np.argwhere(e.state==BURNING)]
     def nearest(t):return min((abs(a.position[0]-t[0])+abs(a.position[1]-t[1]) for a in active),default=999)
-    targets=sorted(burning,key=lambda t:(nearest(t),-float(e.intensity[t]),t))[:24]
+    def nbr_threat(t):
+        r,c=t
+        return float(risk[max(0,r-1):r+2,max(0,c-1):c+2].sum())
+    if len(burning)<=24:
+        targets=sorted(burning,key=lambda t:(nearest(t),-float(e.intensity[t]),t))
+    else:
+        by_near=sorted(burning,key=lambda t:(nearest(t),-float(e.intensity[t]),t))[:14]
+        near_set=set(by_near)
+        by_head=sorted([t for t in burning if t not in near_set],key=lambda t:(-nbr_threat(t),nearest(t),t))[:10]
+        targets=by_near+by_head
     spare=24-len(targets)
-    if spare and cfg.proactive_weight>0:
-        future=[tuple(map(int,p)) for p in np.argwhere((risk>.4)&(e.state!=BURNING)&(e.fuel>0)&(e.suppression<.5))]
-        targets+=sorted(future,key=lambda t:(nearest(t),-float(risk[t]),t))[:min(spare,8)]
+    fire_routes=[routes_to_targets(e,a.position,targets) for a in active] if targets else [{} for _ in active]
+    all_fires_covered_now=bool(burning) and len(burning)<=len(active) and all(
+        any(t in fire_routes[i] and fire_routes[i][t][0]<=600.*active[i].speed_m_s for i in range(len(active)))
+        for t in burning
+    )
+    if spare and cfg.proactive_weight>0 and not all_fires_covered_now:
+        future=[tuple(map(int,p)) for p in np.argwhere((risk>.22)&(e.state!=BURNING)&(e.fuel>0)&(e.suppression<.5))]
+        targets+=sorted(future,key=lambda t:(-float(risk[t])-.15*nbr_threat(t),nearest(t),t))[:min(spare,10)]
     routes=[routes_to_targets(e,a.position,targets) for a in active]
     scores=np.full((len(active),len(targets)),-np.inf);details={}
+    burn_rate=max(1e-9,600.*e.physics.fuel_consumption_per_s)
     for i,a in enumerate(active):
-        reachable_fire=any(t in routes[i] and e.state[t]==BURNING and routes[i][t][0]<=600*a.speed_m_s for t in targets)
+        step_reach=600.*a.speed_m_s
+        has_reachable_fire=any(
+            t in routes[i] and e.state[t]==BURNING and (float(e.fuel[t])/burn_rate+.5>=routes[i][t][0]/max(1.,step_reach) or nbr_threat(t)>=.12)
+            for t in targets
+        )
         for j,t in enumerate(targets):
             if t not in routes[i]:continue
             cost,path=routes[i][t];is_fire=e.state[t]==BURNING
-            if not is_fire and (reachable_fire or cost>600*a.speed_m_s):continue
-            r,c=t;threat=float(risk[max(0,r-1):r+2,max(0,c-1):c+2].sum())
-            benefit=(1+cfg.risk_weight*threat) if is_fire else cfg.proactive_weight*float(risk[t])
+            threat=nbr_threat(t);arrival_steps=cost/max(1.,step_reach)
+            if is_fire:
+                rem_steps=float(e.fuel[t])/burn_rate
+                if rem_steps+.25<arrival_steps and threat<.12:continue
+                benefit=(2.5+cfg.risk_weight*threat)*(1.1 if arrival_steps<=1. else 1.)
+            else:
+                if has_reachable_fire and len(burning)>=len(active):continue
+                benefit=cfg.proactive_weight*(float(risk[t])+.35*threat)
             resource_factor=min(1.,a.capability*a.resources/.9)
-            score=benefit*resource_factor/(1+cost/100)**cfg.distance_power
-            if t==a.target:score*=1+session.hysteresis
+            score=benefit*resource_factor/((1.+arrival_steps)**cfg.distance_power*(1.+.05*cost/100.))
+            if t==a.target:score*=1.+min(.08,session.hysteresis)
             scores[i,j]=score
             details[i,j]=dict(target=list(t),burning=bool(is_fire),forecast_score=float(risk[t]),neighbour_threat=threat,
-                terrain_travel_cost_m=cost,arrival_steps=cost/(600*a.speed_m_s),resource_factor=resource_factor,
-                benefit_proxy=benefit,utility=float(score),incumbent_bonus=session.hysteresis if t==a.target else 0.)
+                terrain_travel_cost_m=cost,arrival_steps=arrival_steps,resource_factor=resource_factor,
+                benefit_proxy=benefit,utility=float(score),incumbent_bonus=min(.08,session.hysteresis) if t==a.target else 0.)
     selected=assign(scores)
     decisions=[]
     for a in session.agents:

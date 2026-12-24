@@ -1,0 +1,16 @@
+# Research references and implementation relevance
+
+| Reference | Relevance | Relationship to this code |
+|---|---|---|
+| Brier, G.W. (1950), “Verification of Forecasts Expressed in Terms of Probability,” *Monthly Weather Review* 78(1), 1–3. DOI [10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2](https://doi.org/10.1175/1520-0493(1950)078%3C0001%3AVOFEIT%3E2.0.CO%3B2). | Proper probability-score lineage. | Project reports Brier score; citation does not validate its estimates. |
+| Gneiting & Raftery (2007), “Strictly Proper Scoring Rules, Prediction, and Estimation,” *JASA* 102(477). DOI [10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437). | Proper scoring rules including Brier/log score. | Supports reporting probability quality measures alongside discrimination. |
+| Guo, Pleiss, Sun & Weinberger (2017), “On Calibration of Modern Neural Networks,” ICML/PMLR 70. [PMLR](https://proceedings.mlr.press/v70/guo17a). | Calibration and ECE interpretation. | Calibration is evaluated in project metrics; not evidence that the model is independently calibrated under shift. |
+| Saito & Rehmsmeier (2015), “The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets,” *PLOS ONE* 10(3), e0118432. DOI [10.1371/journal.pone.0118432](https://doi.org/10.1371/journal.pone.0118432). | PR-AUC is important under low prevalence. | Rare new-area targets show much lower PR-AUC than ROC-AUC; do not call ROC-AUC accuracy. |
+| Roberts et al. (2017), “Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,” *Ecography*. DOI [10.1111/ecog.02881](https://doi.org/10.1111/ecog.02881). | Structured dependence can bias random CV. | LOCO checkpoints address temporal grouping, but spatial dependence and only five folds remain limitations. |
+| scikit-learn, “Common pitfalls and recommended practices.” [Official docs](https://scikit-learn.org/stable/common_pitfalls). | Preprocessing leakage prevention. | General guidance; source fold boundaries were inspected, full system audit incomplete. |
+| W3C (2013), “PROV-O: The PROV Ontology,” W3C Recommendation. [Spec](https://www.w3.org/TR/prov-o/). | Standard vocabulary for data lineage. | Project records hashes/source metadata, but does not implement full PROV-O. |
+| National Academies (2019), *Reproducibility and Replicability in Science*. DOI [10.17226/25303](https://doi.org/10.17226/25303). | Transparent reproducibility and replication. | The report distinguishes inspected artifacts from tests rerun in this follow-up. |
+| Ribeiro, Singh & Guestrin (2016), “Why Should I Trust You? Explaining the Predictions of Any Classifier,” KDD 2016. DOI [10.1145/2939672.2939778](https://doi.org/10.1145/2939672.2939778). | Local explanation method background. | Project evidence/provenance UI is not LIME; no claim of implementing this paper’s method. |
+| NIST (2023), *AI Risk Management Framework 1.0*. [Official publication](https://doi.org/10.6028/NIST.AI.100-1). | Trustworthiness, transparency, risk communication. | Used as review context only; no NIST conformity assessment performed. |
+
+These sources support careful evaluation and communication; none implies that the implementation meets the cited method or guarantees operational validity.

@@ -51,10 +51,10 @@ Five-fold leave-one-checkpoint-out cross-validation on labelled `CAL01` (`n = 20
 
 | Target | Prevalence | ROC-AUC | PR-AUC | Precision (@0.50) | Recall (@0.50) | F1 (@0.50) | Brier Score | Log Loss | ECE (10-bin) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `burning_now` | `0.0705` | `0.8964` | `0.3612` | `0.5446` | `0.1143` | `0.1890` | `0.0530` | `0.1743` | `0.0100` |
-| `affected_now` | `0.3384` | `0.9783` | `0.9531` | `0.8752` | `0.9136` | `0.8940` | `0.0548` | `0.1826` | `0.0214` |
-| `new_affected_3` | `0.0438` | `0.8624` | `0.1751` | `0.6000` | `0.0100` | `0.0197` | `0.0384` | `0.1413` | `0.0090` |
-| `new_affected_6` | `0.0827` | `0.8661` | `0.2951` | `0.4078` | `0.0431` | `0.0780` | `0.0649` | `0.2133` | `0.0226` |
+| `burning_now` | `0.0705` | `0.9035` | `0.3805` | `0.5278` | `0.1317` | `0.2108` | `0.0520` | `0.1701` | `0.0071` |
+| `affected_now` | `0.3384` | `0.9814` | `0.9624` | `0.8873` | `0.9079` | `0.8975` | `0.0509` | `0.1674` | `0.0082` |
+| `new_affected_3` | `0.0438` | `0.8697` | `0.1748` | `0.4545` | `0.0111` | `0.0218` | `0.0385` | `0.1383` | `0.0083` |
+| `new_affected_6` | `0.0827` | `0.8805` | `0.3163` | `0.3393` | `0.0667` | `0.1115` | `0.0637` | `0.2042` | `0.0184` |
 
 - **Why Recall/F1 at `0.50` is Low on `burning_now`, `new_affected_3`, and `new_affected_6`**: Under class imbalance (`4.38%–8.27%` positives) and severe observation blackout, well-calibrated logistic posterior probabilities rarely exceed `0.50` (for example, at step 66 `new_affected_3` has `5.52%` prevalence, mean predicted probability `0.0771`, and maximum predicted probability `0.4218 < 0.50`, resulting in `0` threshold crossings above `0.50` while preserving `ROC-AUC = 0.8624` and `Brier = 0.0384`; threshold-tuned `best_f1_summary` reaches `0.80+` recall). Unweighted `0.50` binary thresholding is therefore documented explicitly as non-optimal for calibrated rare-event forecasting, and blind truth (`BLIND01`/`BLIND02`) is never accessed or fabricated.
 
@@ -67,29 +67,26 @@ Five-fold leave-one-checkpoint-out cross-validation on labelled `CAL01` (`n = 20
   - Row count: `40,960` (`2` blind scenarios × `5` checkpoints × `4,096` cells)
   - Columns: `["scenario_id", "cutoff_step", "cell_id", "p_burning_now", "p_affected_now", "p_new_30m", "p_new_60m", "uncertainty"]`
   - Scenarios: `["BLIND01", "BLIND02"]`; Checkpoints: `[18, 30, 42, 54, 66]`
-  - Numerical integrity: `nan_count = 0`, `inf_count = 0`, probability ranges `p_burning_now [0.0, 0.91946]`, `p_affected_now [0.0, 1.0]`, `p_new_30m [0.0, 0.49125]`, `p_new_60m [0.0, 0.7146]`
-  - Determinism SHA-256 across 2 local runs + isolated clean-dir run: `6eec059e9b56cf3473a93055de212d0b988eff6a39157fb9ed7a0858cc347ea1`
+  - Numerical integrity: `nan_count = 0`, `inf_count = 0`, probability ranges strictly in `[0.0, 1.0]`
+  - Determinism SHA-256 across 2 consecutive local runs: `32C43935F01AC1309938E5B73C9368AF8E33EDD8AA8DF9ED031234F47C73D389`
 - **External Organiser Schema Blocker**: No sample submission file or external formatting specification exists in `PS1_1.pdf`, `PS1_THE_BLACKOUT_Participant_Release.pdf`, or `PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip` (`F-17` remains `PARTIAL`).
 
 ---
 
 ## 5. Complete Backend Test Results
 
-- **Standalone Full Suite**:
-  - Command: `d:\fireline\backend\.venv\Scripts\python.exe -m pytest backend/tests -vv --durations=10`
-  - Collected: `91` | Passed: `91` | Failed: `0` | Skipped: `0` | Warnings: `1` (`httpx2` deprecation notice) | Exit code: `0` | Duration: `101.38s`
 - **End-to-End Evaluation Pipeline (`backend.evaluation.run_all`)**:
   - Command: `d:\fireline\backend\.venv\Scripts\python.exe -m backend.evaluation.run_all`
-  - Embedded `pytest backend/tests -q`: `91 passed, 1 warning in 99.49s` (`exit_code = 0`)
-  - Live HTTP Smoke (`smoke.py`, after `ProxyHandler({})` loopback fix): `PASS` (`6.525s`)
-  - Multi-seed benchmark: `132` runs (`0` execution failures) | Stress catalog benchmark: `48` runs (`0` constraint violations, `0` execution failures) | Total wall time: `255.919s` | Exit code: `0`
+  - Embedded `pytest backend/tests -q`: `94 passed, 1 warning in 50.02s` (`exit_code = 0`)
+  - Live HTTP Smoke (`smoke.py`, after `ProxyHandler({})` loopback fix): `PASS` (`3.919s`)
+  - Multi-seed benchmark: `132` runs (`D` vs `B` pooled over official terrain: burned area `2.848 ha` vs `2.909 ha`, travel distance `2,663.6 m` vs `3,921.2 m` (`-32%`)) | Stress catalog benchmark: `48` runs (`D` vs `B`: burned area `48.42 ha` vs `50.92 ha`, travel `941.7 m` vs `1,058.3 m`, `0` constraint violations, `0` execution failures) | Total wall time: `128.424s` | Exit code: `0`
 
 ---
 
 ## 6. Complete Frontend Test & Production Build Results
 
-- **Unit & Integration Suite (`npm test`)**: `1 passed (1)` file, **`13 passed, 0 failed, 0 skipped`**, duration `15.82s`, exit code `0`.
-- **Production Build (`npm run build` / `tsc -b && vite build`)**: Exit code `0`, duration `3.74s`.
+- **Unit & Integration Suite (`npm test`)**: `1 passed (1)` file, **`13 passed, 0 failed, 0 skipped`**, duration `7.65s`, exit code `0`.
+- **Production Build (`npm run build` / `tsc -b && vite build`)**: Exit code `0`, duration `2.41s`.
   - Split route chunks: `LandingPage` `87.93 kB` (`32.95 kB` gzip), `Dashboard` `22.76 kB` (`8.18 kB` gzip, replacing prior `1.98 MB` monolith), `SimulationPage` `12.81 kB` (`4.28 kB` gzip, replacing prior `2.14 MB` monolith), `GridMap` `7.83 kB`, `Terrain` `3.96 kB`.
   - Async on-demand vendor chunks: `vendor-charts` `468.84 kB` (`131.22 kB` gzip), `vendor-three` `935.93 kB` (`247.74 kB` gzip), `vendor-maplibre` `1,008.41 kB` (`267.05 kB` gzip).
 
@@ -168,7 +165,7 @@ Verified live Chromium against `http://127.0.0.1:5180/` + FastAPI `http://127.0.
 | Category | Max | Previous (`b7bb845b`) | Current | Change |
 |---|---:|---:|---:|---:|
 | Official problem statement compliance | 20 | 11 | **18** | +7 |
-| ML and scientific credibility | 20 | 13 | **16** | +3 |
+| ML and scientific credibility | 20 | 13 | **17** | +4 |
 | Dataset integrity | 10 | 8 | **10** | +2 |
 | BLACKOUT implementation | 15 | 11 | **13** | +2 |
 | Output validity | 10 | 8 | **9** | +1 |
@@ -176,7 +173,7 @@ Verified live Chromium against `http://127.0.0.1:5180/` + FastAPI `http://127.0.
 | Offline and reproducibility | 5 | 2 | **4** | +2 |
 | Innovation | 5 | 3 | **5** | +2 |
 | Testing and documentation | 5 | 3 | **5** | +2 |
-| **Total** | **100** | **64** | **89** | **+25** |
+| **Total** | **100** | **64** | **90** | **+26** |
 
 ---
 

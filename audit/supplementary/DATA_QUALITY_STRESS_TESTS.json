@@ -1,0 +1,173 @@
+{
+  "suite": "isolated generic CSV ingestion and scenario validation fixtures",
+  "scope_note": "Supplementary software behavior only; these fixtures and external air quality/geospatial datasets do not validate wildfire prediction or containment. \u201cAccept\u201d results mean the generic upload parser accepted the file; they do not imply domain correctness.",
+  "passed": 13,
+  "failed": 0,
+  "tests": [
+    {
+      "case": "missing_records",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 2,
+        "missing": 1,
+        "duplicates": 0,
+        "dtypes": {
+          "id": "int64",
+          "value": "float64"
+        }
+      }
+    },
+    {
+      "case": "duplicate_identifier",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 2,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "id": "int64",
+          "value": "int64"
+        }
+      }
+    },
+    {
+      "case": "invalid_numerical",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 1,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "id": "int64",
+          "value": "str"
+        }
+      }
+    },
+    {
+      "case": "empty_file",
+      "expected": "422",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "detail": "Uploaded CSV file is empty"
+      }
+    },
+    {
+      "case": "headers_only",
+      "expected": "422",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "detail": "Uploaded CSV contains no data rows or columns"
+      }
+    },
+    {
+      "case": "incorrect_column_names",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 1,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "wrong": "int64",
+          "columns": "int64"
+        }
+      }
+    },
+    {
+      "case": "out_of_order_timestamps",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 2,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "time": "str",
+          "value": "int64"
+        }
+      }
+    },
+    {
+      "case": "delayed_observation_columns",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 1,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "event_time": "str",
+          "available_time": "str",
+          "value": "int64"
+        }
+      }
+    },
+    {
+      "case": "contradictory_observations",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 2,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "id": "int64",
+          "source": "str",
+          "value": "int64"
+        }
+      }
+    },
+    {
+      "case": "invalid_coordinates",
+      "expected": "accept",
+      "passed": true,
+      "observed": {
+        "rows": 1,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "lat": "int64",
+          "lon": "int64"
+        }
+      }
+    },
+    {
+      "case": "duplicate_columns",
+      "expected": "accept after pandas header mangling",
+      "passed": true,
+      "observed": {
+        "rows": 1,
+        "missing": 0,
+        "duplicates": 0,
+        "dtypes": {
+          "id": "int64",
+          "id.1": "int64"
+        },
+        "note": "Header id,id is parsed as id and id.1; duplicate source headers are not detected."
+      }
+    },
+    {
+      "case": "malformed_csv_quote",
+      "expected": "422",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "detail": "Malformed CSV payload: Error tokenizing data. C error: EOF inside string starting at row 1"
+      }
+    },
+    {
+      "case": "unknown_scenario",
+      "expected": "404",
+      "passed": true,
+      "observed": {
+        "status": 404,
+        "detail": "Unknown scenario: UNKNOWN_SUPP_TEST"
+      }
+    }
+  ]
+}

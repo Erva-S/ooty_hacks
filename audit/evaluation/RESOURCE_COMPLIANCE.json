@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "source_records": [
+    {
+      "unit_id": "U1",
+      "start_cell": "C0000",
+      "speed_m_per_min": 90,
+      "capacity_cells": 8,
+      "cooldown_min": 30
+    },
+    {
+      "unit_id": "U2",
+      "start_cell": "C0063",
+      "speed_m_per_min": 80,
+      "capacity_cells": 10,
+      "cooldown_min": 40
+    },
+    {
+      "unit_id": "U3",
+      "start_cell": "C4032",
+      "speed_m_per_min": 70,
+      "capacity_cells": 12,
+      "cooldown_min": 45
+    },
+    {
+      "unit_id": "U4",
+      "start_cell": "C4095",
+      "speed_m_per_min": 100,
+      "capacity_cells": 6,
+      "cooldown_min": 25
+    },
+    {
+      "unit_id": "U5",
+      "start_cell": "C0032",
+      "speed_m_per_min": 60,
+      "capacity_cells": 14,
+      "cooldown_min": 50
+    },
+    {
+      "unit_id": "U6",
+      "start_cell": "C2048",
+      "speed_m_per_min": 85,
+      "capacity_cells": 9,
+      "cooldown_min": 35
+    }
+  ],
+  "dispatch_checks": [
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 18,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 30,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 42,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 54,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND01",
+      "cutoff_step": 66,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 18,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 30,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 42,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 54,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    },
+    {
+      "scenario_id": "BLIND02",
+      "cutoff_step": 66,
+      "unit_records": 6,
+      "unique_assigned_targets": true,
+      "all_unit_ids_known": true
+    }
+  ],
+  "verified": [
+    "resource source has six rows",
+    "no duplicate non-null target within each checkpoint plan",
+    "speed, capacity and cooldown are present in source records",
+    "Current complete backend suite passed test_blackout_resource_constraints_full_replay across both blind scenarios and all five checkpoints; run_all reports 0 stress constraint violations."
+  ],
+  "not_verified_or_not_enforced": [
+    "Statistical efficiency advantage/generalization beyond the 33 paired synthetic cases"
+  ],
+  "official_limits_invented": false,
+  "new_finding": "The stored 33-pair B/D outcome file shows assignment efficiency but does not by itself prove every capacity/cooldown rule. Dispatch transition replay remains incomplete."
+}
