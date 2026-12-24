@@ -96,8 +96,8 @@ export default function ScenariosPage() {
             Synchronized Strategy &amp; Difference Lens
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Run paired Cellular Automata benchmarks under identical random seeds, terrain slope, and wind trajectories,
-            inspect spatial differences via the draggable Difference Lens, and persist research notes in SQLite.
+            Run two fire simulations side by side with matching terrain and wind, compare changes with the draggable
+            Difference Lens, and save your research notes.
           </p>
         </div>
 

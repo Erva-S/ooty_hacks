@@ -34,11 +34,11 @@ export default function IntelligencePage() {
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <div className="font-mono text-[10px] tracking-[0.16em] text-[#A8D5BA] uppercase">
-            03 · AI RISK INTELLIGENCE &amp; XAI
+            03 · AI RISK INTELLIGENCE &amp; EXPLANATIONS
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl mt-1">Probabilistic Risk &amp; Model Attribution</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl mt-1">Fire Risk Map &amp; Top Reasons</h1>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Calibrated forecast horizons with exact additive log-odds explanations — missing data is explicitly tagged UNKNOWN.
+            See 30- and 60-minute fire spread forecasts alongside the top factors driving each score — missing sensor zones stay marked UNKNOWN.
           </p>
         </div>
 

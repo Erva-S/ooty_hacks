@@ -5,12 +5,12 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Layers3, Menu, ShieldAlert, Volume
 import { usePlatformStore } from '../../stores/platformStore';
 
 const ARCHITECTURE_STAGES = [
-  { step: '01', name: 'Environmental Datasets', detail: '64×64 local terrain, weather stations, fuel moisture, historical transitions, and multi-source sensor packets.' },
-  { step: '02', name: 'Data Validation', detail: 'Deduplication, unit normalization (ft→m, km/h→m/s, pct→[0,1]), sentinel imputation, and artifact filtering.' },
-  { step: '03', name: 'Model Integration', detail: 'Physics-informed cellular automata + CAL01 LOCO-calibrated risk estimators with causal available_step gating.' },
-  { step: '04', name: 'Intelligence Visualisation', detail: 'High-density 64×64 Canvas heatmaps, WebGL 3D terrain twins, and discrete risk + unknown legends.' },
-  { step: '05', name: 'Scenario Evaluation', detail: 'Synchronized baseline vs optimised comparisons, A–D dispatch strategies, and paired outcome metrics.' },
-  { step: '06', name: 'Decision Support', detail: 'Resource priority review, evidence trails, uncertainty bounds, and exportable incident reports.' },
+  { step: '01', name: 'Weather & Map Data', detail: '64×64 terrain map, weather stations, fuel moisture, past fires, and field sensors.' },
+  { step: '02', name: 'Data Cleaning', detail: 'Fixes missing values, removes duplicate records, aligns units, and filters faulty readings.' },
+  { step: '03', name: 'Smart Models', detail: 'Combines terrain fire physics with historical test fires while blocking future data leaks.' },
+  { step: '04', name: 'Clear Visual Maps', detail: 'Fast 64×64 heatmaps, 3D terrain views, and clear labels for unmeasured areas.' },
+  { step: '05', name: 'Strategy Testing', detail: 'Compares no-action baseline against guided containment plans under identical weather.' },
+  { step: '06', name: 'Crew Support', detail: 'Ranks fire targets, flags low-confidence zones, and exports clear summary reports.' },
 ];
 
 export default function LandingPage() {
@@ -102,10 +102,6 @@ export default function LandingPage() {
         />
 
         <div ref={copyRef} className="relative z-10 max-w-2xl space-y-6">
-          <div className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-[#A8D5BA]">
-            <span className="w-2 h-2 bg-[#F97316]" /> MISSION 01 · THE FIRELINE &amp; THE BLACKOUT
-          </div>
-
           <h1 className="font-serif text-[clamp(3.2rem,6.5vw,5.5rem)] leading-[0.96] tracking-tight text-[#F3F1E7]">
             FIRELINE AI
           </h1>
@@ -113,8 +109,8 @@ export default function LandingPage() {
             Autonomous Wildfire Simulation &amp; Containment Intelligence
           </p>
           <p className="text-sm sm:text-base text-[#9CAAA0] max-w-xl leading-relaxed">
-            Reconstructing incomplete sensor networks, quantifying spread probability at 30- and 60-minute horizons,
-            and coordinating finite firefighting resources across complex 64×64 local terrains.
+            Find hidden fires even when sensors fail, predict where flames may spread over the next 30 and 60 minutes,
+            and guide response crews across rugged 64×64 mountain terrain.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -134,7 +130,7 @@ export default function LandingPage() {
         </div>
 
         <div className="hidden sm:flex absolute bottom-6 right-[6%] z-10 items-center gap-3 font-mono text-[10px] tracking-[0.16em] text-[#9CAAA0]">
-          <span>LOCAL TERRAIN GRID · 64×64 · 100M</span>
+          <span>TERRAIN GRID · 64×64 · 100M</span>
           <span className="w-8 border-t border-[#9CAAA0]/40" />
           <a href="#problem" className="text-[#F3F1E7] hover:text-[#F97316]">SCROLL</a>
         </div>
@@ -146,17 +142,17 @@ export default function LandingPage() {
           <div className="md:col-span-5">
             <div className="font-mono text-[10px] tracking-[0.18em] text-[#F97316] uppercase">01 · THE PROBLEM</div>
             <h2 className="font-serif text-4xl mt-3 leading-tight">
-              Wildfire containment breaks down when observations go dark.
+              Fire response breaks down when sensors go dark.
             </h2>
           </div>
           <div className="md:col-span-7 grid sm:grid-cols-2 gap-4 text-sm text-[#9CAAA0]">
             <div className="border border-[#29372D] bg-[#111914] p-5">
-              <div className="font-mono text-[10px] text-[#F3F1E7] mb-2">INCOMPLETE &amp; DELAYED PACKETS</div>
-              Drone sweeps, ground probes, and orbital thermal passes arrive asynchronously and often fail over active ridges.
+              <div className="font-mono text-[10px] text-[#F3F1E7] mb-2">INCOMPLETE &amp; DELAYED REPORTS</div>
+              Drones, satellites, and ground sensors report at different times and can drop offline over heavy smoke.
             </div>
             <div className="border border-[#29372D] bg-[#111914] p-5">
-              <div className="font-mono text-[10px] text-[#F3F1E7] mb-2">CONTRADICTORY READINGS</div>
-              Conflicting thermal sensors and shifting wind vectors distort naive point forecasts under finite unit budgets.
+              <div className="font-mono text-[10px] text-[#F3F1E7] mb-2">CONFLICTING SIGNALS</div>
+              Shifting winds and disagreeing sensors make simple guesses unreliable when crews and trucks are limited.
             </div>
           </div>
         </section>
@@ -164,19 +160,19 @@ export default function LandingPage() {
         <section className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[#A8D5BA] uppercase">02 · THE INTELLIGENCE</div>
-              <h2 className="font-serif text-4xl mt-2">Four coupled analytical engines.</h2>
+              <div className="font-mono text-[10px] tracking-[0.18em] text-[#A8D5BA] uppercase">02 · HOW IT HELPS</div>
+              <h2 className="font-serif text-4xl mt-2">Four connected tools in one workspace.</h2>
             </div>
-            <Link to="/intelligence" className="font-mono text-[11px] text-[#A8D5BA] inline-flex items-center gap-1.5 hover:underline">
+            <Link to="/intelligence" className="font-mono text-xs text-[#A8D5BA] inline-flex items-center gap-1.5 hover:underline">
               OPEN AI RISK WORKSPACE <ArrowRight size={13} />
             </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { title: 'Physics CA Twin', desc: 'Wind-aligned slope, fuel density & moisture propagation across 4,096 cells at 10-minute steps.' },
-              { title: 'Calibrated Risk AI', desc: 'LOCO-validated logistic models predicting active burning, cumulative scar, +30m and +60m spread.' },
-              { title: 'Uncertainty Quantification', desc: 'Strict separation between direct observations, model inference, sensor conflict, and unknown cells.' },
-              { title: 'Multi-Agent Allocation', desc: 'Capacity- and cooldown-constrained routing across finite crews, engines, and air tankers.' },
+              { title: 'Fire Spread Physics', desc: 'Simulates how slope, wind, dry brush, and moisture push flames across 4,096 squares every 10 minutes.' },
+              { title: 'Risk & Spread Forecasts', desc: 'Trained on test fires to estimate active flames, burned areas, and 30- to 60-minute growth.' },
+              { title: 'Missing-Data Awareness', desc: 'Separates what sensors actually saw from AI estimates, conflicting readings, and unmeasured areas.' },
+              { title: 'Crew & Resource Routing', desc: 'Assigns ground crews, engines, and air support within real travel speed, capacity, and rest limits.' },
             ].map((item) => (
               <div key={item.title} className="border border-[#29372D] bg-[#17211A] p-5">
                 <Layers3 size={16} className="text-[#477A5C] mb-3" />
@@ -190,7 +186,7 @@ export default function LandingPage() {
         <section id="architecture" className="space-y-8 border-t border-[#29372D] pt-16">
           <div>
             <div className="font-mono text-[10px] tracking-[0.18em] text-[#A8D5BA] uppercase">03 · HOW IT WORKS</div>
-            <h2 className="font-serif text-4xl mt-2">End-to-end scientific pipeline.</h2>
+            <h2 className="font-serif text-4xl mt-2">Step-by-step system workflow.</h2>
           </div>
           <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-3">
             {ARCHITECTURE_STAGES.map((st) => (
@@ -208,13 +204,12 @@ export default function LandingPage() {
         <section className="grid md:grid-cols-12 gap-8 items-center border border-[#29372D] bg-[#111914] p-8">
           <div className="md:col-span-7 space-y-3">
             <div className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-[#EAB54D] uppercase">
-              <ShieldAlert size={13} /> 04 · THE BLACKOUT BONUS MISSION
+              <ShieldAlert size={13} /> 04 · THE BLACKOUT CHALLENGE
             </div>
-            <h2 className="font-serif text-4xl">Intelligence under partial observability.</h2>
+            <h2 className="font-serif text-4xl">Clear decisions even with missing data.</h2>
             <p className="text-sm text-[#9CAAA0] leading-relaxed">
-              Every checkpoint strictly filters observations by <code>available_step &lt;= cutoff_step</code>. Compare
-              observed reality, calibrated posterior estimates, sensor conflicts, and empirical source reliability across
-              CAL01, BLIND01, and BLIND02.
+              Every checkpoint only reads reports that arrived by that exact time. Compare real sensor readings, AI
+              estimates, disagreeing sensors, and sensor trust scores across CAL01, BLIND01, and BLIND02.
             </p>
           </div>
           <div className="md:col-span-5 flex md:justify-end">
@@ -229,14 +224,14 @@ export default function LandingPage() {
 
         <section className="grid md:grid-cols-2 gap-8 border-t border-[#29372D] pt-16">
           <div>
-            <div className="font-mono text-[10px] tracking-[0.18em] text-[#A8D5BA] uppercase">05 · SCIENTIFIC FOUNDATION</div>
-            <h2 className="font-serif text-4xl mt-2">Reproducible, offline-first design.</h2>
+            <div className="font-mono text-[10px] tracking-[0.18em] text-[#A8D5BA] uppercase">05 · TRUSTED DESIGN</div>
+            <h2 className="font-serif text-4xl mt-2">Tested, repeatable, and ready offline.</h2>
           </div>
           <ul className="space-y-2.5 text-sm text-[#9CAAA0] font-mono text-xs">
-            <li>• Spatial Grid: 64 × 64 (4,096 cells · 100 m cell resolution · local Cartesian coordinates)</li>
-            <li>• Temporal Interval: 10-minute step horizons (+30 min and +60 min forecasts)</li>
-            <li>• Causal Verification: Bit-for-bit identical output when future packets (&gt; cutoff_step) are mutated</li>
-            <li>• Honest Transparency: Unknown/unobserved cells never masquerade as zero risk</li>
+            <li>• Grid Size: 64 × 64 squares (4,096 terrain cells · 100 m per square)</li>
+            <li>• Update Speed: 10-minute intervals with +30 min and +60 min forecasts</li>
+            <li>• No Future Leaks: Predictions stay identical even if future logs change</li>
+            <li>• Honest Unknowns: Missing areas are clearly marked unknown, never shown as zero risk</li>
           </ul>
         </section>
 
@@ -244,7 +239,7 @@ export default function LandingPage() {
           <div>
             <h2 className="font-serif text-4xl text-[#F3F1E7]">Enter the Intelligence Command Centre.</h2>
             <p className="text-sm text-[#9CAAA0] mt-2">
-              Run full causal analysis, inspect multi-agent allocations, compare strategies, and export audit reports.
+              Run simulations, check crew assignments, compare fire strategies, and download clear reports.
             </p>
           </div>
           <Link

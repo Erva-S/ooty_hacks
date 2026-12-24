@@ -6,37 +6,37 @@ const DEMO_STEPS = [
   {
     route: '/dashboard',
     title: '01 · Mission Overview',
-    note: 'Inspect real 64×64 local terrain coverage, active fire state, available suppression units, and checkpoint timeline.',
+    note: 'Check the 64×64 terrain map, active fire spread, response crew readiness, and timeline steps.',
   },
   {
     route: '/simulation',
     title: '02 · Wildfire Digital Twin',
-    note: 'Switch layers, scrub 10-minute intervals, and inspect individual cells with the Temporal Intelligence Lens.',
+    note: 'Switch map layers, step through 10-minute intervals, and inspect how a single cell changed over time.',
   },
   {
     route: '/intelligence',
     title: '03 · Explainable AI Risk Intelligence',
-    note: 'Review +30m / +60m probabilistic risk classes alongside mathematically exact additive log-odds explanations.',
+    note: 'See 30- and 60-minute fire spread chances alongside the main factors behind each cell score.',
   },
   {
     route: '/blackout',
     title: '04 · THE BLACKOUT Uncertainty Lab',
-    note: 'Compare Observed Reality (strictly available_step <= cutoff_step), Estimated Reality, Conflicts, Evidence Trail, and Confidence Lens.',
+    note: 'Compare what sensors saw by cutoff time against AI guesses, sensor conflicts, and low-data warnings.',
   },
   {
     route: '/resources',
     title: '05 · Resource Management & Human Review',
-    note: 'Audit U1–U6 unit constraints, travel ETAs, priority allocations, and human-in-the-loop review notes stored in SQLite.',
+    note: 'Check U1–U6 crew travel times, capacity limits, suggested targets, and save reviewer approval notes.',
   },
   {
     route: '/scenarios',
     title: '06 · Scenario Comparison & Difference Lens',
-    note: 'Drag the synchronized Difference Lens slider between Baseline (Strategy A) and Optimised (Strategy D) containment footprints.',
+    note: 'Slide between Baseline and Improved containment maps under identical weather conditions.',
   },
   {
     route: '/analytics',
     title: '07 · Scientific Evaluation & Integrity',
-    note: 'Inspect CAL01 LOCO-CV ROC/PR/Brier metrics, calibration curve, and transparent Scientific Integrity classification tags.',
+    note: 'Check CAL01 test accuracy, calibration plots, and clear labels separating facts from estimates.',
   },
 ];
 

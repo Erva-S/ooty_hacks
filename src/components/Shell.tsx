@@ -55,7 +55,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
           <span>
             FIREGUARD<span className="brand-ai"> AI</span>
-            <small>MISSION 01 / THE FIRELINE</small>
+            <small>WILDFIRE INTELLIGENCE</small>
           </span>
         </Link>
 

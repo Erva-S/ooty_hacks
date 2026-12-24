@@ -95,12 +95,12 @@ export default function ResourcesPage() {
             <IntegrityBadge status="Model-estimated" />
           </div>
           <h1 className="mt-1 font-serif text-3xl text-[var(--text-primary)]">
-            Containment Unit Inventory &amp; Human Review
+            Firefighting Teams &amp; Approval
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Official units loaded from <code className="font-mono">core_reference/resources.csv</code> paired with
-            priority-ranked BLACKOUT dispatch suggestions. Experimental dispatch suggestions require human review and must
-            never be treated as verified field orders.
+            Official teams loaded from <code className="font-mono">core_reference/resources.csv</code> paired with
+            priority-ranked BLACKOUT dispatch suggestions. Every AI suggestion requires human approval and must never be
+            treated as a live field order.
           </p>
         </div>
 

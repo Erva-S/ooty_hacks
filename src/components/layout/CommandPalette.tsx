@@ -65,8 +65,8 @@ export function CommandPalette() {
       {
         id: 's-b01',
         group: 'SCENARIOS',
-        label: 'Load BLIND01 (Partial Observability)',
-        hint: 'causal blind',
+        label: 'Load BLIND01 (Missing Sensor Data)',
+        hint: 'blind test',
         action: () => {
           setActiveScenarioId('BLIND01');
           navigate('/blackout');
@@ -76,7 +76,7 @@ export function CommandPalette() {
         id: 's-b02',
         group: 'SCENARIOS',
         label: 'Load BLIND02 (Wind Shift Evaluation)',
-        hint: 'wind shift blind',
+        hint: 'wind shift test',
         action: () => {
           setActiveScenarioId('BLIND02');
           navigate('/blackout');

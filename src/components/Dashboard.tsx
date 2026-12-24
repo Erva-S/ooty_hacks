@@ -186,7 +186,7 @@ export default function Dashboard({ variant = 'dashboard' }: { variant?: string 
       <div className="workspace-heading">
         <div>
           <div className="eyebrow">
-            <span className="eyebrow-mark" /> MISSION 01 <span className="slash">/</span> THE FIRELINE
+            <span className="eyebrow-mark" /> AUTONOMOUS WILDFIRE INTELLIGENCE
           </div>
           <h1>
             {title}

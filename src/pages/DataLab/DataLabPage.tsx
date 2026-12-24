@@ -98,11 +98,11 @@ export default function DataLabPage() {
             <IntegrityBadge status="Measured" />
           </div>
           <h1 className="mt-1 font-serif text-3xl text-[var(--text-primary)]">
-            Dataset Validation, Schema Pipeline &amp; Model Registry
+            Datasets, Data Checks &amp; AI Models
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Discovers and validates all official problem-statement CSV tables, enforces causality filters on previewed
-            packet datasets, accepts validated custom CSV uploads (&lt;= 2 MB), and exposes registered model metadata.
+            Checks all official CSV files, previews sensor reports up to the chosen step, lets you upload CSV files
+            (&lt;= 2 MB), and lists registered AI model details.
           </p>
         </div>
 

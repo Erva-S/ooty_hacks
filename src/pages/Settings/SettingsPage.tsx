@@ -118,7 +118,7 @@ export default function SettingsPage() {
           <label className="flex items-center justify-between border-b border-[var(--border-subtle)]/50 pb-3 cursor-pointer">
             <div>
               <div className="font-mono text-xs">Terrain 64×64 Grid Overlay</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">Draw 100m cartesian cell outlines over canvas heatmaps</div>
+              <div className="text-[11px] text-[var(--text-secondary)]">Show 100m map square lines over terrain heatmaps</div>
             </div>
             <input
               type="checkbox"
@@ -175,7 +175,7 @@ export default function SettingsPage() {
           <label className="flex items-center justify-between border-b border-[var(--border-subtle)]/50 pb-3 cursor-pointer">
             <div>
               <div className="font-mono text-xs">Force Offline Demonstration Mode</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">Restrict map visuals to bundled local cartesian assets</div>
+              <div className="text-[11px] text-[var(--text-secondary)]">Use only local map data saved on this computer (no internet needed)</div>
             </div>
             <input
               type="checkbox"

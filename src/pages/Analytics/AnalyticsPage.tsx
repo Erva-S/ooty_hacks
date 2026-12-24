@@ -96,11 +96,11 @@ export default function AnalyticsPage() {
             <IntegrityBadge status="Retrospectively evaluated" />
           </div>
           <h1 className="mt-1 font-serif text-3xl text-[var(--text-primary)]">
-            Calibration, Verification &amp; Scientific Integrity
+            Model Accuracy &amp; Data Trust
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Leave-one-checkpoint-out cross-validation metrics measured strictly against CAL01 `calibration_truth.csv`,
-            paired with explicit provenance classification distinguishing measured facts from blind model estimates.
+            Real accuracy scores checked against CAL01 fire records (`calibration_truth.csv`), paired with clear labels
+            showing what is measured fact vs. AI estimate.
           </p>
         </div>
 

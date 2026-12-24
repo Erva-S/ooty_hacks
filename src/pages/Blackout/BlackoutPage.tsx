@@ -112,16 +112,14 @@ export default function BlackoutPage() {
             </span>
             <IntegrityBadge status={blackoutScenario === 'CAL01' ? 'Retrospectively evaluated' : 'Model-estimated'} />
             <span className="font-mono text-[10px] border border-[var(--border-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">
-              CAUSAL GATE: available_step &lt;= {checkpointStep}
+              DATA CUTOFF: Step &lt;= {checkpointStep}
             </span>
           </div>
           <h1 className="mt-1 font-serif text-3xl text-[var(--text-primary)]">
-            Observation Uncertainty &amp; Causal Evidence Lab
+            Missing Sensor Data &amp; Uncertainty Lab
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            {String(currentCatalogMeta?.name ?? blackoutScenario)} · Enforces strict causal arrival cutoff (`available_step
-            &lt;= cutoff_step`). Missing pixels remain explicitly unmeasured (`UNKNOWN`); blind ground truth is strictly
-            withheld.
+            {String(currentCatalogMeta?.name ?? blackoutScenario)} · Shows only sensor reports received by step {checkpointStep}. Missing areas stay clearly marked UNKNOWN, and blind test answers stay hidden.
           </p>
         </div>
 
@@ -290,7 +288,7 @@ export default function BlackoutPage() {
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-[#EAB54D]" /> 25–49%
               </span>
-              {confidenceLens && <span className="text-[#EAB54D]">Shaded by high epistemic uncertainty</span>}
+              {confidenceLens && <span className="text-[#EAB54D]">Shaded where AI confidence is low</span>}
             </div>
           </PanelCard>
 
@@ -361,8 +359,8 @@ export default function BlackoutPage() {
 
           {evidencePacketsForCell.length === 0 ? (
             <EmptyState
-              title={`No Causal Packets in Filtered Feed for ${selectedCellId}`}
-              description="Either no sensor reported this cell by cutoff step, or click an active orange/amber cell on Panel A to inspect packet-level provenance."
+              title={`No Sensor Reports Yet for ${selectedCellId}`}
+              description={`Either no sensor sent data for this spot by step ${checkpointStep}, or click an orange/yellow square on Panel A to inspect its reports.`}
             />
           ) : (
             <div className="overflow-x-auto">
@@ -416,7 +414,7 @@ export default function BlackoutPage() {
           {blackoutScenario !== 'CAL01' ? (
             <EmptyState
               title="Evaluation Ground Truth Protected"
-              description={`Scenario ${blackoutScenario} is a blind evaluation incident. Evaluation labels are strictly withheld by backend security rules to prevent premature leakage. Switch scenario to CAL01 to inspect retrospective truth-vs-estimate residuals.`}
+              description={`Scenario ${blackoutScenario} is a blind test case, so true fire answers stay hidden to keep scoring fair. Switch to CAL01 to compare AI guesses against real fire records.`}
               action={
                 <button
                   type="button"
@@ -430,7 +428,7 @@ export default function BlackoutPage() {
           ) : !showRealityGap ? (
             <EmptyState
               title="CAL01 Truth Ready (Protected Behind Toggle)"
-              description="Click 'Reveal CAL01 Truth Gap' above to compare model-estimated affected probabilities against official retrospective calibration_truth.csv labels."
+              description="Click 'Reveal CAL01 Truth Gap' above to compare AI fire estimates against official CAL01 fire records (calibration_truth.csv)."
             />
           ) : realityGapGrid ? (
             <div className="space-y-2">
@@ -544,8 +542,8 @@ export default function BlackoutPage() {
         <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[10px] text-[var(--text-secondary)]">
           <ShieldAlert className="w-3.5 h-3.5 text-[#EAB54D]" />
           <span>
-            Scientific Notice: Estimated states shown in Panel B &amp; C are probabilistic research model outputs and not
-            verified real-world emergency directives.
+            Notice: Estimated fire states in Panels B &amp; C are AI research estimates only and are not verified
+            real-world emergency orders.
           </span>
         </div>
       </PanelCard>

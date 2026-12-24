@@ -90,8 +90,8 @@ export default function ReportsPage() {
             Decision-Support Reporting &amp; Export Center
           </h1>
           <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-3xl">
-            Generate reproducible reports bound to actual scenario checkpoints, dataset versions, calculated expected
-            totals, and explicit limitations. Export cleanly as PDF (Print Layout), CSV, or structured JSON.
+            Create clear summary reports for any scenario and time step, including calculated totals and known limits.
+            Export cleanly as PDF (Print Layout), CSV, or JSON.
           </p>
         </div>
 
