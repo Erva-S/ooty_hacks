@@ -1,0 +1,245 @@
+{
+  "generated_at_utc": "2026-12-24T12:11:15.482408+00:00",
+  "bonus_mission": "THE BLACKOUT \u2014 Resilient Wildfire Intelligence Under Partial Observability",
+  "validation_scheme": "leave_one_checkpoint_out_cv on CAL01",
+  "causality_enforced": "available_step <= cutoff_step strictly asserted at every checkpoint",
+  "source_reliability": {
+    "DRONE_A": 0.670294478352499,
+    "DRONE_B": 0.6411072613376118,
+    "GROUND_A": 0.6524048866195862,
+    "SAT_A": 0.6033315285989707
+  },
+  "cal01_loco_roc_auc": {
+    "burning_now": 0.7706002073286835,
+    "affected_now": 0.9687133645362428,
+    "new_affected_3": 0.7486773702146841,
+    "new_affected_6": 0.7762743971801139
+  },
+  "cal01_loco_pr_auc": {
+    "burning_now": 0.1781189701087819,
+    "affected_now": 0.9389881577200149,
+    "new_affected_3": 0.08196305443032272,
+    "new_affected_6": 0.1669446381022734
+  },
+  "cal01_loco_brier": {
+    "burning_now": 0.06136817293595094,
+    "affected_now": 0.06961383397151175,
+    "new_affected_3": 0.04077141593275874,
+    "new_affected_6": 0.07174213704966914
+  },
+  "cal01_loco_f1": {
+    "burning_now": 0.0,
+    "affected_now": 0.8521802325581396,
+    "new_affected_3": 0.0,
+    "new_affected_6": 0.0
+  },
+  "blind_forecasts_file": "reports/blackout/blind_forecasts.csv",
+  "blind_forecast_rows_written": 40960,
+  "blind_scenario_summaries": {
+    "BLIND01": [
+      {
+        "cutoff_step": 18,
+        "causal_thermal_packets": 4542,
+        "observed_cells_count": 2164,
+        "sensor_conflicts_detected": 33,
+        "wind_estimate": {
+          "wind_speed_m_s": 7.815,
+          "wind_from_deg": 79.46,
+          "packet_count": 289,
+          "mean_age_steps": 10.09
+        },
+        "expected_burning_cells": 118.85,
+        "expected_affected_cells": 206.98,
+        "expected_new_30m_cells": 93.07,
+        "expected_new_60m_cells": 165.67
+      },
+      {
+        "cutoff_step": 30,
+        "causal_thermal_packets": 7289,
+        "observed_cells_count": 2579,
+        "sensor_conflicts_detected": 52,
+        "wind_estimate": {
+          "wind_speed_m_s": 9.489,
+          "wind_from_deg": 158.28,
+          "packet_count": 437,
+          "mean_age_steps": 17.15
+        },
+        "expected_burning_cells": 195.84,
+        "expected_affected_cells": 591.84,
+        "expected_new_30m_cells": 142.67,
+        "expected_new_60m_cells": 274.84
+      },
+      {
+        "cutoff_step": 42,
+        "causal_thermal_packets": 9756,
+        "observed_cells_count": 2805,
+        "sensor_conflicts_detected": 58,
+        "wind_estimate": {
+          "wind_speed_m_s": 10.696,
+          "wind_from_deg": 242.25,
+          "packet_count": 582,
+          "mean_age_steps": 23.78
+        },
+        "expected_burning_cells": 315.79,
+        "expected_affected_cells": 1310.45,
+        "expected_new_30m_cells": 216.63,
+        "expected_new_60m_cells": 436.79
+      },
+      {
+        "cutoff_step": 54,
+        "causal_thermal_packets": 12652,
+        "observed_cells_count": 3069,
+        "sensor_conflicts_detected": 69,
+        "wind_estimate": {
+          "wind_speed_m_s": 9.665,
+          "wind_from_deg": 189.35,
+          "packet_count": 750,
+          "mean_age_steps": 29.28
+        },
+        "expected_burning_cells": 402.38,
+        "expected_affected_cells": 2122.9,
+        "expected_new_30m_cells": 242.21,
+        "expected_new_60m_cells": 450.07
+      },
+      {
+        "cutoff_step": 66,
+        "causal_thermal_packets": 15652,
+        "observed_cells_count": 3253,
+        "sensor_conflicts_detected": 81,
+        "wind_estimate": {
+          "wind_speed_m_s": 8.432,
+          "wind_from_deg": 152.67,
+          "packet_count": 941,
+          "mean_age_steps": 34.37
+        },
+        "expected_burning_cells": 413.78,
+        "expected_affected_cells": 2729.61,
+        "expected_new_30m_cells": 227.03,
+        "expected_new_60m_cells": 379.95
+      }
+    ],
+    "BLIND02": [
+      {
+        "cutoff_step": 18,
+        "causal_thermal_packets": 4554,
+        "observed_cells_count": 2132,
+        "sensor_conflicts_detected": 27,
+        "wind_estimate": {
+          "wind_speed_m_s": 7.876,
+          "wind_from_deg": 78.52,
+          "packet_count": 276,
+          "mean_age_steps": 10.18
+        },
+        "expected_burning_cells": 117.86,
+        "expected_affected_cells": 215.4,
+        "expected_new_30m_cells": 92.01,
+        "expected_new_60m_cells": 162.49
+      },
+      {
+        "cutoff_step": 30,
+        "causal_thermal_packets": 7294,
+        "observed_cells_count": 2555,
+        "sensor_conflicts_detected": 36,
+        "wind_estimate": {
+          "wind_speed_m_s": 9.555,
+          "wind_from_deg": 336.1,
+          "packet_count": 423,
+          "mean_age_steps": 17.16
+        },
+        "expected_burning_cells": 193.92,
+        "expected_affected_cells": 616.94,
+        "expected_new_30m_cells": 139.81,
+        "expected_new_60m_cells": 265.58
+      },
+      {
+        "cutoff_step": 42,
+        "causal_thermal_packets": 9813,
+        "observed_cells_count": 2774,
+        "sensor_conflicts_detected": 51,
+        "wind_estimate": {
+          "wind_speed_m_s": 10.214,
+          "wind_from_deg": 326.61,
+          "packet_count": 570,
+          "mean_age_steps": 23.6
+        },
+        "expected_burning_cells": 305.58,
+        "expected_affected_cells": 1319.29,
+        "expected_new_30m_cells": 205.98,
+        "expected_new_60m_cells": 408.13
+      },
+      {
+        "cutoff_step": 54,
+        "causal_thermal_packets": 12688,
+        "observed_cells_count": 3016,
+        "sensor_conflicts_detected": 70,
+        "wind_estimate": {
+          "wind_speed_m_s": 10.211,
+          "wind_from_deg": 186.0,
+          "packet_count": 746,
+          "mean_age_steps": 28.77
+        },
+        "expected_burning_cells": 401.05,
+        "expected_affected_cells": 2085.88,
+        "expected_new_30m_cells": 247.75,
+        "expected_new_60m_cells": 467.64
+      },
+      {
+        "cutoff_step": 66,
+        "causal_thermal_packets": 15695,
+        "observed_cells_count": 3230,
+        "sensor_conflicts_detected": 81,
+        "wind_estimate": {
+          "wind_speed_m_s": 8.119,
+          "wind_from_deg": 172.23,
+          "packet_count": 957,
+          "mean_age_steps": 33.35
+        },
+        "expected_burning_cells": 417.2,
+        "expected_affected_cells": 2724.8,
+        "expected_new_30m_cells": 228.11,
+        "expected_new_60m_cells": 381.32
+      }
+    ]
+  },
+  "data_audit_summary": {
+    "zip_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+    "terrain": {
+      "raw_rows": 4186,
+      "unique_cells": 4096,
+      "duplicates_removed": 90,
+      "elevation_ft_converted_to_m": 180,
+      "fuel_sentinel_imputed": 70
+    },
+    "historical_transitions": {
+      "rows": 12120,
+      "positive_rate": 0.19686468646864685,
+      "missing_moisture_imputed": 303
+    },
+    "thermal_packets": {
+      "raw_rows": 60533,
+      "duplicates_removed": 1354,
+      "null_values_dropped": 1923,
+      "out_of_range_artifacts_dropped": 3089,
+      "clean_rows": 54167,
+      "pct_converted_to_fraction": 27778,
+      "sources": {
+        "GROUND_A": 16919,
+        "DRONE_A": 12484,
+        "SAT_A": 12480,
+        "DRONE_B": 12284
+      }
+    },
+    "weather_packets": {
+      "raw_rows": 4087,
+      "duplicates_removed": 171,
+      "null_wind_speed_dropped": 177,
+      "invalid_wind_direction_dropped": 186,
+      "null_humidity_count": 159,
+      "clean_rows": 3287,
+      "kmh_converted_to_ms": 2063
+    },
+    "resources_count": 6,
+    "checkpoints_count": 15,
+    "calibration_truth_rows": 20480
+  }
+}

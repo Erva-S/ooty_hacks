@@ -65,4 +65,11 @@ def test_blackout_api_endpoints():
         assert len(body["dispatch_plan"]) == 6
         disp = c.get("/api/blackout/dispatch/BLIND02/42")
         assert disp.status_code == 200 and len(disp.json()["dispatch_plan"]) == 6
+        cell = c.get("/api/blackout/cell/BLIND01/30/32/32")
+        assert cell.status_code == 200 and cell.json()["cell_id"] == "C2080"
+        assert c.get("/api/blackout/cell/BLIND01/30/64/0").status_code == 422
+        exp = c.get("/api/blackout/export/BLIND01/30")
+        assert exp.status_code == 200 and "attachment" in exp.headers.get("content-disposition", "")
+        assert exp.json()["scenario_id"] == "BLIND01" and exp.json()["cutoff_step"] == 30
+        assert c.get("/api/health").status_code == 200
         assert c.get("/api/blackout/checkpoint/BLIND01/99").status_code == 404

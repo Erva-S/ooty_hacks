@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{node_modules/**,dist/**,public/**,tests/**,src/**,.venv/**,.git/**,.remote-inspect/**,branch-snapshots/**,alternative-ps1-site/**,full-stack-ridhhi-main/**,backend/tests/**,backend/data/raw/official/*.zip,artifacts/final_evaluation/charts/**,*.mp4,*.png,*.pdf}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/health", "destination": "/api/index.py" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

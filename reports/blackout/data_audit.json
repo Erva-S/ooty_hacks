@@ -1,0 +1,41 @@
+{
+  "zip_sha256": "ecc1ed79b0552878ba48b84152e3237c7b8b811c6aa6060655dc225bc7123e08",
+  "terrain": {
+    "raw_rows": 4186,
+    "unique_cells": 4096,
+    "duplicates_removed": 90,
+    "elevation_ft_converted_to_m": 180,
+    "fuel_sentinel_imputed": 70
+  },
+  "historical_transitions": {
+    "rows": 12120,
+    "positive_rate": 0.19686468646864685,
+    "missing_moisture_imputed": 303
+  },
+  "thermal_packets": {
+    "raw_rows": 60533,
+    "duplicates_removed": 1354,
+    "null_values_dropped": 1923,
+    "out_of_range_artifacts_dropped": 3089,
+    "clean_rows": 54167,
+    "pct_converted_to_fraction": 27778,
+    "sources": {
+      "GROUND_A": 16919,
+      "DRONE_A": 12484,
+      "SAT_A": 12480,
+      "DRONE_B": 12284
+    }
+  },
+  "weather_packets": {
+    "raw_rows": 4087,
+    "duplicates_removed": 171,
+    "null_wind_speed_dropped": 177,
+    "invalid_wind_direction_dropped": 186,
+    "null_humidity_count": 159,
+    "clean_rows": 3287,
+    "kmh_converted_to_ms": 2063
+  },
+  "resources_count": 6,
+  "checkpoints_count": 15,
+  "calibration_truth_rows": 20480
+}

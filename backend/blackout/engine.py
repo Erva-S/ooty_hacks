@@ -22,6 +22,8 @@ CHECKPOINT_FEATURE_NAMES = [
     "phys_aff_prob",
     "phys_new_3",
     "phys_new_6",
+    "phys_burned_out",
+    "phys_frontier_3",
     "dist_from_ign_m",
     "radial_speed_m_per_step",
     "fuel",
@@ -34,6 +36,7 @@ CHECKPOINT_FEATURE_NAMES = [
     "therm_obs_count",
     "therm_nbr3_recent",
     "therm_nbr5_hist_max",
+    "therm_frontier_3",
     "cutoff_step",
 ]
 
@@ -261,6 +264,10 @@ class BlackoutModel:
         nbr5_hmax = _box_mean(t_hist_max, 2)
 
         phys_burn, phys_aff, phys_n3, phys_n6 = self._physics_prior(scenario_id, cutoff_step)
+        burnable_f = self.bundle.burnable.astype(float)
+        phys_burned_out = np.clip(phys_aff - phys_burn, 0.0, 1.0)
+        phys_frontier_3 = _box_mean(phys_aff, 1) * (1.0 - phys_aff) * burnable_f
+        therm_frontier_3 = _box_mean(t_rec_max, 1) * np.maximum(0.0, 1.0 - t_hist_max) * burnable_f
         wind = self.estimate_wind(scenario_id, cutoff_step)
 
         planes = [
@@ -268,6 +275,8 @@ class BlackoutModel:
             phys_aff,
             phys_n3,
             phys_n6,
+            phys_burned_out,
+            phys_frontier_3,
             self._dist_ign_m,
             self._dist_ign_m / max(1.0, float(cutoff_step)),
             self.bundle.fuel,
@@ -280,6 +289,7 @@ class BlackoutModel:
             t_cnt,
             nbr3_rec,
             nbr5_hmax,
+            therm_frontier_3,
             np.full((GRID_ROWS, GRID_COLS), float(cutoff_step)),
         ]
         X = np.stack(planes, axis=-1).reshape(n_cells, -1)

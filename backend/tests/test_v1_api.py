@@ -53,9 +53,43 @@ def test_v1_endpoints_and_state_mapping():
         res = client.get("/api/v1/resources?scenario=optimized&frame=0")
         assert res.status_code == 200 and len(res.json()) == 4
 
-        # CORS allows 127.0.0.1:5173
+        # CORS allows 127.0.0.1:5173 and localhost:5180
         cors = client.options(
             "/api/v1/health",
             headers={"Origin": "http://127.0.0.1:5173", "Access-Control-Request-Method": "GET"},
         )
         assert cors.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
+
+        cors5180 = client.options(
+            "/api/v1/health",
+            headers={"Origin": "http://localhost:5180", "Access-Control-Request-Method": "GET"},
+        )
+        assert cors5180.headers.get("access-control-allow-origin") == "http://localhost:5180"
+
+        # Pipeline report, ML validation, dynamic weather shift, and export endpoints
+        rep = client.get("/api/v1/pipeline/report")
+        assert rep.status_code == 200
+        rep_json = rep.json()
+        assert rep_json["modelValidation"]["rocAuc"] > 0.8
+        assert len(rep_json["modelValidation"]["featureImportances"]) >= 4
+
+        dyn = client.post(
+            "/api/v1/simulations/run",
+            json={
+                "temperatureC": 32,
+                "humidityPct": 35,
+                "windKph": 20,
+                "windDirection": "NW",
+                "ignitionRow": 31,
+                "ignitionCol": 36,
+                "steps": 12,
+                "dynamicWeather": True,
+            },
+        )
+        assert dyn.status_code == 200
+        assert dyn.json()["environment"]["dynamicWeather"] is True
+
+        exp = client.get("/api/v1/evaluations/latest/export")
+        assert exp.status_code == 200
+        assert "attachment;" in exp.headers.get("content-disposition", "")
+        assert "evaluation" in exp.json()

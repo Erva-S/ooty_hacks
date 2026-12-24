@@ -1,0 +1,516 @@
+{
+  "scenario_id": "CAL01",
+  "validation_scheme": "leave_one_checkpoint_out_cv",
+  "source_reliability_calibrated_on_cal01": {
+    "DRONE_A": 0.670294478352499,
+    "DRONE_B": 0.6411072613376118,
+    "GROUND_A": 0.6524048866195862,
+    "SAT_A": 0.6033315285989707
+  },
+  "pooled_loco_cv_metrics": {
+    "burning_now": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.070458984375,
+      "threshold": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7706002073286835,
+      "pr_auc": 0.1781189701087819,
+      "brier_score": 0.06136817293595094,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 19037,
+        "fn": 1443
+      }
+    },
+    "affected_now": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.33837890625,
+      "threshold": 0.5,
+      "precision": 0.8584187408491948,
+      "recall": 0.846031746031746,
+      "f1": 0.8521802325581396,
+      "roc_auc": 0.9687133645362428,
+      "pr_auc": 0.9389881577200149,
+      "brier_score": 0.06961383397151175,
+      "confusion_matrix": {
+        "tp": 5863,
+        "fp": 967,
+        "tn": 12583,
+        "fn": 1067
+      }
+    },
+    "new_affected_3": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.043798828125,
+      "threshold": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7486773702146841,
+      "pr_auc": 0.08196305443032272,
+      "brier_score": 0.04077141593275874,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 19583,
+        "fn": 897
+      }
+    },
+    "new_affected_6": {
+      "task_type": "classification",
+      "n": 20480,
+      "prevalence": 0.082666015625,
+      "threshold": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7762743971801139,
+      "pr_auc": 0.1669446381022734,
+      "brier_score": 0.07174213704966914,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 18787,
+        "fn": 1693
+      }
+    }
+  },
+  "per_checkpoint": [
+    {
+      "held_out_cutoff_step": 18,
+      "causal_thermal_packets": 4550,
+      "observed_cells_count": 2126,
+      "sensor_conflicts_detected": 14,
+      "wind_estimate": {
+        "wind_speed_m_s": 7.379,
+        "wind_from_deg": 72.3,
+        "packet_count": 297,
+        "mean_age_steps": 10.46
+      },
+      "metrics": {
+        "burning_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.02294921875,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.9706795538401012,
+          "pr_auc": 0.35435700722916313,
+          "brier_score": 0.019244510257036447,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 4002,
+            "fn": 94
+          }
+        },
+        "affected_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.04150390625,
+          "threshold": 0.5,
+          "precision": 0.935064935064935,
+          "recall": 0.4235294117647059,
+          "f1": 0.5829959514170041,
+          "roc_auc": 0.9927931437475652,
+          "pr_auc": 0.85878471240359,
+          "brier_score": 0.017499783083306894,
+          "confusion_matrix": {
+            "tp": 72,
+            "fp": 5,
+            "tn": 3921,
+            "fn": 98
+          }
+        },
+        "new_affected_3": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.017822265625,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.9044160460911403,
+          "pr_auc": 0.2134708989511815,
+          "brier_score": 0.01627827454716815,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 4023,
+            "fn": 73
+          }
+        },
+        "new_affected_6": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.0419921875,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.8883303107887064,
+          "pr_auc": 0.3531774381662152,
+          "brier_score": 0.03410954798802011,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3924,
+            "fn": 172
+          }
+        }
+      }
+    },
+    {
+      "held_out_cutoff_step": 30,
+      "causal_thermal_packets": 7184,
+      "observed_cells_count": 2558,
+      "sensor_conflicts_detected": 26,
+      "wind_estimate": {
+        "wind_speed_m_s": 9.696,
+        "wind_from_deg": 163.4,
+        "packet_count": 438,
+        "mean_age_steps": 17.46
+      },
+      "metrics": {
+        "burning_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.051025390625,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.9310657657779643,
+          "pr_auc": 0.3936300835228552,
+          "brier_score": 0.041776953552797924,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3887,
+            "fn": 209
+          }
+        },
+        "affected_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.138916015625,
+          "threshold": 0.5,
+          "precision": 0.916988416988417,
+          "recall": 0.8347978910369068,
+          "f1": 0.873965041398344,
+          "roc_auc": 0.99286548209818,
+          "pr_auc": 0.9437331038371661,
+          "brier_score": 0.029965336351476544,
+          "confusion_matrix": {
+            "tp": 475,
+            "fp": 43,
+            "tn": 3484,
+            "fn": 94
+          }
+        },
+        "new_affected_3": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.031005859375,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.8853377454802277,
+          "pr_auc": 0.12219360206391333,
+          "brier_score": 0.0283182632417828,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3969,
+            "fn": 127
+          }
+        },
+        "new_affected_6": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.067138671875,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.8939744474316575,
+          "pr_auc": 0.24416026422186385,
+          "brier_score": 0.054623550315963595,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3821,
+            "fn": 275
+          }
+        }
+      }
+    },
+    {
+      "held_out_cutoff_step": 42,
+      "causal_thermal_packets": 9748,
+      "observed_cells_count": 2802,
+      "sensor_conflicts_detected": 41,
+      "wind_estimate": {
+        "wind_speed_m_s": 10.389,
+        "wind_from_deg": 198.27,
+        "packet_count": 582,
+        "mean_age_steps": 24.01
+      },
+      "metrics": {
+        "burning_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.08251953125,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.7458313782667981,
+          "pr_auc": 0.18650340350658914,
+          "brier_score": 0.0712597229060414,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3758,
+            "fn": 338
+          }
+        },
+        "affected_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.295654296875,
+          "threshold": 0.5,
+          "precision": 0.7901785714285714,
+          "recall": 0.8769611890999174,
+          "f1": 0.8313111545988259,
+          "roc_auc": 0.9648353409746303,
+          "pr_auc": 0.929426348395832,
+          "brier_score": 0.07211796340408669,
+          "confusion_matrix": {
+            "tp": 1062,
+            "fp": 282,
+            "tn": 2603,
+            "fn": 149
+          }
+        },
+        "new_affected_3": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.055908203125,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.7308103615521776,
+          "pr_auc": 0.09449214709958333,
+          "brier_score": 0.051432299676371265,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3867,
+            "fn": 229
+          }
+        },
+        "new_affected_6": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.101318359375,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.7418649332456149,
+          "pr_auc": 0.1695707045326655,
+          "brier_score": 0.08678862083246255,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3681,
+            "fn": 415
+          }
+        }
+      }
+    },
+    {
+      "held_out_cutoff_step": 54,
+      "causal_thermal_packets": 12634,
+      "observed_cells_count": 3061,
+      "sensor_conflicts_detected": 48,
+      "wind_estimate": {
+        "wind_speed_m_s": 9.771,
+        "wind_from_deg": 43.13,
+        "packet_count": 754,
+        "mean_age_steps": 29.35
+      },
+      "metrics": {
+        "burning_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.0986328125,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.6874872617272562,
+          "pr_auc": 0.18337731186065376,
+          "brier_score": 0.08591452776745603,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3692,
+            "fn": 404
+          }
+        },
+        "affected_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.5029296875,
+          "threshold": 0.5,
+          "precision": 0.8015910154422087,
+          "recall": 0.8315533980582525,
+          "f1": 0.8162973552537527,
+          "roc_auc": 0.9172957159478895,
+          "pr_auc": 0.926967935416467,
+          "brier_score": 0.12127639806110677,
+          "confusion_matrix": {
+            "tp": 1713,
+            "fp": 424,
+            "tn": 1612,
+            "fn": 347
+          }
+        },
+        "new_affected_3": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.05517578125,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.5998536507283163,
+          "pr_auc": 0.06380510907407622,
+          "brier_score": 0.052106572967934375,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3870,
+            "fn": 226
+          }
+        },
+        "new_affected_6": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.10302734375,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.6213619723070016,
+          "pr_auc": 0.1225571114248595,
+          "brier_score": 0.09382637996983906,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3674,
+            "fn": 422
+          }
+        }
+      }
+    },
+    {
+      "held_out_cutoff_step": 66,
+      "causal_thermal_packets": 15665,
+      "observed_cells_count": 3277,
+      "sensor_conflicts_detected": 61,
+      "wind_estimate": {
+        "wind_speed_m_s": 8.182,
+        "wind_from_deg": 27.15,
+        "packet_count": 949,
+        "mean_age_steps": 34.38
+      },
+      "metrics": {
+        "burning_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.09716796875,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.46311940992142975,
+          "pr_auc": 0.10999063618346255,
+          "brier_score": 0.08864515019642288,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3698,
+            "fn": 398
+          }
+        },
+        "affected_now": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.712890625,
+          "threshold": 0.5,
+          "precision": 0.9226579520697168,
+          "recall": 0.8702054794520548,
+          "f1": 0.8956644342615439,
+          "roc_auc": 0.9300271992358587,
+          "pr_auc": 0.9680771468950236,
+          "brier_score": 0.10720968895758187,
+          "confusion_matrix": {
+            "tp": 2541,
+            "fp": 213,
+            "tn": 963,
+            "fn": 379
+          }
+        },
+        "new_affected_3": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.05908203125,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.47882204600136385,
+          "pr_auc": 0.051212043207231404,
+          "brier_score": 0.05572166923053709,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3854,
+            "fn": 242
+          }
+        },
+        "new_affected_6": {
+          "task_type": "classification",
+          "n": 4096,
+          "prevalence": 0.099853515625,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.636295634632486,
+          "pr_auc": 0.12860511449920212,
+          "brier_score": 0.08936258614206036,
+          "confusion_matrix": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 3687,
+            "fn": 409
+          }
+        }
+      }
+    }
+  ]
+}
