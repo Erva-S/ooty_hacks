@@ -283,6 +283,9 @@ describe('FIRELINE AI 11-page platform verification', () => {
     expect(video.muted).toBe(true);
     expect(screen.queryByLabelText(/background video/i)).not.toBeInTheDocument();
 
+    fireEvent.click(screen.getByText('Smart Models'));
+    expect(screen.getByText('STAGE 03')).toBeInTheDocument();
+
     fireEvent.click(screen.getByLabelText('Open menu'));
     expect(screen.getByText('01 · MISSION OVERVIEW')).toBeInTheDocument();
     expect(screen.getByText('04 · BLACKOUT MISSION')).toBeInTheDocument();
